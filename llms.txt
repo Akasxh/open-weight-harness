@@ -1,0 +1,22 @@
+# Weightloom
+
+> Local weight-space programming for AI agents. Inspect neural networks, make reversible weight edits, trace activations, watch and replay decisions, and check target gains against protected losses.
+
+## Getting started
+
+- [Source and installation](https://github.com/Akasxh/weightloom) — Python 3.12, core and optional extras
+- [Task guide](https://github.com/Akasxh/weightloom/blob/main/studio/README.md) — choose a workflow, also available through `weightloom guide --json`
+- [Offline score desk](https://github.com/Akasxh/weightloom/blob/main/studio/DESK.md) — anonymous CSVs and synthetic examples
+- [Releases](https://github.com/Akasxh/weightloom/releases) — wheel, source archive, offline browser desk and SHA-256 manifest
+
+## Working with agents and weights
+
+- [Editing protocol](https://github.com/Akasxh/weightloom/blob/main/studio/docs/editor.md) — JSON turns and bounded classifier editing
+- [MCP profiles](https://github.com/Akasxh/weightloom/blob/main/studio/docs/mcp.md) — different permissions and edit coordinates
+- [Live viewer](https://github.com/Akasxh/weightloom/blob/main/studio/docs/parallel.md) — follow several runs on loopback
+- [Tensor patches](https://github.com/Akasxh/weightloom/blob/main/studio/docs/tensors.md) — compare, branch, apply and revert
+- [PyTorch](https://github.com/Akasxh/weightloom/blob/main/studio/docs/torch-sites.md) — trace and patch activations
+- [Supported checkpoints](https://github.com/Akasxh/weightloom/blob/main/studio/docs/checkpoints.md) — user-supplied local weights
+- [Unlearning checks](https://github.com/Akasxh/weightloom/blob/main/studio/docs/pipeline.md) — retained-only refits and fitted preprocessing
+
+A successful replay verifies a specified operation on supplied cases. Scripted examples do not measure language-model performance or establish general data erasure.

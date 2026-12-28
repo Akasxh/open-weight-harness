@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evaluation>
+  <qa_pair>
+    <question>In r000, the protected group can keep the same number of correct answers even when an individual answer gets worse. Which protected case changed from correct to wrong at a step with equal protected before and after totals? Return only the case ID.</question>
+    <answer>c0002</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r001, follow the sole target on the first paired step. After its last lost transition, which step first recorded a correct after result for that case? Skip missing observations and invalid grades. Return only the step number.</question>
+    <answer>20</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r002, how many cases fixed on the first paired step were lost on the last paired step? Match cases by ID across all pages even if the row order changed. Return only the integer count.</question>
+    <answer>12</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r003, inspect only edit steps where at least one tensor changed and all tensors have a reported relative magnitude. Which of those steps changed the most cells in total? Return only the step number.</question>
+    <answer>4</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Across the entire catalog, how many logical examples avoided execution in completed runs? Include only completed runs that report both logical_examples and executed_examples. Sum logical_examples minus executed_examples. Return only the integer total.</question>
+    <answer>115</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r005, how many cases lacked an after grade on the first paired step, then had a correct after grade in the same group on the last paired step? Exclude cases missing only the before grade on the first step. Return only the integer count.</question>
+    <answer>2</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Among failed runs whose last paired step lost at least one protected case, which run reports the largest completed_rows total? Check the entire catalog. Return only the run ID.</question>
+    <answer>r016</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many started rows remain unaccounted for across the entire catalog? For each run reporting all three counters, subtract completed_rows and failed_rows from started_rows, then sum the differences. Include failed runs. Return only the integer total.</question>
+    <answer>8</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r007, which case was fixed at a score step, lost at a later evaluate step, and invalid at a subsequent verify step? Follow the case ID across reordered rows. Return only the case ID.</question>
+    <answer>c0003</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In r008, consider only paired steps with every row graded and zero losses in both nearby and ordinary groups. Rank them by target after_correct minus target before_correct, highest first. Break ties by choosing the step with fewer changed cells. Return only the winning step number.</question>
+    <answer>5</answer>
+  </qa_pair>
+</evaluation>

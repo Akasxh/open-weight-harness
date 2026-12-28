@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sb642E62unqysrra0bAJrbbQ8HX9EoosZCNZseNlcU0='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Weightloom · Score desk</title>
+<style>
+:root{color-scheme:light;font:16px/1.54 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#132f30;background:#f5f6f1;--line:#cbd8d4;--green:#006b58;--soft:#485e5b}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,pre{margin:0}header{background:#fffefa;border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(1100px,91%);margin:auto}
+header>div,.brand,nav,.row {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}header>div{padding:16px 0}
+.brand{gap:11px;font-size:20px;letter-spacing:-.04em;color:#163b35;font-weight:720}
+.brand svg{color:var(--green)} nav{font-size:14px;row-gap:6px;font-weight:620}
+a{color:var(--green);text-underline-offset:.17em;text-decoration-thickness:1px}a:focus-visible,summary:focus-visible{outline:3px solid #147a73;outline-offset:5px}
+p,li{color:var(--soft)}h1,h2,h3{letter-spacing:-.035em;line-height:1.14}h1{font-size:clamp(36px,5vw,59px);max-width:13em;text-wrap:balance;margin:13px 0 14px}h2{font-size:27px}h3{font-size:20px}
+strong{font-weight:660;color:#132f30}
+.deck{font-size:18px;max-width:34em}
+.small,small{font-size:13px;color:var(--soft)}
+.kicker{font:600 12px/1.5 "SFMono-Regular",Menlo,Consolas,monospace;color:var(--green);text-transform:uppercase;letter-spacing:.08em}
+.intro{display:grid;align-items:center;grid-template-columns:1.12fr 1fr;gap:5%;padding:48px 0 38px}
+.button{display:inline-block;background:var(--green);color:white;font-weight:620;border-radius:8px;padding:12px 20px;text-decoration:none;margin:22px 0 10px}
+.button:hover{background:#10443a}
+.matrix{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:22px 21px}
+table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;margin:13px 0}
+th,td{overflow-wrap:anywhere;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;border-radius:4px;padding:10px 4px}
+th:first-child{text-align:left;width:27%;font-weight:600}thead th{font-size:13px;padding:4px;font-weight:600}
+td{background:#edf1ed;color:#425451}td.ok{background:#d4eee3;color:#165141}td.lost{background:#fce3d5;color:#832d14}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));border-block:1px solid var(--line);gap:28px;padding:25px 0}
+.tools h2{font-size:20px;margin:7px 0 9px}.tools p{font-size:15px}
+.code{margin:30px 0}p+p{margin-top:10px}code,pre{font:13px/1.59 Menlo,Consolas,monospace}code{overflow-wrap:anywhere}pre{background:#112f30;color:#f8faf5;padding:18px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:610}
+details p,details ol{margin:12px 0 9px}ol{padding-left:22px}li+li{margin-top:9px}
+.matrix h2{font-size:20px}#terminal p{max-width:86ch}#terminal h3{margin-top:22px}footer{padding:20px 0 33px;border-top:1px solid var(--line);font-size:14px}footer a,footer p{margin-top:9px}main{padding-bottom:22px}
+@media(max-width:860px){.intro{grid-template-columns:1fr;gap:28px;padding:30px 0}.matrix{max-width:600px}.deck{font-size:16px}h1{font-size:40px}}
+@media(max-width:470px){nav{gap:8px 16px}.matrix{padding:16px 9px}th,td{font-size:12px;padding:8px 3px}thead th{font-size:11px;padding:3px 0}.intro{gap:20px}h1{font-size:34px}.row{gap:9px}}
+</style></head>
+<body><header><div><div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/></svg>Weightloom</div>
+<nav aria-label="Tools"><a href="Compare-edits.html">Compare edits</a><a href="Inspect-scores.html">Inspect scores</a><a href="#terminal">Terminal</a></nav></div></header>
+<main id="main">
+<div class="intro">
+<section><div class="kicker">Score desk · Offline</div>
+<h1>Which edit keeps the answers that matter?</h1>
+<p class="deck">Two changes fix different mistakes. Combining them breaks an answer you need to keep. Check each candidate against the same original.</p>
+<a class="button" href="Compare-edits.html">Try the example &nbsp; →</a>
+<p class="small">Works offline in your browser. No server or account needed.</p></section>
+<section class="matrix"><div class="row"><h2>Three candidate edits</h2><span class="kicker">Synthetic</span></div>
+<table aria-label="Strict top-score hits for three synthetic examples">
+<thead><tr><th scope="col">Case</th><th scope="col">Before</th><th scope="col">Left</th><th scope="col">Right</th><th scope="col">Both</th></tr></thead>
+<tbody>
+<tr><th scope="row">Target 1</th><td>Miss</td><td class="ok">Fixed</td><td>Miss</td><td class="ok">Fixed</td></tr>
+<tr><th scope="row">Target 2</th><td>Miss</td><td>Miss</td><td class="ok">Fixed</td><td class="ok">Fixed</td></tr>
+<tr><th scope="row">Protected</th><td class="ok">Hit</td><td class="ok">Kept</td><td class="ok">Kept</td><td class="lost">Lost</td></tr>
+</tbody></table>
+<p class="small"><strong>No edit gains +2 targets and keeps the protected hit.</strong> At +1, Left and Right pass. The combined edit turns the protected hit into a tie.</p></section>
+</div>
+<div class="tools">
+<section><div class="kicker">One available label</div>
+<h2><a href="Inspect-scores.html">Find a possible regression ↗</a></h2>
+<p>Load before and after scores. Check a suggested case. See which possible losses remain unresolved.</p></section>
+<section><div class="kicker">Known answers</div>
+<h2><a href="Compare-edits.html">Test your own edits ↗</a></h2>
+<p>Bring labels, the original scores and up to 16 alternatives. Inspect gains, ties and losses per case.</p></section>
+<section><div class="kicker">Several jobs</div>
+<h2><a href="#terminal">Check a panel of edits →</a></h2>
+<p>Verify a saved comparison. Find out whether a choice for each independent job can beat every required rival.</p></section>
+</div>
+<section class="code" id="terminal">
+<div class="row"><h2>Reproduce the example in a terminal</h2>
+<a href="Data/FORMAT.md">Read the panel format</a></div>
+<p>Use the environment where you installed Weightloom. Start in the folder containing this page.
+All three commands work locally. The files in <code>Data/example</code> are synthetic.</p>
+<h3>1. Check the three edits together</h3>
+<pre>weightloom-panel Data/example/checked.json --details</pre>
+<p>Expect <strong>BLOCKED</strong>. At a minimum net gain of two, none of the three edits pass. Each edit must keep every original protected hit. The actual score files cannot be combined to create a new option.</p>
+<h3>2. Rebuild the same panel from CSV</h3>
+<pre>d=Data/example
+weightloom-from-scores "$d/labels.csv" "$d/before.csv" \
+  edit01="$d/left.csv" edit02="$d/right.csv" edit03="$d/both.csv" \
+  --job job --min-gain 2 --out rebuilt.json
+weightloom-panel rebuilt.json --details</pre>
+<p>Use a new output path. Select the required gain before reviewing outcomes. The converter defaults to one. This example and Compare edits start at two. Subtract newly lost target hits from newly correct ones to get net gain.</p>
+<h3>3. Check one case with an independent label</h3>
+<pre>weightloom-check-one --endpoint strict Data/example/before.csv Data/example/both.csv</pre>
+<p>The command selects <strong>t2</strong>, the largest original lead among possible losses. For this example, enter <code>blue</code> from the <a href="Data/example/labels.csv">labels CSV</a>. This answer improved. Two other cases remain unresolved, including the protected loss on <strong>p</strong>.</p>
+</section>
+<details><summary>How to read the results</summary>
+<p>For a strict hit the correct class must score higher than every other class. New protected hits cannot offset a lost one. A row with the same displayed winner can lose its hit on a tie.</p>
+<p><strong>OPEN</strong> means that the supplied results contain a qualifying choice across the jobs. <strong>BLOCKED</strong> means that even the optimistic bound fails a required comparison. <strong>UNKNOWN</strong> means an unresolved choice or rival could change the answer.</p>
+<p>Keep all cases sharing a checkpoint in one job. Only use separate jobs when you can choose separately for each. Keep failed attempts and unresolved outcomes in your records.</p>
+</details>
+</main>
+<footer><strong>Keep your data local.</strong> Use anonymous case IDs and trusted files. The browser tools work without a network connection. The optional JSON export includes case IDs. Clear the page when finished.
+<p>Results describe the scores you supplied. They cannot verify their source, prove that an edit is safe or establish that training records have been erased.</p></footer>
+</body></html>

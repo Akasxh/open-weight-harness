@@ -1,0 +1,104 @@
+# Weightloom
+
+**A local weight-space programming harness for AI agents and the people watching them work.** Inspect a neural network, try an edit, see exactly which answers changed, and replay the decision before keeping the weights.
+
+[Download the offline desk](https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-desk-1.0.0.zip) · [Install](#install) · [Task guide](studio/README.md) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch) · [Release notes](CHANGELOG.md)
+
+## Which edit would you keep?
+
+Two edits fix one target each. Combining them fixes both, but turns a previously correct protected answer into a tie. **Require two target gains with zero protected losses and no single candidate passes.** Lower the requirement to one gain to see both individual edits qualify.
+
+[![Weightloom compares three edits. The combined edit fixes t1 and t2 but loses protected case p.](docs/assets/compare.png)](studio/DESK.md)
+
+Unzip the [standalone desk](https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-desk-1.0.0.zip), open **Start.html** and choose **Compare edits**. Click the loss to see the class scores. Then try your own CSVs. The desk runs in the browser without Python, a server or an account. [Input format and limits](studio/DESK.md)
+
+## Install
+
+Use Python 3.12 on macOS or Linux. The core needs NumPy and safetensors. These examples use [uv](https://docs.astral.sh/uv/) and a fresh directory.
+
+```sh
+uv venv --python 3.12 .venv
+. .venv/bin/activate
+uv pip install https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-1.0.0-py3-none-any.whl
+weightloom --version
+weightloom guide
+```
+
+If you have the [source](https://github.com/Akasxh/weightloom/tree/v1.0.0), run `uv pip install .` in the checkout instead. The [release](https://github.com/Akasxh/weightloom/releases/tag/v1.0.0) includes checksums. To use only the offline examples after installation, leave all optional dependencies out.
+
+## Watch an edit, then verify it
+
+```sh
+umask 077
+weightloom example first-edit --watch
+```
+
+Open the printed loopback address. In **Follow the editing decisions**, select **Trial 1 misses the gate** and click `row-002`. Changing one weight to 2 fixes the target. The number of correct protected answers stays at two, yet one previously correct row is lost. The host restores the parent. A scripted Python callback uses the lost row's margin to propose 1.25. The second edit fixes the target and keeps both protected hits.
+
+[![Weightloom replay showing the failed first proposal, with two fixes and one lost protected answer](docs/assets/replay.png)](studio/docs/watch-example.md)
+
+Wait for `Decision saved`, then press Ctrl-C to close the viewer. Keep `host_id` and `host_head` from the final JSON separately. For a fully offline run omit `--watch` and open `first-edit/report.html`. Use a fresh output directory for every run.
+
+```sh
+weightloom host-check first-edit/task.json --out first-edit/operator --root first-edit/display
+```
+
+Expect `status` to be `verified`, `decision` to be `saved` and `replay_rows` to be 16. Compare `id` and `head` with your original `host_id` and `host_head`. A valid replay can also describe a rejected proposal. This tutorial uses four synthetic rows and zero language-model calls. It demonstrates the interface and its checks. It cannot establish an improvement in agent performance.
+
+## Choose a workflow
+
+| Goal | Start here |
+| --- | --- |
+| Connect a coding agent | [Editor protocol](studio/docs/editor.md) · [Python sessions](studio/docs/agents.md) · [MCP profiles](studio/docs/mcp.md) |
+| Follow concurrent edits and costs | [Live dashboard](studio/docs/parallel.md) · [Review past decisions](studio/docs/analysis.md) |
+| Repair a small classifier | [Bounded editing host](studio/docs/host.md) · [Deterministic sparse solver](studio/docs/solver.md) |
+| Inspect or edit open weights | [Safetensors windows](studio/docs/slices.md) · [Patches, SVD, merging and pruning](studio/docs/tensors.md) |
+| Investigate mechanisms | [Activation patching](studio/docs/torch-sites.md) · [Head ablation](studio/docs/heads.md) · [Circuit example](studio/docs/circuit.md) |
+| Test language model changes | [Token swaps](studio/docs/swap-lab.md) · [Rank-one forecasts](studio/docs/forecast.md) · [Final-layer edits](studio/docs/compile.md) |
+| Check for regressions | [Class scores](studio/docs/scores.md) · [Top tokens and ties](studio/docs/tokens.md) · [Two local models](studio/docs/dual.md) |
+| Audit machine unlearning | [Request scope](studio/docs/scope.md) · [Classifier refits](studio/docs/removal.md) · [Preprocessing](studio/docs/pipeline.md) · [Text classifiers](studio/docs/text-lab.md) |
+| Withdraw an added behavior | [Supervised output patch](studio/docs/memory.md) · [Selective rollback](studio/docs/tags.md) |
+
+Run `weightloom guide "remove CSV"` to filter by intent, `weightloom guide --json` for a client, or `weightloom tasks` for the command manifest. See the [complete catalog](studio/README.md) for examples and limitations.
+
+## Try a reversible patch
+
+```python
+import numpy as np
+from weightloom import Weights, rank1
+
+w = Weights({"head": np.eye(2, dtype=np.float32)})
+change = rank1(w["head"], [1, 0], [0, 1], scale=1.25)
+patch = w.propose({"head": change})
+
+with w.branch(patch):
+    print(w["head"])                 # Evaluate your candidate here.
+    assert w.digest == patch.result
+
+assert w.digest == patch.parent       # Also restored after an exception.
+```
+
+A patch binds to the complete selected state. Use `patch.save("edit.npz")` to store it, `w.apply(patch)` to keep it in memory and `w.revert(patch)` to undo it. The NumPy editor handles small selections up to 64 MiB in total. Use [windows](studio/docs/slices.md) for large files or the [PyTorch adapter](studio/docs/torch-edit.md) for supported loaded models.
+
+## Bring a model or an agent
+
+Install only the extras you need, for example `uv pip install '.[mcp]'` from a source checkout. To use a downloaded wheel, replace the dot with the wheel path, as in `uv pip install './weightloom-1.0.0-py3-none-any.whl[mcp]'`.
+
+| Extra | What it enables |
+| --- | --- |
+| `mcp` | Local stdio profiles for read-only review, constrained editing or removal scope |
+| `sdk` | [Pythia-70m CPU adapter](docs/pythia.md) with a 128-token limit |
+| `torch` | Eager CPU activation traces, interventions and parameter edits |
+| `transformers` | Local GPT-NeoX and Qwen2 workflows. See [model support](studio/docs/checkpoints.md). |
+| `all` | Core plus all four optional dependency groups |
+
+The actor proposes a change. The operator controls the input, budget and output paths. The host decides whether to save. The Python and JSON editors use `[feature, class, value]`. The MCP edit interface uses `[class, feature, value]`. Both are zero-based. Model files, external clients and native llama.cpp binaries are supplied separately.
+
+## What the checks cover
+
+- A verified run applies to the cases, model and rules you supplied. Keep independent test cases separate. Checkpoint fingerprints need a trusted original for comparison.
+- The unlearning tools can check a specified refit, a removal list or an added patch. They cannot certify that a pretrained model has forgotten a fact.
+- Run trusted code and weights locally. The read-only viewer listens on loopback without authentication. Give it a dedicated display folder. Keep operator files, inputs, prompts, reports and exports private. An agent with full filesystem access can read what its user can read.
+- Model inference and remote providers are optional. The operator is responsible for external token limits, costs and access controls.
+
+[Contribute and reproduce the checks](CONTRIBUTING.md) · [MIT license](LICENSE) · [Data and dependencies](NOTICE.md)

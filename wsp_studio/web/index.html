@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Weightloom</title>
+  <style>/*STUDIO_CSS*/</style>
+</head>
+<body>
+  <a class="skip" href="#detail">Skip to selected step</a>
+  <header class="mast">
+    <div class="wrap mast-content">
+      <div class="brand">
+        <svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true">
+          <g fill="currentColor">
+            <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/>
+            <path opacity=".42" d="M11 18h7v11h-7z"/>
+          </g>
+        </svg>
+        Weightloom
+      </div>
+      <div id="source" role="status">Loading</div>
+      <button class="icon-button" id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="5" width="22" height="14" rx="3"/>
+          <path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="alert" class="warning" role="alert" hidden></p>
+    <p id="link-warning" class="warning" role="alert" hidden></p>
+    <section id="empty" class="blank" hidden>
+      <h1 id="empty-title">Waiting for a run</h1>
+      <p id="empty-message"></p>
+    </section>
+    <div id="workspace" hidden>
+      <section class="overview" aria-label="Run overview">
+        <div class="run-choice">
+          <label for="run">Run</label>
+          <select id="run"></select>
+        </div>
+        <div id="run-heading"></div>
+        <div id="run-facts"></div>
+        <div id="run-warning"></div>
+      </section>
+      <section id="transport" aria-label="Playback controls">
+        <div class="buttons">
+          <button class="icon-button" id="prev" title="Previous step (←)" aria-label="Previous step">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M18 5l-9 7 9 7Z" /></svg>
+          </button>
+          <button class="icon-button" id="play" title="Play (Space)" aria-label="Play">
+            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z" /></svg>
+            <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+          </button>
+          <button class="icon-button" id="next" title="Next step (→)" aria-label="Next step">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M6 5l9 7-9 7Z" /></svg>
+          </button>
+          <select id="speed" aria-label="Playback speed" title="Playback speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+        <input type="range" id="scrub" min="1" max="1" value="1" aria-label="Step">
+        <div class="step-position">
+          <output for="scrub" id="position"></output>
+          <a id="permalink" aria-label="Link to step" aria-haspopup="dialog" title="Link to step" hidden>
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 14l4-4M8 11l-3 3a4 4 0 0 0 6 6l3-3M16 13l3-3a4 4 0 0 0-6-6l-3 3"/>
+            </svg>
+            <span>Link to step</span>
+          </a>
+        </div>
+        <button id="latest" title="Jump to the last step">Latest</button>
+      </section>
+      <div class="instrument">
+        <aside aria-label="Run history">
+          <div class="rail">
+            <nav aria-labelledby="activity-title">
+              <h2 id="activity-title">Activity</h2>
+              <ol id="activity"></ol>
+            </nav>
+            <section id="cost" aria-label="Recorded costs"></section>
+          </div>
+        </aside>
+        <section id="detail" aria-label="Selected step" tabindex="-1"></section>
+      </div>
+      <p class="sr" id="announcement" aria-live="polite"></p>
+    </div>
+  </main>
+  <dialog id="step-address" aria-labelledby="address-label">
+    <div class="section-title">
+      <h2 id="address-label">Link to step</h2>
+      <button class="icon-button" id="close-address" aria-label="Close step link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg>
+      </button>
+    </div>
+    <input id="fragment" aria-label="Step link fragment" readonly>
+    <p>Append this fragment to the address of the same report. To get the full address, use your browser’s Copy Link option on “Link to step”.</p>
+  </dialog>
+  <dialog id="shortcuts" aria-labelledby="shortcuts-label">
+    <div class="section-title">
+      <h2 id="shortcuts-label">Keyboard shortcuts</h2>
+      <button class="icon-button" id="close-help" aria-label="Close keyboard shortcuts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg>
+      </button>
+    </div>
+    <dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next step</dd>
+      <dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last step</dd>
+      <dt><kbd>?</kbd></dt><dd>Show shortcuts</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close this window</dd>
+    </dl>
+    <p>Use arrow keys inside a heatmap to inspect individual values.</p>
+  </dialog>
+  <noscript><p class="wrap">Enable JavaScript to inspect the recorded steps in this report.</p></noscript>
+  <script id="studio-data" type="application/json">__STUDIO_DATA__</script>
+  <script>/*STUDIO_JS*/</script>
+</body>
+</html>
