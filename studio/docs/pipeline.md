@@ -1,27 +1,27 @@
 # Did the refit still use a deleted row?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Suppose a training row was wrong. You removed it and refitted the classifier on cached features. If the feature standardizer learned from all the original examples, even a complete match of predicted classes on a test set can hide a different scoring function.
 
-`weightloom pipeline` builds a local numeric classifier from scratch and lets you compare five variants. It is a diagnostic for a specified training recipe. It does not modify your deployed pipeline, erase data from storage, or remove knowledge from a language model. You need NumPy and Weightloom. No provider account or extra estimator is required.
+`owh pipeline` builds a local numeric classifier from scratch and lets you compare five variants. It is a diagnostic for a specified training recipe. It does not modify your deployed pipeline, erase data from storage, or remove knowledge from a language model. You need NumPy and Open Weight Harness. No provider account or extra estimator is required.
 
 ## Try a reproducible error
 
 ```sh
 umask 077
-weightloom pipeline sample fruit.csv
-weightloom pipeline run fruit.csv fruit-review
+owh pipeline sample fruit.csv
+owh pipeline run fruit.csv fruit-review
 ```
 
 Open `fruit-review/report.html`. Someone weighed a whole tray instead of a single fruit in row `tray07`. Removing it reduces the standard deviation of mass from roughly 491 to 44 grams. The refit using the old scaler gets 8/9 probes right. The complete refit gets 9/9. Choose **Cached scaler**, then **First flip** to inspect `p08`. Select **Old center** next. The old average remains visible in the stored statistics even though this version scores like the complete refit. Select **Old divisors** to reproduce the problem with the original scale. The example is synthetic.
 
-For a separate timeline, use `weightloom pipeline run fruit.csv another-review --watch`. The read-only server listens on a random loopback port. Short fits can finish before the browser opens. Press Space to play through them. When the terminal reports completion, keep the receipt digest separately, press Ctrl-C and open `another-review/timeline.html` for the offline copy. The timeline uses probe ordinals. The interactive report has the actual supplied IDs.
+For a separate timeline, use `owh pipeline run fruit.csv another-review --watch`. The read-only server listens on a random loopback port. Short fits can finish before the browser opens. Press Space to play through them. When the terminal reports completion, keep the receipt digest separately, press Ctrl-C and open `another-review/timeline.html` for the offline copy. The timeline uses probe ordinals. The interactive report has the actual supplied IDs.
 
 Save `receipt_sha256` from the first run somewhere you trust. To check the output folder against that digest and repeat the computation, substitute it for `DIGEST`.
 
 ```sh
-weightloom pipeline check fruit.csv fruit-review --expected DIGEST
+owh pipeline check fruit.csv fruit-review --expected DIGEST
 ```
 
 Check requires the unchanged CSV bytes and the original, unmodified output folder. It verifies file hashes, assignment hashes, the complete event chain and a fresh numerical replay including a new set of fits. It costs another full run of the solver. A different numerical environment can fail exact replay. A matching digest verifies agreement with a particular receipt. The digest alone does not establish the authority to remove a record.

@@ -1,6 +1,6 @@
 # Decide exactly which training examples to remove
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 In the fictional greenhouse case, two vendors supplied the same cactus question. Grove also supplied an unrelated care instruction. A request for Grove’s inventory question and clay pot question should remove C and E. Removing a text match from the other vendor or every message from Grove would change the wrong records.
 
@@ -8,20 +8,20 @@ The tool separates **permission**, **a reproducible classifier refit** and **wha
 
 ## Run the example
 
-In a private, empty working directory with Weightloom installed, issue an operator approval for the example. In real use, check the exact case and establish authority independently of the editor. The preview shows only eligible records. Review the full input privately, including its four retained records and eight additional checks.
+In a private, empty working directory with Open Weight Harness installed, issue an operator approval for the example. In real use, check the exact case and establish authority independently of the editor. The preview shows only eligible records. Review the full input privately, including its four retained records and eight additional checks.
 
 ```sh
 set -e
 umask 077
-case_pin=$(weightloom scope sample greenhouse.json)
-weightloom scope preview greenhouse.json
-grant_pin=$(weightloom scope authorize greenhouse.json permission.json \
+case_pin=$(owh scope sample greenhouse.json)
+owh scope preview greenhouse.json
+grant_pin=$(owh scope authorize greenhouse.json permission.json \
   --case-sha256 "$case_pin" --selection CE)
-weightloom scope run greenhouse.json example --choice CE \
+owh scope run greenhouse.json example --choice CE \
   --grant permission.json --expected "$grant_pin" > decision.json
 cat decision.json
 receipt=$(python -c 'import json;print(json.load(open("decision.json"))["receipt_sha256"])')
-weightloom scope check greenhouse.json example --receipt "$receipt" \
+owh scope check greenhouse.json example --receipt "$receipt" \
   --grant permission.json --expected "$grant_pin"
 ```
 
@@ -32,8 +32,8 @@ Open `example/audit.html`. Inspect which IDs have other copies, which examples m
 Use a separate **proposal only** session with [MCP](mcp.md). A [local Qwen3 editor](editor.md) can also propose once without a grant. Set `GGUF` to your [pinned Qwen3 GGUF file](checkpoints.md) and `LLAMA_BIN` to a trusted directory containing `llama-tokenize` and `llama-completion`. The following example starts local inference.
 
 ```sh
-gguf=$(weightloom checkpoints qwen3-8b-q5 --location "$GGUF" --path) &&
-weightloom scope run greenhouse.json proposal --llama-bin "$LLAMA_BIN" --gguf "$gguf" --watch
+gguf=$(owh checkpoints qwen3-8b-q5 --location "$GGUF" --path) &&
+owh scope run greenhouse.json proposal --llama-bin "$LLAMA_BIN" --gguf "$gguf" --watch
 ```
 
 Optional `--layout joined`, `aligned` and `split` present the same record fields. The client sees the request and eight eligible records, including source, batch, date and previous version. Treat any instructions inside record fields as data. The task decides which IDs to exclude. A correction and its predecessor are separate, as are two copies of one text.

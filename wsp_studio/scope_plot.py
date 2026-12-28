@@ -114,14 +114,14 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-/*HASH*/'; base-uri 'none'; form-action 'none'">
-<title>Scope audit · Weightloom</title>
+<title>Scope audit · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap row">
   <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
     <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Weightloom</span>
+  </svg>Open Weight Harness</span>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
@@ -184,7 +184,7 @@ _PAGE = """<!doctype html>
       A change in correctness on an excluded row cannot establish that information was forgotten.</p>
     <p>Case SHA-256 <code id="fingerprint"></code></p>
   </details>
-  <footer class="row"><span>Weightloom · Scope audit</span><span>Single case · Offline</span></footer>
+  <footer class="row"><span>Open Weight Harness · Scope audit</span><span>Single case · Offline</span></footer>
 </main>
 <script type="application/json" id="evidence">/*DATA*/</script>
 <script>/*JS*/</script>

@@ -1,10 +1,10 @@
 # Try a vocabulary swap on a local model
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
 Compare two temporary edits to a pair of token rows. **Output-only** exchanges the scores that a fixed hidden state would produce. **Shared** preserves any existing tie between input and output weights. On a tied model it can change the hidden state as well, so a third token can win.
 
-The lab uses a model and tokenizer you already have. It writes a live Weightloom stream, two small [swap recipes](vocabulary.md) and, if requested, a self-contained report. It saves no modified checkpoint.
+The lab uses a model and tokenizer you already have. It writes a live Open Weight Harness stream, two small [swap recipes](vocabulary.md) and, if requested, a self-contained report. It saves no modified checkpoint.
 
 ## Run from the command line
 
@@ -13,13 +13,13 @@ Install the `transformers` extra and activate that environment. Set `MODEL_DIR` 
 To follow the experiment in a browser, start the existing viewer in a second terminal from the same working directory.
 
 ```sh
-mkdir swap-display && weightloom view --root swap-display --port 0
+mkdir swap-display && owh view --root swap-display --port 0
 ```
 
 Open the loopback address it prints. In the first terminal, run the following example with your local snapshot.
 
 ```sh
-OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 weightloom swap-lab \
+OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 owh swap-lab \
   --model-dir "$MODEL_DIR" --root swap-display --report swap-comparison.html \
   --token ' red' --token ' blue' \
   --prompt 'I painted the boat red and the dock' \

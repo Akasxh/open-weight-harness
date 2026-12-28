@@ -1,6 +1,6 @@
 # Give the local editor a plain-text task
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 `OperatorActor` presents the [classifier editing task](editor.md) in plain text. It names each original weight row by feature and each sample by its one-based row number. After a trial the actor sees every row’s original and trial correctness, the proposed replacements, the host’s eligibility decision and its reasons. The prompt ends with the legal continuations for this turn.
 

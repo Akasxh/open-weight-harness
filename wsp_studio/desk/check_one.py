@@ -1,4 +1,4 @@
-"""Find one possible lost hit in two unlabeled Weightloom score tables, offline."""
+"""Find one possible lost hit in two unlabeled Open Weight Harness score tables, offline."""
 
 import argparse
 import json
@@ -48,7 +48,7 @@ def _facts(impact, row, classes, gold, endpoint):
 
 def main(argv: list[str] | None = None) -> int:
     parser = _Parser(
-        prog="weightloom-check-one", allow_abbrev=False,
+        prog="owh-check-one", allow_abbrev=False,
         description="Choose one possible lost hit by largest before gap. "
                     "Supply one independent class name on stdin or press Enter to skip.",
         epilog="Use CSVs with id and one score column per class. Use pseudonymous IDs "
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         from wsp_studio import impact
         from wsp_studio.score_tables import _read
     except ImportError:
-        print("Install Weightloom in this Python environment.",
+        print("Install Open Weight Harness in this Python environment.",
               file=sys.stderr)
         return 2
 
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         _emit(state="selected", **scope, id=ids[i])
         print("Enter this ID's independent class name, or press Enter to skip.",
               file=sys.stderr, flush=True)
-        # Weightloom names are at most 96 characters. Read only the first answer.
+        # Open Weight Harness names are at most 96 characters. Read only the first answer.
         try:
             label = sys.stdin.readline(99).removesuffix("\n").removesuffix("\r")
         except KeyboardInterrupt:
@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
               unresolved=len(eligible) - 1)
         return int(loss)
     except (OSError, ValueError, OverflowError):
-        print("Cannot check inputs. Use readable Weightloom score CSVs with matching IDs "
+        print("Cannot check inputs. Use readable Open Weight Harness score CSVs with matching IDs "
               "and classes, finite scores and representable margins.", file=sys.stderr)
         return 2
 

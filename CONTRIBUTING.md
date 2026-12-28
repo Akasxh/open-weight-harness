@@ -1,4 +1,4 @@
-# Contributing to Weightloom
+# Contributing to Open Weight Harness
 
 Build from a clean checkout with Python 3.12. Use a fresh private working directory for generated runs. Keep user data, weights, operator records, private display streams and environment files out of commits and issues. Submit a small synthetic example when reporting a bug. Include the command, platform, package versions, expected decision and observed decision.
 
@@ -35,7 +35,7 @@ This pins runtime dependencies. The build backend version is specified in [pypro
 
 ## Verify the distribution
 
-Run `uv build --python .venv/bin/python` at the repository root. In a separate environment, install the wheel and run the [quickstart](README.md) **outside** the checkout. A source tree on the import path can hide missing assets. Verify the printed version, inspect the saved report and compare the original host digest with the independent check. For the browser desk run `weightloom desk fresh-desk` and open `fresh-desk/Start.html`. Build the standalone zip from the source root with `python -B -m tools.pack_desk dist` after `uv build`. It contains the same desk files plus `LICENSE`. Choose a new destination if the archive already exists.
+Run `uv build --python .venv/bin/python` at the repository root. In a separate environment, install the wheel and run the [quickstart](README.md) **outside** the checkout. A source tree on the import path can hide missing assets. Verify the printed version, inspect the saved report and compare the original host digest with the independent check. For the browser desk run `owh desk fresh-desk` and open `fresh-desk/Start.html`. Build the standalone zip from the source root with `python -B -m tools.pack_desk dist` after `uv build`. It contains the same desk files plus `LICENSE`. Choose a new destination if the archive already exists.
 
 ## Review conventions
 

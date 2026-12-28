@@ -120,14 +120,14 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-/*HASH*/'; base-uri 'none'; form-action 'none'">
-<title>Write inspector · Weightloom</title>
+<title>Write inspector · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap row">
   <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
     <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Weightloom</span>
+  </svg>Open Weight Harness</span>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
@@ -210,7 +210,7 @@ _PAGE = """<!doctype html>
     <p>Results describe this sample. The same jobs recur across methods. Passing does not establish a
       saved checkpoint, an editor advantage or preservation on other inputs.</p>
   </details>
-  <footer class="row"><span>Weightloom · Write inspector</span><span>Numeric results only</span></footer>
+  <footer class="row"><span>Open Weight Harness · Write inspector</span><span>Numeric results only</span></footer>
 </main>
 <script type="application/json" id="evidence">/*DATA*/</script>
 <script>/*JS*/</script>

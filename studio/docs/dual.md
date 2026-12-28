@@ -1,8 +1,8 @@
 # Compare a rollback on two checkpoints
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Run one [routing case](tags.md) on two different local GPT-NeoX or Qwen2 snapshots. Each process fits its own seven-row output adapter and checks every revision again after reloading. Weightloom shows whether the **same request** preserves the checked behaviors on both. Do not transfer the patch bytes or compare raw token numbers across checkpoints.
+Run one [routing case](tags.md) on two different local GPT-NeoX or Qwen2 snapshots. Each process fits its own seven-row output adapter and checks every revision again after reloading. Open Weight Harness shows whether the **same request** preserves the checked behaviors on both. Do not transfer the patch bytes or compare raw token numbers across checkpoints.
 
 ## Try it locally
 
@@ -11,10 +11,10 @@ Install the `transformers` extra. Set `LEFT` and `RIGHT` to your two [local snap
 ```sh
 set -e
 umask 077
-LEFT=$(weightloom checkpoints pythia-70m --location "$LEFT" --path)
-RIGHT=$(weightloom checkpoints qwen2.5-1.5b --location "$RIGHT" --path)
-weightloom tags sample starfall.json
-weightloom dual run starfall.json comparison --left "$LEFT" --right "$RIGHT" \
+LEFT=$(owh checkpoints pythia-70m --location "$LEFT" --path)
+RIGHT=$(owh checkpoints qwen2.5-1.5b --location "$RIGHT" --path)
+owh tags sample starfall.json
+owh dual run starfall.json comparison --left "$LEFT" --right "$RIGHT" \
   --left-label Pythia-70m --right-label Qwen2.5-1.5B --parallel --watch > comparison-result.json
 ```
 
@@ -24,7 +24,7 @@ The two workers use dedicated FP32 CPU copies, each with one Torch thread and of
 
 ```sh
 pin=$(python -c 'import json; print(json.load(open("comparison-result.json"))["receipt_sha256"])')
-weightloom dual check starfall.json comparison --expected "$pin"
+owh dual check starfall.json comparison --expected "$pin"
 ```
 
 Open `comparison/compare.html` for the seven nonempty requests and the no-change case. `timeline.html` replays the mirrored operations. `left/tags.html` and `right/tags.html` provide each model's full review. These files embed measurements. Keep them private where appropriate.

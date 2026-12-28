@@ -253,7 +253,7 @@ def tour(directory):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="weightloom text", description=__doc__ + " " + _PRIVATE)
+    parser = argparse.ArgumentParser(prog="owh text", description=__doc__ + " " + _PRIVATE)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("sample", help="Write a synthetic CSV.").add_argument("file")
     commands.add_parser("tour", help="Build a synthetic example and report.").add_argument("directory")
@@ -262,7 +262,7 @@ def main(argv=None):
                               ("predict", "Score one local text without saving it.")):
         p = commands.add_parser(name, help=description, description=description)
         p.add_argument("--out", required=True, help="private operator directory")
-        p.add_argument("--root", help="separate Weightloom display directory, if used")
+        p.add_argument("--root", help="separate Open Weight Harness display directory, if used")
         if name == "run":
             p.add_argument("file", help="UTF-8 CSV with id,role,label,text and train, forget, probe roles")
             p.add_argument("--classes", required=True, nargs="+", help="ordered label inventory")

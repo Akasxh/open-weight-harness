@@ -1,29 +1,29 @@
 # Connect an editor and watch its work
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Choose who can attest to the numbers before connecting the model.
 
-| Source | What you provide | What Weightloom establishes |
+| Source | What you provide | What Open Weight Harness establishes |
 |---|---|---|
 | [Classifier host](host.md) | Public task, fixed budget and a client that chooses actions | The local host scores and replays real edits on all assigned rows. It owns the veto and saved files. |
 | [PyTorch](torch-edit.md) or [interventions](torch-sites.md) | Trusted Python driver with an existing in-memory model | The adapter measures the specified operation. You design the grader and comparison. |
-| `ObservedSession` | Weightloom’s `sdk` extra and a pinned Pythia-70m snapshot | SDK trace, adjacent swap, cache accounting and restoration. |
+| `ObservedSession` | Open Weight Harness’s `sdk` extra and a pinned Pythia-70m snapshot | SDK trace, adjacent swap, cache accounting and restoration. |
 | `agent` JSON logging | External experiment with its own execution and scoring | The client describes its activity. The UI labels those events **Self-reported**. |
 
 ## First live integration
 
-After installing Weightloom, use a new directory for each session. If your environment is in `.venv`, you can replace `weightloom` with `.venv/bin/python -B -m wsp_studio.entry`.
+After installing Open Weight Harness, use a new directory for each session. If your environment is in `.venv`, you can replace `owh` with `.venv/bin/python -B -m wsp_studio.entry`.
 
 ```sh
-weightloom example first-edit --watch
+owh example first-edit --watch
 ```
 
 Open the **host** and **callback** streams in the same read-only viewer. The scripted Python callback uses a loss on the first attempt to calculate the second edit. Let verification finish, press Ctrl-C to close the viewer and open `first-edit/report.html`. See [the Python callback guide](watch-example.md) to connect another editor and independently check the result.
 
 ## Instrument your own process
 
-The next example shows the lower-level calls. It checks the recorded session and removes the temporary folder on exit. To watch a custom driver live, start `weightloom view --root display --port 0` in a separate terminal and **use that same display path in the driver**. Keep the task and operator files in separate private paths. Open the printed loopback address and stop the server with Ctrl-C. The display has no authentication.
+The next example shows the lower-level calls. It checks the recorded session and removes the temporary folder on exit. To watch a custom driver live, start `owh view --root display --port 0` in a separate terminal and **use that same display path in the driver**. Keep the task and operator files in separate private paths. Open the printed loopback address and stop the server with Ctrl-C. The display has no authentication.
 
 Use one host process for each editing session. Keep the actor outside the host's trust boundary. The driver controls paths, budgets, permissions and records. Give the actor structured observations and accept bounded JSON requests. No provider keys or network clients ship here.
 
@@ -82,7 +82,7 @@ A comparison tracks the original winning token's logit. A changed winner needs a
 
 ## Attach an existing tool by JSON
 
-These requests do not score edits. Run in a new directory with `weightloom` on PATH. Replace the synthetic metrics with your own public measurements.
+These requests do not score edits. Run in a new directory with `owh` on PATH. Replace the synthetic metrics with your own public measurements.
 
 ```python
 import json, subprocess
@@ -90,7 +90,7 @@ from tempfile import TemporaryDirectory
 
 with TemporaryDirectory() as display:
     def send(**obj):
-        result = subprocess.run(["weightloom", "agent", "--root", display],
+        result = subprocess.run(["owh", "agent", "--root", display],
                                 input=json.dumps(obj), text=True, capture_output=True, check=True)
         return json.loads(result.stdout)
     first = send(op="open", task="patch", title="Try a replacement", actor="Example",
@@ -104,6 +104,6 @@ with TemporaryDirectory() as display:
     print(end)
 ```
 
-Send exactly one JSON object per invocation. The current `id` and `head` prevent concurrent stale writes. Keep the final receipt separately. Use `fail` for an interrupted attempt. `read` takes an `id`. `tally` needs `pairs` and the exact `expected` assignment map. Every event needs `action` and `title`. Optional fields include `note`, `metrics`, `cost`, `tags`, `plots` and `changes`. Use Weightloom's Python helpers for typed plots and changes. Credentials, customer inputs, sealed labels and raw replies do not belong in any event.
+Send exactly one JSON object per invocation. The current `id` and `head` prevent concurrent stale writes. Keep the final receipt separately. Use `fail` for an interrupted attempt. `read` takes an `id`. `tally` needs `pairs` and the exact `expected` assignment map. Every event needs `action` and `title`. Optional fields include `note`, `metrics`, `cost`, `tags`, `plots` and `changes`. Use Open Weight Harness's Python helpers for typed plots and changes. Credentials, customer inputs, sealed labels and raw replies do not belong in any event.
 
 The command and `wsp_studio.agent.report_request` restrict event writes to self-reported runs. The lower-level `bridge.dispatch`, direct `Run` methods, Python and the filesystem are trusted operator interfaces. Do not expose them as untrusted tools. The JSONL chain detects changes against a known receipt. It cannot authenticate an actor, enforce external inference costs or establish that self-reported observations are true. A finished stream can legitimately describe a rejected edit.

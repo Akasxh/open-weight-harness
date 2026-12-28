@@ -1,16 +1,16 @@
-# Weightloom
+# Open Weight Harness
 
-**A local weight-space programming harness for AI agents and the people watching them work.** Inspect a neural network, try an edit, see exactly which answers changed, and replay the decision before keeping the weights.
+**Open Weight Harness (OWH)** gives AI agents a local workspace for weight-space programming. Inspect a neural network, try an edit, watch which answers change, and replay the decision before keeping the weights.
 
-[Download the offline desk](https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-desk-1.0.0.zip) · [Install](#install) · [Task guide](studio/README.md) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch) · [Release notes](CHANGELOG.md)
+[Download the offline desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open-weight-harness-desk-1.0.1.zip) · [Install](#install) · [Task guide](studio/README.md) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch) · [Release notes](CHANGELOG.md)
 
 ## Which edit would you keep?
 
 Two edits fix one target each. Combining them fixes both, but turns a previously correct protected answer into a tie. **Require two target gains with zero protected losses and no single candidate passes.** Lower the requirement to one gain to see both individual edits qualify.
 
-[![Weightloom compares three edits. The combined edit fixes t1 and t2 but loses protected case p.](docs/assets/compare.png)](studio/DESK.md)
+[![Open Weight Harness compares three edits. The combined edit fixes t1 and t2 but loses protected case p.](docs/assets/compare.png)](studio/DESK.md)
 
-Unzip the [standalone desk](https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-desk-1.0.0.zip), open **Start.html** and choose **Compare edits**. Click the loss to see the class scores. Then try your own CSVs. The desk runs in the browser without Python, a server or an account. [Input format and limits](studio/DESK.md)
+Unzip the [standalone desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open-weight-harness-desk-1.0.1.zip), open **Start.html** and choose **Compare edits**. Click the loss to see the class scores. Then try your own CSVs. The desk runs in the browser without Python, a server or an account. [Input format and limits](studio/DESK.md)
 
 ## Install
 
@@ -19,28 +19,34 @@ Use Python 3.12 on macOS or Linux. The core needs NumPy and safetensors. These e
 ```sh
 uv venv --python 3.12 .venv
 . .venv/bin/activate
-uv pip install https://github.com/Akasxh/weightloom/releases/download/v1.0.0/weightloom-1.0.0-py3-none-any.whl
-weightloom --version
-weightloom guide
+uv pip install https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open_weight_harness-1.0.1-py3-none-any.whl
+owh --version
+owh guide
 ```
 
-If you have the [source](https://github.com/Akasxh/weightloom/tree/v1.0.0), run `uv pip install .` in the checkout instead. The [release](https://github.com/Akasxh/weightloom/releases/tag/v1.0.0) includes checksums. To use only the offline examples after installation, leave all optional dependencies out.
+If you have the [source](https://github.com/Akasxh/open-weight-harness/tree/v1.0.1), run `uv pip install .` in the checkout instead. The [release](https://github.com/Akasxh/open-weight-harness/releases/tag/v1.0.1) includes checksums. To use only the offline examples after installation, leave all optional dependencies out.
+
+### Upgrading from Weightloom
+
+Open Weight Harness is the new name for Weightloom. Use a **fresh environment** for `open-weight-harness`. The two distributions share files and cannot be safely installed together. Existing `weightloom` commands and imports remain available in this release. Use `owh` for new scripts, or run `python -m open_weight_harness`.
+
+For byte-exact checks of earlier reports, use the release that produced them. A change to the displayed name can change report bytes. The original [v1.0.0 wheel](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/weightloom-1.0.0-py3-none-any.whl) and [checksums](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/SHA256SUMS) are preserved.
 
 ## Watch an edit, then verify it
 
 ```sh
 umask 077
-weightloom example first-edit --watch
+owh example first-edit --watch
 ```
 
 Open the printed loopback address. In **Follow the editing decisions**, select **Trial 1 misses the gate** and click `row-002`. Changing one weight to 2 fixes the target. The number of correct protected answers stays at two, yet one previously correct row is lost. The host restores the parent. A scripted Python callback uses the lost row's margin to propose 1.25. The second edit fixes the target and keeps both protected hits.
 
-[![Weightloom replay showing the failed first proposal, with two fixes and one lost protected answer](docs/assets/replay.png)](studio/docs/watch-example.md)
+[![Open Weight Harness replay showing the failed first proposal, with two fixes and one lost protected answer](docs/assets/replay.png)](studio/docs/watch-example.md)
 
 Wait for `Decision saved`, then press Ctrl-C to close the viewer. Keep `host_id` and `host_head` from the final JSON separately. For a fully offline run omit `--watch` and open `first-edit/report.html`. Use a fresh output directory for every run.
 
 ```sh
-weightloom host-check first-edit/task.json --out first-edit/operator --root first-edit/display
+owh host-check first-edit/task.json --out first-edit/operator --root first-edit/display
 ```
 
 Expect `status` to be `verified`, `decision` to be `saved` and `replay_rows` to be 16. Compare `id` and `head` with your original `host_id` and `host_head`. A valid replay can also describe a rejected proposal. This tutorial uses four synthetic rows and zero language-model calls. It demonstrates the interface and its checks. It cannot establish an improvement in agent performance.
@@ -59,13 +65,13 @@ Expect `status` to be `verified`, `decision` to be `saved` and `replay_rows` to 
 | Audit machine unlearning | [Request scope](studio/docs/scope.md) · [Classifier refits](studio/docs/removal.md) · [Preprocessing](studio/docs/pipeline.md) · [Text classifiers](studio/docs/text-lab.md) |
 | Withdraw an added behavior | [Supervised output patch](studio/docs/memory.md) · [Selective rollback](studio/docs/tags.md) |
 
-Run `weightloom guide "remove CSV"` to filter by intent, `weightloom guide --json` for a client, or `weightloom tasks` for the command manifest. See the [complete catalog](studio/README.md) for examples and limitations.
+Run `owh guide "remove CSV"` to filter by intent, `owh guide --json` for a client, or `owh tasks` for the command manifest. See the [complete catalog](studio/README.md) for examples and limitations.
 
 ## Try a reversible patch
 
 ```python
 import numpy as np
-from weightloom import Weights, rank1
+from open_weight_harness import Weights, rank1
 
 w = Weights({"head": np.eye(2, dtype=np.float32)})
 change = rank1(w["head"], [1, 0], [0, 1], scale=1.25)
@@ -82,7 +88,7 @@ A patch binds to the complete selected state. Use `patch.save("edit.npz")` to st
 
 ## Bring a model or an agent
 
-Install only the extras you need, for example `uv pip install '.[mcp]'` from a source checkout. To use a downloaded wheel, replace the dot with the wheel path, as in `uv pip install './weightloom-1.0.0-py3-none-any.whl[mcp]'`.
+Install only the extras you need, for example `uv pip install '.[mcp]'` from a source checkout. To use a downloaded wheel, replace the dot with the wheel path, as in `uv pip install './open_weight_harness-1.0.1-py3-none-any.whl[mcp]'`.
 
 | Extra | What it enables |
 | --- | --- |

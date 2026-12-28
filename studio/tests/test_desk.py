@@ -1,4 +1,4 @@
-"""Exercise the installed Weightloom commands with their public synthetic examples."""
+"""Exercise the installed Open Weight Harness commands with their public synthetic examples."""
 
 from base64 import b64encode
 from contextlib import redirect_stderr, redirect_stdout
@@ -72,9 +72,9 @@ class DeskCommands(unittest.TestCase):
         self.example = self.target / "Data/example"
 
     def test_no_args_show_help_and_do_not_write(self):
-        for command, name in ((desk.main, "weightloom desk"), (panel.main, "weightloom-panel"),
-                              (from_scores.main, "weightloom-from-scores"),
-                              (check_one.main, "weightloom-check-one")):
+        for command, name in ((desk.main, "owh desk"), (panel.main, "owh-panel"),
+                              (from_scores.main, "owh-from-scores"),
+                              (check_one.main, "owh-check-one")):
             with self.subTest(name=name):
                 result = _call(command, [])
                 self.assertEqual(result, _call(command, ["--help"]))
@@ -120,9 +120,9 @@ class DeskCommands(unittest.TestCase):
         self.assertIn("Inspect-scores.html", _Page(start).links)
         self.assertIn("Compare-edits.html", _Page(start).links)
         self.assertIn("--min-gain 2", start)
-        self.assertIn("weightloom-check-one --endpoint strict", start)
-        self.assertIn("weightloom-panel Data/example/checked.json --details", start)
-        self.assertIn("weightloom-from-scores", start)
+        self.assertIn("owh-check-one --endpoint strict", start)
+        self.assertIn("owh-panel Data/example/checked.json --details", start)
+        self.assertIn("owh-from-scores", start)
         self.assertNotIn("<script", start)
         for name, data in files.items():
             if not name.endswith(".html"):
@@ -130,7 +130,7 @@ class DeskCommands(unittest.TestCase):
             text = data.decode("utf-8")
             page = _Page(text)
             self.assertEqual(page.external, [])
-            self.assertIn("Weightloom", "".join(page.title))
+            self.assertIn("Open Weight Harness", "".join(page.title))
             self.assertTrue("".join(page.heading).strip())
             self.assertEqual(len(page.ids), len(set(page.ids)))
             self.assertNotRegex(text, r"unsafe-inline|https?://|%%[A-Z]+%%|/\*[A-Z]+\*/")

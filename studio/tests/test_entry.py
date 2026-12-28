@@ -15,7 +15,7 @@ def call(*args):
     out = io.StringIO()
     err = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
-         patch.object(sys, "argv", ["weightloom", *map(str,args)]):
+         patch.object(sys, "argv", ["owh", *map(str,args)]):
         try:
             code = entry.main()
         except SystemExit as exc:
@@ -30,7 +30,7 @@ class Preview(unittest.TestCase):
         self.assertIn("schema", {i["id"] for i in items})
         for item in items:
             prefix, action, *_ = item["command"].split()
-            self.assertEqual(prefix, "weightloom")
+            self.assertEqual(prefix, "owh")
             self.assertEqual(call(action, "--help")[0], 0, action)
         self.assertIn("withdrawal",call("guide","unlearning")[1])
         self.assertIn("heads",call("guide","attention")[1])

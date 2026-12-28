@@ -327,7 +327,7 @@ def tour(directory):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="weightloom-unlearn", description=__doc__)
+    parser = argparse.ArgumentParser(prog="owh-unlearn", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (("run", "Remove selected training rows into a new directory."),
                             ("check", "Check a prior result against the original bundle.")):

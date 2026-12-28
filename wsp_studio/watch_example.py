@@ -66,7 +66,7 @@ def run(out, *, watch=False):
 
 
 def main(args=None):
-    parser = ArgumentParser(prog="weightloom example", description=__doc__, allow_abbrev=False)
+    parser = ArgumentParser(prog="owh example", description=__doc__, allow_abbrev=False)
     parser.add_argument("out", type=Path, help="new private directory for the task and report")
     parser.add_argument("--watch", action="store_true", help="watch both streams on loopback until Ctrl-C")
     options = parser.parse_args(args)

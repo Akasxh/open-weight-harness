@@ -1,11 +1,11 @@
 # Watch a Python callback revise an edit
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start in a writable directory with Weightloom installed. Choose a fresh output name.
+Start in a writable directory with Open Weight Harness installed. Choose a fresh output name.
 
 ```sh
-weightloom example first-edit --watch
+owh example first-edit --watch
 ```
 
 The command opens a read-only loopback viewer and prints its address. It serves only `first-edit/display/`. No second terminal is needed. The viewer has no authentication. Omit `--watch` to run offline and open `first-edit/report.html` afterward.
@@ -23,7 +23,7 @@ Select **Pin** to follow one stream. Once the terminal prints the decision, pres
 ## Verify the result
 
 ```sh
-weightloom host-check first-edit/task.json --out first-edit/operator --root first-edit/display
+owh host-check first-edit/task.json --out first-edit/operator --root first-edit/display
 ```
 
 Keep the original command’s `host_head` separately. Check that the returned `head` matches it and require both `status: verified` and `decision: saved`. A valid replay can also describe a hold or an abstention. A saved result covers only these four rows. The initial host scores 16 rows including reload. Each independent check scores another 16. Keep the whole run folder private, including the input, raw ledger, summary and operator files.

@@ -1,6 +1,6 @@
 # Can swapping two token rows change a third token?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
 A vocabulary head converts a hidden state to one score per token. An input embedding converts each prefix token to a vector. Sometimes they share the same memory. A swap can then change the hidden state arriving at the head, including the scores of tokens outside the selected pair.
 

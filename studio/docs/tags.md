@@ -1,8 +1,8 @@
 # Roll back service tags on an isolated router
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Suppose a visitor desk changed three service codes and now needs two of the old codes back. Which version restores them without changing the other recorded answers? Weightloom fits a small next-token classifier, saves all eight versions, and checks each one on a second load of the original model. You can review the answers and ask for a particular revision offline.
+Suppose a visitor desk changed three service codes and now needs two of the old codes back. Which version restores them without changing the other recorded answers? Open Weight Harness fits a small next-token classifier, saves all eight versions, and checks each one on a second load of the original model. You can review the answers and ask for a particular revision offline.
 
 **Use a dedicated model in its own process.** The seven output rows can change next-token probabilities on unrelated text. The lab restores the in-memory output table after every trial and leaves the checkpoint files untouched. The resolver only identifies an eligible archive. It never installs one.
 
@@ -12,14 +12,14 @@ Install the `transformers` extra on Python 3.12. The sample command creates a fi
 
 ```sh
 work=$(mktemp -d) &&
-weightloom tags sample "$work/case.json"
+owh tags sample "$work/case.json"
 ```
 
 Inspect the editable JSON. Set `MODEL_DIR` to a [local Pythia-70m snapshot](checkpoints.md) with its matching fast tokenizer and safetensors. For another supported GPT-NeoX or Qwen2 snapshot, supply its path directly to `--model-dir`. Use a new session directory outside the snapshot.
 
 ```sh
-snapshot=$(weightloom checkpoints pythia-70m --location "$MODEL_DIR" --path) &&
-weightloom tags run "$work/case.json" "$work/session" --model-dir "$snapshot" --watch
+snapshot=$(owh checkpoints pythia-70m --location "$MODEL_DIR" --path) &&
+owh tags run "$work/case.json" "$work/session" --model-dir "$snapshot" --watch
 ```
 
 The optional viewer opens on loopback. After the replay finishes, press Ctrl-C to close the viewer and print the result. Omit `--watch` to exit automatically. Open `$work/session/tags.html` to inspect the outcomes and `$work/session/timeline.html` to review the edits and replay. Both pages work offline.
@@ -27,8 +27,8 @@ The optional viewer opens on loopback. After the replay finishes, press Ctrl-C t
 **Keep the printed `receipt_sha256` separately** in a trusted record. For the next commands, set `PIN` to that original value. The sample file's digest and a digest newly calculated from the session have different purposes.
 
 ```sh
-weightloom tags check "$work/case.json" "$work/session" --expected "$PIN" &&
-weightloom tags resolve "$work/session" --expected "$PIN" --roles 101
+owh tags check "$work/case.json" "$work/session" --expected "$PIN" &&
+owh tags resolve "$work/session" --expected "$PIN" --roles 101
 ```
 
 ## Choose the requested roles
@@ -63,7 +63,7 @@ Edit the sample before running. Supply one object with `id`, `domain` and an ord
 
 Use printable ASCII without outer whitespace. All 24 messages must be distinct ignoring case, with at most 160 characters each. Each formatted prompt must fit within 64 tokens and the model's context. Appending each digit must add exactly one nonspecial token. The 16 fitted hidden vectors must have full row rank. The model sees the message and a fixed request prefix and category suffix. Names and scopes help the human author.
 
-The input file is readable up front. The fitting routine gets only the examples. Weightloom commits the eight archives before supplying the checks to the model. This ordering cannot make a single file secret from its author. Use independently written checks and avoid adapting the examples to their results.
+The input file is readable up front. The fitting routine gets only the examples. Open Weight Harness commits the eight archives before supplying the checks to the model. This ordering cannot make a single file secret from its author. Use independently written checks and avoid adapting the examples to their results.
 
 ## What the receipt covers
 

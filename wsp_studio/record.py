@@ -322,7 +322,7 @@ def inspect_run(root, run_id):
 def payload(root, *, live=False):
     root = Path(root)
     if not root.is_dir():
-        raise ValueError("expected a dedicated Weightloom run directory")
+        raise ValueError("expected a dedicated Open Weight Harness run directory")
     runs = []
     size = 0
     for path in sorted(root.glob("*.studio.jsonl")):

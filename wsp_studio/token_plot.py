@@ -113,14 +113,14 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-/*STYLEHASH*/'; script-src 'sha256-/*HASH*/'">
-<title>Next-token comparison · Weightloom</title>
+<title>Next-token comparison · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap row">
   <span class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
     <path d="M1 7h7v16H1zM11 1h7v16H11zM21 7h7v16H21z"/>
-  </svg>Weightloom</span>
+  </svg>Open Weight Harness</span>
   <span>Next-token comparison</span>
 </div></header>
 <main class="wrap">

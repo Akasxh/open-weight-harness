@@ -430,7 +430,7 @@ def add_arguments(parser):
     parser.add_argument("--model-dir", type=Path, required=True, help="local GPT-NeoX or Qwen2 safetensors snapshot")
     parser.add_argument("--token", action="append", required=True, help="repeat twice, preserving leading spaces")
     parser.add_argument("--prompt", action="append", required=True, help="repeat for 1–32 short public prompts")
-    parser.add_argument("--root", required=True, type=Path, help="dedicated public Weightloom directory")
+    parser.add_argument("--root", required=True, type=Path, help="dedicated public Open Weight Harness directory")
     parser.add_argument("--run-id", help="optional public ID for the new stream")
     parser.add_argument("--report", type=Path, help="also create this run's self-contained .html report")
     parser.add_argument("--show-tokens", action="store_true", help="publish decoded winning tokens on trusted public text")

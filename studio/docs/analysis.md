@@ -1,13 +1,13 @@
 # Which predictions actually changed?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Averaging two accuracies hides the IDs that changed sides. Start with an explicit population, attach a role to every case and compare the same IDs in every branch. These tools run locally on the rows you supply. They do not need a model or an editor.
 
 ## Compare two branches
 
 ```sh
-weightloom analyze predictions <<'JSON'
+owh analyze predictions <<'JSON'
 {
   "groups":{"a":"target","b":"protect","c":"target","d":"protect"},
   "labels":{"a":1,"b":1,"c":1,"d":0},
@@ -24,7 +24,7 @@ JSON
 Run each of the four conditions from the same parent with the same scoring rules. Keep the pairing intact even when an edit failed to improve the average.
 
 ```sh
-weightloom analyze factorial <<'JSON'
+owh analyze factorial <<'JSON'
 {
   "groups":{"a":"target","b":"protect"},
   "base":{"a":false,"b":true},

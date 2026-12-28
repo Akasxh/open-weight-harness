@@ -294,7 +294,7 @@ def run(loader, assignment, private, view, *, charge=None, verify_rank=None):
 
 
 def main(argv=None):
-    parser = ArgumentParser(prog="weightloom heads",
+    parser = ArgumentParser(prog="owh heads",
                             description="Rank six heads and replay physical ablations on a local model.")
     cmd = parser.add_subparsers(dest="action", required=True)
     sample = cmd.add_parser("sample", help="write a fictional token-ID example")

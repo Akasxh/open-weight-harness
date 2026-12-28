@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+Weightloom is now **Open Weight Harness**. The GitHub repository is [Akasxh/open-weight-harness](https://github.com/Akasxh/open-weight-harness). Use the `open-weight-harness` distribution, the `owh` command and `from open_weight_harness import Weights`. The short Python import `owh` also works.
+
+The previous `weightloom` entry points, Python imports, `owh-studio` and `owh-unlearn` remain available. MCP tool names and editing rules are unchanged. See the [upgrade instructions](README.md#upgrading-from-weightloom) before installing. Keep a separate v1.0.0 environment to verify original report bytes.
+
 ## 1.0.0
 
 First public release of Weightloom. The Python package, offline score desk and guides ship together.

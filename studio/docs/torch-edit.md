@@ -1,8 +1,8 @@
 # Try a sparse edit on a loaded PyTorch model
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
-Use `wsp_studio.torch_edit` with an isolated CPU model you have already loaded in a trusted environment. PyTorch is optional. Importing Weightloom and reading a saved patch work without it. The adapter never loads a model or writes a checkpoint.
+Use `wsp_studio.torch_edit` with an isolated CPU model you have already loaded in a trusted environment. PyTorch is optional. Importing Open Weight Harness and reading a saved patch work without it. The adapter never loads a model or writes a checkpoint.
 
 ## A complete local example
 

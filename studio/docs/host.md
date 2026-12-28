@@ -1,19 +1,19 @@
 # Let a client edit a classifier under a fixed budget
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-The local host scores a **linear classifier on public rows**. You supply its feature vectors, target classes, protected examples and initial weights. A client can choose any sparse replacements, inspect the result and build on a previous edit. The host owns the scores, budget, veto and export. It needs only the CPU and the Weightloom package.
+The local host scores a **linear classifier on public rows**. You supply its feature vectors, target classes, protected examples and initial weights. A client can choose any sparse replacements, inspect the result and build on a previous edit. The host owns the scores, budget, veto and export. It needs only the CPU and the Open Weight Harness package.
 
 ## Watch two trials
 
-Use a fresh directory with Weightloom installed.
+Use a fresh directory with Open Weight Harness installed.
 
 ```sh
 scratch=$(mktemp -d)
-weightloom tour "$scratch/tutorial"
+owh tour "$scratch/tutorial"
 ```
 
-Open `$scratch/tutorial/report.html` for the completed run. For a live walkthrough, use a fresh path with `weightloom tour "$scratch/live" --watch`. The tutorial sends two scripted proposals and makes no model-provider calls.
+Open `$scratch/tutorial/report.html` for the completed run. For a live walkthrough, use a fresh path with `owh tour "$scratch/live" --watch`. The tutorial sends two scripted proposals and makes no model-provider calls.
 
 Both trials change the weight at feature 0, class 1. The original head is a 2 × 2 identity matrix. Observe how the first trial can appear harmless if you look only at totals.
 
@@ -29,11 +29,11 @@ Both trials change the weight at feature 0, class 1. The original head is a 2 ×
 
 ## Connect a local client
 
-The operator chooses the files and limits. The following scripted example uses the same public fixture and verifies its output. It works without opening a browser. To watch another client live, start `weightloom view --root DISPLAY` in a second terminal pointed at that client's display directory.
+The operator chooses the files and limits. The following scripted example uses the same public fixture and verifies its output. It works without opening a browser. To watch another client live, start `owh view --root DISPLAY` in a second terminal pointed at that client's display directory.
 
 ```sh
 scratch=$(mktemp -d)
-weightloom host-sample "$scratch/task.json"
+owh host-sample "$scratch/task.json"
 python -B - "$scratch" <<'PY'
 from pathlib import Path
 import sys
@@ -63,7 +63,7 @@ with EditorSession(folder / "task.json", root=folder / "display",
         final = send("abstain")
     print(final["decision"], final["head"])
 PY
-weightloom host-check "$scratch/task.json" \
+owh host-check "$scratch/task.json" \
   --out "$scratch/operator" --root "$scratch/display"
 ```
 
@@ -95,7 +95,7 @@ Supply one UTF-8 JSON file of at most 4 MiB. These are the exact fields.
 Start one process with a new operator output directory. Each input line must be a single UTF-8 JSON object, newline included, at most 65,536 bytes. Read the flushed greeting before sending anything. This command waits for the client on standard input.
 
 ```sh
-weightloom host TASK.json --root DISPLAY --out NEW_OPERATOR_DIR --tries 4 --turns 24 --cells 8
+owh host TASK.json --root DISPLAY --out NEW_OPERATOR_DIR --tries 4 --turns 24 --cells 8
 ```
 
 Each reply contains `ok`, `op`, `id`, `head`, `current`, `base`, `pending`, `depth`, `left` and `done`. The `open` greeting adds `features`, `classes`, `rows`, `limits` and `counts`. Send the latest `head` on **every** request, even after a rejected request. This identifies the stream revision. The separate `current` digest identifies the retained classifier. Use `--scripted` only to label a scripted tutorial.

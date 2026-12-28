@@ -245,7 +245,7 @@ def check(out, expected):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="weightloom digits", description=__doc__)
+    p = argparse.ArgumentParser(prog="owh digits", description=__doc__)
     sub = p.add_subparsers(dest="op", required=True)
     sub.add_parser("source", help="Show the public archive address and checksum. Never downloads.")
     run = sub.add_parser("run", help="Fit and verify the public example in a fresh folder")

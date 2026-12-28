@@ -1,4 +1,4 @@
-"""Build one development panel job from trusted local Weightloom score tables.
+"""Build one development panel job from trusted local Open Weight Harness score tables.
 
 Stop any writers first and use trusted directories. Final symlinks are refused. File
 identity, timestamps and SHA-256 checks detect changes during conversion.
@@ -22,7 +22,7 @@ from . import panel
 
 
 _NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:/-]{0,95}")
-_CSV_BYTES = 16 << 20  # Weightloom's per-table limit
+_CSV_BYTES = 16 << 20  # Open Weight Harness's per-table limit
 _CHANGED = "An input changed during conversion. Keep all score files and labels fixed."
 
 
@@ -67,7 +67,7 @@ def _hit(side, label):
     hit, tie, margin = side["hit"], side["tie"], side["margin"]
     _require(type(hit) is bool and type(tie) is bool and math.isfinite(margin)
              and hit == (margin > 0) and hit == (not tie and side["winner"] == label),
-             "Weightloom returned inconsistent strict hits.")
+             "Open Weight Harness returned inconsistent strict hits.")
     return int(hit)
 
 
@@ -95,7 +95,7 @@ def _convert(labels, before, candidates):
     for name in names:
         _name(name)
     paths = [Path(labels), Path(before), *(Path(candidates[k]) for k in names)]
-    # Establish the complete inventory before Weightloom processes even the first option.
+    # Establish the complete inventory before Open Weight Harness processes even the first option.
     stamps = [_identity(path.lstat()) for path in paths]
     inputs = [(path, stamp, _digest(path, stamp)) for path, stamp in zip(paths, stamps)]
     baseline = None
@@ -143,7 +143,7 @@ def _save(path, raw):
 
 
 def main(argv: list[str] | None = None) -> int:
-    cli = _Parser(prog="weightloom-from-scores", description=__doc__, allow_abbrev=False)
+    cli = _Parser(prog="owh-from-scores", description=__doc__, allow_abbrev=False)
     cli.add_argument("labels", type=Path, help="id,group,label CSV with target and protected groups")
     cli.add_argument("before", type=Path, help="shared parent score CSV")
     cli.add_argument("candidate", nargs="*", metavar="NAME=AFTER.csv")
@@ -180,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     except _Invalid as exc:
         message = str(exc)
     except ImportError:
-        message = "Install Weightloom in this Python environment."
+        message = "Install Open Weight Harness in this Python environment."
     except FileExistsError:
         message = "Choose a new output file. Existing files are never replaced."
     except OSError:

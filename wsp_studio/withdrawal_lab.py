@@ -371,7 +371,7 @@ def check(source: Path, out: Path, *, expected=None):
 
 
 def main(argv=None):
-    parser = ArgumentParser(prog="weightloom withdrawal", description=__doc__)
+    parser = ArgumentParser(prog="owh withdrawal", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for op in ("sample", "run", "check"):
         p = sub.add_parser(op)

@@ -1,16 +1,16 @@
 # Find losses hidden by average accuracy
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use `weightloom scores` with a label manifest and two local CSVs of class scores. Each row has one correct class. Higher scores win. The command reads saved numbers offline. It never runs a model or contacts a service.
+Use `owh scores` with a label manifest and two local CSVs of class scores. Each row has one correct class. Higher scores win. The command reads saved numbers offline. It never runs a model or contacts a service.
 
 ## Try a four-case review
 
-Use a fresh directory and the installed Weightloom CLI.
+Use a fresh directory and the installed Open Weight Harness CLI.
 
 ```sh
-weightloom scores sample example
-weightloom scores example/labels.csv example/before.csv example/after.csv --out review
+owh scores sample example
+owh scores example/labels.csv example/before.csv example/after.csv --out review
 ```
 
 Open `review/report.html` and filter the paired results to losses. The strict hit count stays at **2 of 4**. The protected group also stays at 1 of 2. Inspect `review/report.json` for the individual margins.
@@ -25,7 +25,7 @@ Open `review/report.html` and filter the paired results to losses. The strict hi
 To stop a pipeline on **any** lost strict win, use the following command. It prints the full JSON report and exits 1 on this example.
 
 ```sh
-weightloom scores example/labels.csv example/before.csv example/after.csv --fail-on-loss
+owh scores example/labels.csv example/before.csv example/after.csv --fail-on-loss
 ```
 
 ## Supply your own tables
@@ -66,7 +66,7 @@ The margin is the true class score minus its strongest competitor. A strict hit 
 
 `rows` follows manifest order and includes the ID, group, label and each side's winner, hit, tie and margin. Both `total` and every entry of `groups` include counts, net gain and ID lists for strict hits, gains, losses, ties and changed greedy winners. `wrong_to_wrong` lists changed winners on two strict misses. `hidden` means a loss occurred while the strict hit count stayed flat or increased. The loss flag applies across all groups, regardless of net gain.
 
-By default the command writes JSON to stdout only. `--out` requires a new directory under an existing parent. It also writes `report.json`, one Weightloom run under `display/` and an interactive offline `report.html`. The timeline shows up to 384 pairs per step. JSON includes the run ID, stream head and HTML digest. **Keep results private.** The HTML and timeline include IDs, group names and outcomes. JSON also contains labels, predicted classes and margins. The comparison cannot establish where scores came from or how a model behaves on other inputs.
+By default the command writes JSON to stdout only. `--out` requires a new directory under an existing parent. It also writes `report.json`, one Open Weight Harness run under `display/` and an interactive offline `report.html`. The timeline shows up to 384 pairs per step. JSON includes the run ID, stream head and HTML digest. **Keep results private.** The HTML and timeline include IDs, group names and outcomes. JSON also contains labels, predicted classes and margins. The comparison cannot establish where scores came from or how a model behaves on other inputs.
 
 Exit 0 means the command completed and any requested loss check passed. Exit 1 means `--fail-on-loss` found at least one loss. Exit 2 means an input or operation error. Validation precedes output creation.
 

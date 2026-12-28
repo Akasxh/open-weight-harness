@@ -38,7 +38,7 @@ def _summary(out, checked):
 
 
 def status(out, receipt_sha256, *, root=None):
-    """Check the pinned private files and optionally their Weightloom display, without inference.
+    """Check the pinned private files and optionally their Open Weight Harness display, without inference.
 
     Use the receipt digest kept at run time. Numerical replay is the recorded
     verification gate. Controls count changed greedy next tokens against the
@@ -57,7 +57,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _arguments(argv):
-    parser = _Parser(prog="weightloom memory",
+    parser = _Parser(prog="owh memory",
                      description="Withdraw examples from a new supervised output patch.",
                      epilog=_EXIT_HELP)
     commands = parser.add_subparsers(required=True, dest="command")
@@ -65,7 +65,7 @@ def _arguments(argv):
     sample.add_argument("file", type=Path)
     run = commands.add_parser("run", help="Fit, withdraw, refit and replay on a fresh model")
     run.add_argument("file", type=Path)
-    run.add_argument("--root", type=Path, required=True, help="Separate Weightloom display directory")
+    run.add_argument("--root", type=Path, required=True, help="Separate Open Weight Harness display directory")
     run.add_argument("--run-id")
     run.add_argument("--report", type=Path)
     check = commands.add_parser("check", help="Check pinned files and report control changes offline")
@@ -106,7 +106,7 @@ def main(argv=None):
             return 1
         return 0
     except ImportError:
-        print("Install Weightloom with the transformers extra for decoder execution.", file=sys.stderr)
+        print("Install Open Weight Harness with the transformers extra for decoder execution.", file=sys.stderr)
     except (ValueError, TypeError, RuntimeError, OSError, KeyError, IndexError, ArithmeticError, RecursionError):
         print("Memory operation failed. Check the assignment, local paths, model and receipt. "
               "Use a fresh private directory for each run.", file=sys.stderr)

@@ -1,30 +1,30 @@
 # Connect an editor over MCP
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `mcp` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `mcp` extra
 
 Use one local process per session. The operator chooses a **review**, **edit** or **scope** profile. The client can see only that profile's tools. The server reads and writes MCP over stdio and needs no API key. Bring a compatible client and manage its provider cost and permissions separately.
 
 ## Install and start
 
-Start beside the Weightloom wheel. Use a fresh Python 3.12 environment for the optional [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/get-started/installation/). The integration targets `mcp==2.4.1`. The core installation can create the sample files without it.
+Start beside the Open Weight Harness wheel. Use a fresh Python 3.12 environment for the optional [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/get-started/installation/). The integration targets `mcp==2.4.1`. The core installation can create the sample files without it.
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python './weightloom-1.0.0-py3-none-any.whl[mcp]'
+uv pip install --python .venv/bin/python './open_weight_harness-1.0.1-py3-none-any.whl[mcp]'
 . .venv/bin/activate
 umask 077
-weightloom host-sample classifier.json
-weightloom scope sample greenhouse.json
-weightloom mcp --help
+owh host-sample classifier.json
+owh scope sample greenhouse.json
+owh mcp --help
 ```
 
-For a client that accepts an `mcpServers` object, substitute absolute paths. The executable is the installed `weightloom` command. For a Python SDK client, pass the same command and args to `StdioServerParameters`. The client owns the process. A process that waits silently for initialization on stdin is expected under the [stdio transport](https://modelcontextprotocol.io/specification/latest/basic/transports).
+For a client that accepts an `mcpServers` object, substitute absolute paths. The executable is the installed `owh` command. For a Python SDK client, pass the same command and args to `StdioServerParameters`. The client owns the process. A process that waits silently for initialization on stdin is expected under the [stdio transport](https://modelcontextprotocol.io/specification/latest/basic/transports).
 
 ```json
 {
   "mcpServers": {
     "weights": {
-      "command": "/absolute/path/.venv/bin/weightloom",
+      "command": "/absolute/path/.venv/bin/owh",
       "args": ["mcp", "edit", "/absolute/path/classifier.json", "/absolute/path/new-session", "--tries", "4", "--turns", "24", "--cells", "8", "--watch"]
     }
   }
@@ -54,7 +54,7 @@ The small [classifier host](host.md) measures all assigned rows. Every dispatche
 
 ## Read a frozen display
 
-Run `weightloom mcp manifest DISPLAY` on a reviewed, completed display. Compare that digest to an independently trusted observation. Supply `["mcp","review","/absolute/path/DISPLAY","--expected","PIN"]` as the profile args. The in-memory snapshot does not refresh as files change.
+Run `owh mcp manifest DISPLAY` on a reviewed, completed display. Compare that digest to an independently trusted observation. Supply `["mcp","review","/absolute/path/DISPLAY","--expected","PIN"]` as the profile args. The in-memory snapshot does not refresh as files change.
 
 * `owh_catalog` lists run handles and billed counters.
 * `owh_trace` takes `run` and positive `step` to show a recorded operation.

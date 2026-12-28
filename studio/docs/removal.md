@@ -1,17 +1,17 @@
 # Remove rows and verify the saved classifier
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-`weightloom-unlearn` checks whether a fixed-feature ridge classifier saved after row subtraction agrees with fitting the retained rows alone. It reads the exported weights from disk, builds a separate least-squares system and checks the entire supplied panel. **The original training file remains intact.** Agreement here cannot establish information erasure or privacy.
+`owh-unlearn` checks whether a fixed-feature ridge classifier saved after row subtraction agrees with fitting the retained rows alone. It reads the exported weights from disk, builds a separate least-squares system and checks the entire supplied panel. **The original training file remains intact.** Agreement here cannot establish information erasure or privacy.
 
 ## Try a complete local example
 
-In a shell with Weightloom installed, use `weightloom-unlearn` to run the example. `weightloom removal` provides the same workflow.
+In a shell with Open Weight Harness installed, use `owh-unlearn` to run the example. `owh removal` provides the same workflow.
 
 ```sh
 work=$(mktemp -d)
-weightloom-unlearn tour "$work/example"
-weightloom-unlearn check "$work/example/source.npz" \
+owh-unlearn tour "$work/example"
+owh-unlearn check "$work/example/source.npz" \
   --out "$work/example/operator" --root "$work/example/display"
 ```
 
@@ -25,8 +25,8 @@ Prepare a trusted local NPZ bundle with fixed features and one-hot labels. See t
 
 ```sh
 work=$(mktemp -d)
-weightloom-unlearn run training.npz --out "$work/operator" --penalty 1 --root "$work/display"
-weightloom-unlearn check training.npz --out "$work/operator" --root "$work/display"
+owh-unlearn run training.npz --out "$work/operator" --penalty 1 --root "$work/display"
+owh-unlearn check training.npz --out "$work/operator" --root "$work/display"
 ```
 
 Choose a **new** output directory for each run. To skip the display, omit `--root` from both commands. Otherwise keep the recorded display directory for every check. The output directory contains a private `receipt.json` and, for an approved export, a `head.npz`. No existing file is replaced.

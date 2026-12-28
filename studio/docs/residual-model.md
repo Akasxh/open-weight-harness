@@ -1,6 +1,6 @@
 # Apply a residual output edit to a loaded model
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
 Use `wsp_studio.residual_model` to try an absolute change to a small block of vocabulary scores. The caller supplies the fitted replacement weights, an isolated CPU FP32 GPT-NeoX or Qwen2 causal LM in eval mode, and its matching tokenizer. The helper loads nothing and persists nothing. Its observations let you compare a proposed fit with an actual model call. They cannot establish that any particular training record has been forgotten.
 

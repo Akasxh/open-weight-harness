@@ -1,1 +1,1 @@
-"""Weightloom documentation and local software checks. Excluded from the wheel."""
+"""Open Weight Harness documentation and local software checks. Excluded from the wheel."""

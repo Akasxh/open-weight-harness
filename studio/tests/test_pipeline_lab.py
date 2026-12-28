@@ -21,7 +21,7 @@ class Interface(unittest.TestCase):
 
     def cli(self,*args):
         out,err=io.StringIO(),io.StringIO()
-        with patch.object(sys,"argv",["weightloom","pipeline",*map(str,args)]), \
+        with patch.object(sys,"argv",["owh","pipeline",*map(str,args)]), \
                 contextlib.redirect_stdout(out),contextlib.redirect_stderr(err):
             code=entry.main()
         return code,out.getvalue(),err.getvalue()

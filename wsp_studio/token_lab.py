@@ -99,7 +99,7 @@ def check(before, after, out, expected):
 
 
 def main(argv=None):
-    p = ArgumentParser(prog="weightloom tokens", description=__doc__, allow_abbrev=False)
+    p = ArgumentParser(prog="owh tokens", description=__doc__, allow_abbrev=False)
     subs = p.add_subparsers(dest="action", required=True)
     s = subs.add_parser("sample", help="Create eight synthetic cases", allow_abbrev=False)
     s.add_argument("folder", type=Path, help="New private input directory")

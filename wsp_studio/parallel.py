@@ -1,4 +1,4 @@
-"""Live multi-run view over Weightloom's existing read-only loopback server."""
+"""Live multi-run view over Open Weight Harness's existing read-only loopback server."""
 from __future__ import annotations
 
 from argparse import ArgumentParser
@@ -13,8 +13,8 @@ from . import viewer
 # This opt-in dashboard shares the original private JS closure and its single
 # polling loop. Bind the three reviewed assets before composing the response.
 _BASE = {
-    "index.html": "be20976b8eeb25075dd6b2446392fce243436f1824659057f188bd6ac5a478d1",
-    "app.js": "370f9291d4849d3c71428011305b46dee175084a8b87c7920ccbe9852d48edbc",
+    "index.html": "c0ecf8902046e4669cad4d316c85ccdf2bc1a1a9506163a5818ebf6acae7b53f",
+    "app.js": "44acf9486275f6fc026dc1c6da609ce809ceeb0ff20d07684367739673f8a0f4",
     "style.css": "ed9798d8b791196afb34cfccf5739b136f5cd50f9ff5d618f5f2ed6763466f31",
 }
 
@@ -26,7 +26,7 @@ def _policy(script):
 def _compiler():
     assets = {key: viewer._asset(key).encode() for key in _BASE}
     if any(sha256(assets[key]).hexdigest() != digest for key, digest in _BASE.items()):
-        raise RuntimeError("Weightloom assets changed. Review the live dashboard integration.")
+        raise RuntimeError("Open Weight Harness assets changed. Review the live dashboard integration.")
     js = viewer._asset("parallel.js").encode()
     css = viewer._asset("parallel.css").encode()
     if not js.strip() or not css.strip() or b"</script" in js.lower() or b"</style" in css.lower():
@@ -58,7 +58,7 @@ def _compiler():
         head, end, body = page.partition(b"</head>")
         if (not end or head.count(old_style) != 1 or head.count(_policy(base)) != 1
                 or head.count(b"connect-src 'self'") != 1 or body.count(old_script) != 1):
-            raise RuntimeError("Unexpected Weightloom HTML or content policy")
+            raise RuntimeError("Unexpected Open Weight Harness HTML or content policy")
         head = head.replace(_policy(base), _policy(script))
         body = body.replace(old_script, b"<script>" + script + b"</script>")
         return head + b"<style>" + css + b"</style>\n" + end + body

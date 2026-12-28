@@ -254,7 +254,7 @@ def check(task, out, *, expected=None):
 
 
 def main(argv=None):
-    parser = ArgumentParser(prog="weightloom solve", description=__doc__, allow_abbrev=False)
+    parser = ArgumentParser(prog="owh solve", description=__doc__, allow_abbrev=False)
     parser.add_argument("task", type=Path, metavar="FILE", help="small v1 linear classifier task")
     parser.add_argument("out", type=Path, metavar="OUT", help="new run folder, or previous folder for --check")
     parser.add_argument("--cells", type=int, choices=(1, 2), help="replacement limit (default 2)")

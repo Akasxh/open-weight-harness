@@ -1,7 +1,7 @@
 """Opt-in, single-forward activation taps for eager PyTorch modules.
 
 PyTorch is imported only when trace() is called. Captures and model outputs
-stay local. Weightloom receives counts, public site names and an edit magnitude map.
+stay local. Open Weight Harness receives counts, public site names and an edit magnitude map.
 """
 
 from __future__ import annotations

@@ -307,7 +307,7 @@ def _watch(root, enabled):
         thread.start()
         try:
             url = f"http://127.0.0.1:{httpd.server_port}/"
-            print("Weightloom", url, file=sys.stderr, flush=True)
+            print("Open Weight Harness", url, file=sys.stderr, flush=True)
             try:
                 webbrowser.open(url, new=2)
             except (webbrowser.Error, OSError):
@@ -392,7 +392,7 @@ class _Parser(ArgumentParser):
 
 
 def main(argv=None):
-    parser = _Parser(prog="weightloom editor", description=__doc__, allow_abbrev=False)
+    parser = _Parser(prog="owh editor", description=__doc__, allow_abbrev=False)
     parser.add_argument("task", type=Path)
     parser.add_argument("out", type=Path, help="new private run directory")
     mode = parser.add_mutually_exclusive_group(required=True)

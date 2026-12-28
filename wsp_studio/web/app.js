@@ -894,6 +894,6 @@
     $('workspace').hidden = true;
     $('source').textContent = 'Unavailable';
     $('alert').hidden = false;
-    $('alert').textContent = 'Unable to read this report. Open a complete Weightloom export.';
+    $('alert').textContent = 'Unable to read this report. Open a complete Open Weight Harness export.';
   }
 })();

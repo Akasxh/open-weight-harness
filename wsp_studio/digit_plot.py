@@ -88,14 +88,14 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-/*HASH*/'; base-uri 'none'; form-action 'none'">
-<title>Handwritten digit lab · Weightloom</title>
+<title>Handwritten digit lab · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap row">
   <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
     <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Weightloom</span>
+  </svg>Open Weight Harness</span>
   <span>Handwritten digit lab</span>
 </div></header>
 <main class="wrap">
@@ -222,7 +222,7 @@ _PAGE = """<!doctype html>
       in one 4 × 4 block, from 0 to 16. The model uses these counts divided by 16 and a constant intercept.
       Model scores and weight comparisons were added.</p>
   </section>
-  <footer class="row"><span>Weightloom</span><span>Offline report</span></footer>
+  <footer class="row"><span>Open Weight Harness</span><span>Offline report</span></footer>
 </main>
 <dialog id="zoom" aria-labelledby="zoom-title">
   <div class="row"><h2 id="zoom-title"></h2><button id="close">Close</button></div>

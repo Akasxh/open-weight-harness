@@ -93,7 +93,7 @@ def run(source, out, model_dir, *, watch=False):
 
 
 def main(argv=None):
-    p = ArgumentParser(prog="weightloom forecast",description=__doc__)
+    p = ArgumentParser(prog="owh forecast",description=__doc__)
     cmds = p.add_subparsers(dest="cmd",required=True)
     sample = cmds.add_parser("sample",help="create a fictional single-token redirection job")
     sample.add_argument("file",type=Path)

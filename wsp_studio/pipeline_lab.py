@@ -131,7 +131,7 @@ def check(source, out, expected):
 
 
 def main(args=None):
-    parser=ArgumentParser(prog="weightloom pipeline",description=__doc__,allow_abbrev=False)
+    parser=ArgumentParser(prog="owh pipeline",description=__doc__,allow_abbrev=False)
     sub=parser.add_subparsers(required=True,dest="action")
     create=sub.add_parser("sample",help="Create a synthetic numeric CSV",allow_abbrev=False)
     create.add_argument("file",type=Path)
@@ -140,7 +140,7 @@ def main(args=None):
         p.add_argument("file",type=Path,help="Local numeric CSV")
         p.add_argument("out",type=Path)
         if action=="run":
-            p.add_argument("--watch",action="store_true",help="Open the local read-only Weightloom timeline")
+            p.add_argument("--watch",action="store_true",help="Open the local read-only Open Weight Harness timeline")
         else:
             p.add_argument("--expected",required=True,help="Trusted receipt SHA-256 saved at creation")
     opts=parser.parse_args(args)

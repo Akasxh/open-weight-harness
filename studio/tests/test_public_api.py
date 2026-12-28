@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from weightloom import Weights, Patch, __version__
-from weightloom._cli import pythia
+from open_weight_harness import Weights, Patch, __version__
+from open_weight_harness._cli import pythia
 from wsp_studio import entry
 
 

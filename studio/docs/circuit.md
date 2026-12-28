@@ -1,6 +1,6 @@
 # Which hidden channel changed the answer?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Swapping two hidden channels leaves linear centered kernel alignment (CKA) at **1.0**. This fixture still changes three answers. Follow a single intervention from a clean activation to an editable weight, then check every prediction after applying and reversing the repair.
 
@@ -16,7 +16,7 @@ from wsp_studio import Run
 from wsp_studio.circuit import demo
 from wsp_studio.tensors import Patch, Weights
 
-with Run(Path("weightloom-demo"), task="circuit", title="Trace a hidden swap",
+with Run(Path("owh-demo"), task="circuit", title="Trace a hidden swap",
          model="3 → 4 → 2 ReLU", actor="Script", kind="Fixture",
          goal="Repair the planted swap and verify rollback.") as run:
     proposal = demo(run)
@@ -39,7 +39,7 @@ assert state.digest == patch.parent
 PY
 ```
 
-The patch binds both weight matrices, including the unchanged readout. The saved archive contains the changed matrix before and after the edit. Keep real weight archives separate from public displays. The script needs only NumPy and Weightloom.
+The patch binds both weight matrices, including the unchanged readout. The saved archive contains the changed matrix before and after the edit. Keep real weight archives separate from public displays. The script needs only NumPy and Open Weight Harness.
 
 ## Read the trace
 

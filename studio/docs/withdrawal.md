@@ -1,6 +1,6 @@
 # Compare classifiers after withdrawing records
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Use this lab when you already have text, numeric features and class labels. It rebuilds six classifiers after removing selected additions by ID. It also scores the full pre-withdrawal classifier as a reference. You can inspect every changed answer. **The lab never chooses a winner or exports a model.**
 
@@ -10,8 +10,8 @@ Generate a fictional task. An item either goes into storage (class 0) or goes ou
 
 ```sh
 work=$(mktemp -d)
-weightloom withdrawal sample "$work/museum.json"
-weightloom withdrawal run "$work/museum.json" "$work/comparison"
+owh withdrawal sample "$work/museum.json"
+owh withdrawal run "$work/museum.json" "$work/comparison"
 ```
 
 Open `comparison/report.html` under the temporary folder. Add `--watch` to the run command for a loopback viewer that stays up until **Ctrl-C**.
@@ -67,7 +67,7 @@ Ridge uses squared error with one-hot targets, no intercept and penalty 1 unless
 Save the returned `receipt_sha256` separately in a trusted location. Substitute it below.
 
 ```sh
-weightloom withdrawal check "$work/museum.json" "$work/comparison" \
+owh withdrawal check "$work/museum.json" "$work/comparison" \
   --receipt-sha256 TRUSTED_DIGEST
 ```
 

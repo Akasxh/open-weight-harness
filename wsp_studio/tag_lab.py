@@ -360,11 +360,11 @@ def run(source, out, model_dir, *, watch=False, audit=None):
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
-        self.exit(2, "Invalid tag arguments. See weightloom tags --help.\n")
+        self.exit(2, "Invalid tag arguments. See owh tags --help.\n")
 
 
 def main(argv=None):
-    p = _Parser(prog="weightloom tags", description=__doc__, allow_abbrev=False)
+    p = _Parser(prog="owh tags", description=__doc__, allow_abbrev=False)
     commands = p.add_subparsers(dest="op", required=True)
     for op, help_text in (("sample", "create a fictional case file"),
                           ("run", "fit and replay eight versions on a dedicated CPU decoder"),

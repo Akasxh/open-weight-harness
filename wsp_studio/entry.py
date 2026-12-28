@@ -1,4 +1,4 @@
-"""Weightloom command catalog and local tool dispatcher."""
+"""Open Weight Harness command catalog and local tool dispatcher."""
 from __future__ import annotations
 
 import argparse
@@ -31,39 +31,39 @@ EXTRA={
 }
 GUIDE=(
     cli.GUIDE[0],
-    ("desk","Compare edits against one baseline","weightloom desk score-desk",
+    ("desk","Compare edits against one baseline","owh desk score-desk",
      "Open score-desk/Start.html. No server required. Inspect protected losses or check one label."),
-    ("example","Watch a Python agent revise a weight edit","weightloom example first-edit --watch",
+    ("example","Watch a Python agent revise a weight edit","owh example first-edit --watch",
      "A scripted callback uses a protected loss. Connect your actor after checking the two live streams and saved replay."),
-    ("pipeline","Audit model unlearning through fitted preprocessing","weightloom pipeline sample fruit.csv",
+    ("pipeline","Audit model unlearning through fitted preprocessing","owh pipeline sample fruit.csv",
      "Then pipeline run fruit.csv review. Check learned statistics, raw weights, individual predictions and losses."),
-    ("tokens","Check the highest scoring token after an edit","weightloom tokens sample demo",
+    ("tokens","Check the highest scoring token after an edit","owh tokens sample demo",
      "Then tokens compare demo/before.json demo/after.json review. Check pair gains, ties and changed protected answers."),
-    ("scores","Audit changed predictions on your own model","weightloom scores sample example",
+    ("scores","Audit changed predictions on your own model","owh scores sample example",
      "Compare class scores before and after an edit. Align CSV rows and columns. Flag ties and protected losses."),
-    ("digits","Inspect classifier unlearning on handwritten digits","weightloom digits source",
+    ("digits","Inspect classifier unlearning on handwritten digits","owh digits source",
      "Supply the public UCI archive to digits run INPUT.zip OUTPUT. Inspect changed predictions and pixel weights."),
-    ("dual","Compare two models in parallel","weightloom dual run --help",
+    ("dual","Compare two models in parallel","owh dual run --help",
      "Use the tags sample, supply two different local snapshots and add --parallel --watch."),
-    ("tags","Roll back several weight edits while preserving other answers","weightloom tags sample case.json",
+    ("tags","Roll back several weight edits while preserving other answers","owh tags sample case.json",
      "Use tags run case.json out --model-dir SNAPSHOT --watch. Compare eight saved versions and check fresh messages."),
-    ("scope","Review a model unlearning request","weightloom scope sample case.json",
+    ("scope","Review a model unlearning request","owh scope sample case.json",
      "Preview the records with scope preview case.json. Require a separate operator grant before a refit."),
-    ("mcp","Connect an agent through MCP","weightloom mcp --help",
+    ("mcp","Connect an agent through MCP","owh mcp --help",
      "Choose one stdio profile. Review frozen traces, edit a readout or propose one unlearning scope."),
-    ("compile","Write a new answer and test transfer","weightloom compile sample cases",
+    ("compile","Write a new answer and test transfer","owh compile sample cases",
      "Then compile run cases review --model-dir SNAPSHOT --watch. A local Qwen2, eight methods, disjoint transfer checks."),
-    ("solve","Repair a tiny classifier without an editor","weightloom solve task.json solved",
-     "First run weightloom host-sample task.json. Verified regrade and inverse patch."),
-    ("withdrawal","Compare six model unlearning strategies","weightloom withdrawal sample museum.json",
+    ("solve","Repair a tiny classifier without an editor","owh solve task.json solved",
+     "First run owh host-sample task.json. Verified regrade and inverse patch."),
+    ("withdrawal","Compare six model unlearning strategies","owh withdrawal sample museum.json",
      "Then withdrawal run museum.json comparison. Check losses against rollback and the full classifier."),
-    ("heads","Find and test sensitive attention heads","weightloom heads sample pairs.json",
+    ("heads","Find and test sensitive attention heads","owh heads sample pairs.json",
      "Run heads run pairs.json results --model-dir SNAPSHOT on a local GPT-NeoX or Qwen2 decoder."),
-    ("checkpoints","Locate and verify local models","weightloom checkpoints --verify",
+    ("checkpoints","Locate and verify local models","owh checkpoints --verify",
      "Add a model name and --path to print its verified directory or GGUF file. Never downloads."),
-    ("forecast","Predict collateral damage before a rank-one edit","weightloom forecast sample edits.json",
+    ("forecast","Predict collateral damage before a rank-one edit","owh forecast sample edits.json",
      "Run forecast run edits.json review --model-dir SNAPSHOT. Uses a local Qwen2 and replays all six."),
-    ("schema","Constrain local editor responses","weightloom editor --help",
+    ("schema","Constrain local editor responses","owh editor --help",
      "Optional --schema and --brief for Qwen3. Computed proposals can still fail."),
     *cli.GUIDE[1:],
 )
@@ -87,7 +87,7 @@ def search_text(key, title, command, scope):
 
 
 def guide(args):
-    p=argparse.ArgumentParser(prog="weightloom guide",description="Find a task and the first command.")
+    p=argparse.ArgumentParser(prog="owh guide",description="Find a task and the first command.")
     p.add_argument("term",nargs="?",help="Filter by topic or command, e.g. unlearning")
     p.add_argument("--json",action="store_true",help="Return machine-readable entries")
     opts=p.parse_args(args)
@@ -95,11 +95,11 @@ def guide(args):
     rows=[dict(id=i,task=t,command=c,scope=s) for i,t,c,s in GUIDE
           if all(word in search_text(i,t,c,s) for word in words)]
     if not rows:
-        p.error("no match, use weightloom guide for the full list")
+        p.error("no match, use owh guide for the full list")
     if opts.json:
         print(canonical(rows).decode())
     else:
-        print("Weightloom "+VERSION+"\n")
+        print("Open Weight Harness "+VERSION+"\n")
         for row in rows:
             print("{task}\n  {command}\n  {scope}\n".format(**row))
         print("Use fresh output names. Keep original data private. "
@@ -111,7 +111,7 @@ def actor(args):
     from . import editor
     if not any(f in args for f in ("--schema","--brief","-h","--help")):
         return editor.main(args)
-    parser=editor._Parser(prog="weightloom editor",allow_abbrev=False,
+    parser=editor._Parser(prog="owh editor",allow_abbrev=False,
                           description="Run a bounded public task with a local model or JSON client.")
     parser.add_argument("task",type=Path)
     parser.add_argument("out",type=Path,help="new private session directory")
@@ -188,10 +188,10 @@ def main():
     if not args or args[0]=="guide":
         return guide(args[1:])
     if args in (["-h"],["--help"]):
-        print("Weightloom "+VERSION)
-        print("weightloom guide [term] [--json]   Find a task or workflow.\n")
+        print("Open Weight Harness "+VERSION)
+        print("owh guide [term] [--json]   Find a task or workflow.\n")
         for name,(_,detail) in EXTRA.items():
-            print(f"weightloom {name:<12} {detail}")
+            print(f"owh {name:<12} {detail}")
         print()
         cli.core.parser().print_help()
         return 0

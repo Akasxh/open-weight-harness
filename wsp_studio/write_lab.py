@@ -94,7 +94,7 @@ def run(source, out, model_dir, *, watch=False):
 
 
 def main(argv=None):
-    p = ArgumentParser(prog="weightloom compile",description=__doc__)
+    p = ArgumentParser(prog="owh compile",description=__doc__)
     choices = p.add_subparsers(dest="cmd",required=True)
     new = choices.add_parser("sample",help="create fictional fit.json and transfer.json")
     new.add_argument("source",type=Path)

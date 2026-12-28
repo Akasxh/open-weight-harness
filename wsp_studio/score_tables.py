@@ -177,7 +177,7 @@ def sample(directory):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
-    parser = argparse.ArgumentParser(prog="weightloom scores",
+    parser = argparse.ArgumentParser(prog="owh scores",
         description="Compare named score columns by ID. Create an example with 'scores sample NEW_DIR'.")
     create = args[:1] == ["sample"]
     if create:

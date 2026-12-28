@@ -1,4 +1,4 @@
-"""Create an offline Weightloom score desk with two tools and a synthetic example."""
+"""Create an offline Open Weight Harness score desk with two tools and a synthetic example."""
 
 from __future__ import annotations
 
@@ -67,9 +67,9 @@ def write(directory: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     cli = argparse.ArgumentParser(
-        prog="weightloom desk", description=__doc__, allow_abbrev=False,
-        epilog="Open Start.html locally. Run weightloom-panel, weightloom-from-scores "
-               "or weightloom-check-one in your installed environment for terminal checks.")
+        prog="owh desk", description=__doc__, allow_abbrev=False,
+        epilog="Open Start.html locally. Run owh-panel, owh-from-scores "
+               "or owh-check-one in your installed environment for terminal checks.")
     cli.add_argument("directory", metavar="NEW_DIRECTORY", type=Path,
                      help="a new folder in an existing trusted directory")
     if argv is None:

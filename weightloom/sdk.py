@@ -1,13 +1,5 @@
-"""Optional Pythia CPU adapter. Install the sdk extra before importing this module."""
+"""Optional Pythia adapter, also available as open_weight_harness.sdk."""
 
-try:
-    from wsp import Column, Session
-except ModuleNotFoundError as exc:
-    if exc.name in {"tokenizers", "huggingface_hub", "huggingface_hub.constants"}:
-        raise ImportError(
-            "Install Weightloom with the sdk extra in a fresh environment "
-            "to enable the Pythia adapter (uv pip install '.[sdk]' from source)."
-        ) from exc
-    raise
+from open_weight_harness.sdk import Column, Session
 
 __all__ = ["Column", "Session"]

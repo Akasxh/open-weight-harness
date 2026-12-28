@@ -1,4 +1,4 @@
-"""Weightloom CLI. All commands run locally and never download weights."""
+"""Open Weight Harness CLI. All commands run locally and never download weights."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from .workflows import RECIPES, demo, publish_slice
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="weightloom",description=__doc__)
+    p = argparse.ArgumentParser(prog="owh",description=__doc__)
     cmd = p.add_subparsers(dest="command", required=True)
     def sub(name, about, root=False):
         q = cmd.add_parser(name,help=about,description=about)
@@ -42,7 +42,7 @@ def parser():
     q.add_argument("file",type=Path,help="local dataset .npz")
     q.add_argument("--output",required=True,type=Path,help="new .npz for the verified head")
     q.add_argument("--penalty",type=float,default=1.)
-    q.add_argument("--root",type=Path,help="opt in to Weightloom display of grouped diagnostics")
+    q.add_argument("--root",type=Path,help="opt in to Open Weight Harness display of grouped diagnostics")
     q = sub("analyze","Score aligned JSON evidence on stdin without a model.")
     q.add_argument("mode",choices=["predictions","factorial","readout"])
     q = sub("models","Locate known cache files on this machine. No model imports.")
@@ -108,7 +108,7 @@ def _verified(a):
         raise ValueError("--head requires --id")
     rows = [inspect_run(a.root,a.id)] if a.id else payload(a.root)["runs"]
     if not rows:
-        raise ValueError("no Weightloom run files found")
+        raise ValueError("no Open Weight Harness run files found")
     result = []
     for row in rows:
         if a.head and a.head != row["head"]:

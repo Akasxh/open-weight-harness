@@ -1,33 +1,33 @@
 # Follow several runs from one screen
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 The viewer reads the operations that an instrumented host has emitted. It cannot see a model’s private reasoning, other applications, or changes that an operator never reports. Use one display directory per audience. Never point it at a home directory, model cache, private ledger or evaluation workspace. The local port has no authentication.
 
 ## Two producers and a viewer
 
-Install Weightloom. In the first terminal, inside a new directory, start the viewer.
+Install Open Weight Harness. In the first terminal, inside a new directory, start the viewer.
 
 ```sh
 umask 077
 mkdir display
-weightloom watch --root display --port 0
+owh watch --root display --port 0
 ```
 
 Open the address printed on stderr. It binds to `127.0.0.1` on a random port. In a second terminal in that same directory, run
 
 ```sh
-weightloom demo circuit --root display &
+owh demo circuit --root display &
 left=$!
-weightloom demo merge --root display &
+owh demo merge --root display &
 right=$!
 wait "$left"
 wait "$right"
-weightloom verify --root display
-weightloom report --root display review.html
+owh verify --root display
+owh report --root display review.html
 ```
 
-These are fast scripted examples. For a longer walkthrough use `weightloom tour walk --watch` in a fresh folder. For actual model work pass the same dedicated `--root display` to [a vocabulary experiment](swap-lab.md), [an output patch](memory.md), or [an instrumented host](agents.md). Each producer needs its own run ID, output and private evidence. The viewer never starts a model.
+These are fast scripted examples. For a longer walkthrough use `owh tour walk --watch` in a fresh folder. For actual model work pass the same dedicated `--root display` to [a vocabulary experiment](swap-lab.md), [an output patch](memory.md), or [an instrumented host](agents.md). Each producer needs its own run ID, output and private evidence. The viewer never starts a model.
 
 ## What to look for
 

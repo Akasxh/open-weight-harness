@@ -1,13 +1,13 @@
-# Weightloom score desk
+# Open Weight Harness score desk
 
 Use the score desk to answer two questions about a classifier. Which cases could have lost a correct answer? Does any **single** edit improve enough target cases while keeping every protected hit?
 
 ## Start with the built-in example
 
-With Weightloom installed in a Python 3.12 environment, run
+With Open Weight Harness installed in a Python 3.12 environment, run
 
 ```sh
-weightloom desk scores-demo
+owh desk scores-demo
 cd scores-demo
 ```
 
@@ -46,7 +46,7 @@ Open **Inspect scores** with `Data/example/before.csv` and `Data/example/both.cs
 The equivalent terminal check is
 
 ```sh
-weightloom-check-one --endpoint strict Data/example/before.csv Data/example/both.csv
+owh-check-one --endpoint strict Data/example/before.csv Data/example/both.csv
 ```
 
 Enter `blue` for this example. For your data, use a label from a separate source or press Enter to skip. The optional `--endpoint winner` rule resolves ties in the before file’s class order. Use the same rule throughout a comparison.
@@ -59,15 +59,15 @@ From the directory containing `Start.html`, run
 
 ```sh
 d=Data/example
-weightloom-panel "$d/checked.json" --details
-weightloom-from-scores "$d/labels.csv" "$d/before.csv" \
+owh-panel "$d/checked.json" --details
+owh-from-scores "$d/labels.csv" "$d/before.csv" \
   edit01="$d/left.csv" edit02="$d/right.csv" edit03="$d/both.csv" \
   --job job --min-gain 2 --out rebuilt.json
-weightloom-panel rebuilt.json --details
+owh-panel rebuilt.json --details
 cmp "$d/checked.json" rebuilt.json
 ```
 
-Both reports should say `BLOCKED`. The generated JSON should be byte-for-byte identical to `checked.json`. Give the converter a fresh output path each time. A browser export can also be passed directly to `weightloom-panel`.
+Both reports should say `BLOCKED`. The generated JSON should be byte-for-byte identical to `checked.json`. Give the converter a fresh output path each time. A browser export can also be passed directly to `owh-panel`.
 
 The converter accepts up to 64 named candidates. It defaults to a minimum gain of **one**. The browser starts at **two**. Pass the same threshold explicitly. Keep source files fixed during conversion. The converter checks file identity and contents and reports digests in argument order. Keep provenance, checkpoint hashes, failed attempts and costs separately.
 

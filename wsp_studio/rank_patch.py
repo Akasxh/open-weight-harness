@@ -87,7 +87,7 @@ def _vector(value, length):
 
 
 def _measure(source, d, k, *, materialize):
-    """Hash rounded cells and accumulate Weightloom metrics in bounded row blocks."""
+    """Hash rounded cells and accumulate Open Weight Harness metrics in bounded row blocks."""
     _need(source.shape == (d.size, k.size) and source.dtype == np.float32 and source.flags.c_contiguous)
     blocks = max(1, _BLOCK_CELLS // k.size)
     result = np.empty_like(source) if materialize else None
@@ -166,7 +166,7 @@ class RankPatch:
 
     @property
     def receipt(self):
-        """Fresh JSON metadata, including a Weightloom change and the SHA-256 of the whole patch."""
+        """Fresh JSON metadata, including a Open Weight Harness change and the SHA-256 of the whole patch."""
         return dict(parse(self._header), patch_sha256=_sha(self._file()))
 
     def save(self, path):

@@ -1,4 +1,4 @@
-"""Synthetic integration tests for the Weightloom score-table bridge."""
+"""Synthetic integration tests for the Open Weight Harness score-table bridge."""
 
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256

@@ -1,4 +1,4 @@
-# Ten read-only Weightloom questions
+# Ten read-only Open Weight Harness questions
 
 [snapshot.xml](snapshot.xml) contains ten independent questions and exact answer strings. The fixture has 18 synthetic runs, including failed sessions, reordered cases, missing grades and measurements across multiple pages. All inputs are invented. No actor, checkpoint, provider or research result is needed.
 

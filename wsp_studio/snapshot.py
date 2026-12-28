@@ -1,4 +1,4 @@
-"""A bounded, read-only projection of completed or failed Weightloom display streams.
+"""A bounded, read-only projection of completed or failed Open Weight Harness display streams.
 
 Use a dedicated local directory controlled by the operator. Construction reads
 once, then drops paths, original identifiers and free text. A digest binds the

@@ -6,7 +6,7 @@ from pathlib import Path
 from . import _browser
 
 
-# Match the Weightloom scores sample, including the shuffled rows and class columns.
+# Match the Open Weight Harness scores sample, including the shuffled rows and class columns.
 _EXAMPLE = (
     "id,red,blue,green\n1,5,1,0\n03,4,1,0\n4,1,0,4\n01,3,2,0\n",
     "id,green,blue,red\n03,0,4,1\n01,1,3,3\n1,0,5,2\n4,5,0,0\n",
@@ -128,14 +128,14 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/*HASH*/'; style-src 'sha256-/*STYLEHASH*/'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Inspect score changes · Weightloom</title>
+<title>Inspect score changes · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap line">
   <a class="brand" href="Start.html"><svg width="25" height="25" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
     <path d="M1 7h7v16H1zM11 1h7v16H11zM21 7h7v16H21z"/>
-  </svg>Weightloom</a>
+  </svg>Open Weight Harness</a>
   <a href="Compare-edits.html">Compare labeled edits</a>
 </div></header>
 <main class="wrap">
@@ -183,7 +183,7 @@ _PAGE = """<!doctype html>
           <p>Use exact text IDs, one row per ID and one score per class.
             Rows and classes may appear in a different order. <code>01</code> and <code>1</code> are distinct.
             Use comparable score units across rows and supply pseudonymous IDs.</p>
-          <p>This page accepts a subset of Weightloom CSV. Start with lowercase <code>id</code>.
+          <p>This page accepts a subset of Open Weight Harness CSV. Start with lowercase <code>id</code>.
             Class names and IDs are case sensitive and 1–96 characters long.
             Start with an ASCII letter, digit or underscore. Later characters may also include
             <code>.</code>, <code>:</code>, <code>/</code> and <code>-</code>.

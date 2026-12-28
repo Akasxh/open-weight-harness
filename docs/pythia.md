@@ -1,6 +1,6 @@
 # Inspect one Pythia-70m MLP column
 
-[Install Weightloom](../README.md) · [Checkpoint inventory](../studio/docs/checkpoints.md) · [Other tools](../studio/README.md)
+[Install Open Weight Harness](../README.md) · [Checkpoint inventory](../studio/docs/checkpoints.md) · [Other tools](../studio/README.md)
 
 Use the `sdk` extra and a trusted local [EleutherAI Pythia-70m revision](https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42). This CPU-only NumPy implementation accepts 1–128 tokens per prompt. It does a single forward pass per observation. It provides no generation loop, gradients or guarantee of matching another runtime.
 
@@ -10,10 +10,10 @@ The adapter looks in the Hugging Face hub cache. Set `HF_HUB_CACHE` to the direc
 
 ```sh
 umask 077
-weightloom checkpoints pythia-70m --verify
-weightloom-pythia weights 0 0 --ledger columns.sqlite --limit 3
-weightloom-pythia trace 0 0 "The color of grass is" --ledger columns.sqlite --limit 3
-weightloom-pythia compare 0 0 "The color of grass is" --ledger columns.sqlite --limit 3
+owh checkpoints pythia-70m --verify
+owh-pythia weights 0 0 --ledger columns.sqlite --limit 3
+owh-pythia trace 0 0 "The color of grass is" --ledger columns.sqlite --limit 3
+owh-pythia compare 0 0 "The color of grass is" --ledger columns.sqlite --limit 3
 ```
 
 The first command after verification reads a detached output vector. The second spends one forward to report per-token post-GELU activations and the greedy next token. The last spends two forwards. It swaps adjacent output columns, measures the change to the **original** winner's logit, then restores the parent. The winner can change, so comparing only the two maximum logits would measure a different quantity.
@@ -22,7 +22,7 @@ The first command after verification reads a detached output vector. The second 
 
 ```python
 from pathlib import Path
-from weightloom.sdk import Column, Session
+from open_weight_harness.sdk import Column, Session
 
 with Session(Path("probe.sqlite"), limit=2) as session:
     column = Column(layer=0, column=0)

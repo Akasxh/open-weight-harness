@@ -1,6 +1,6 @@
 # Inspect a local checkpoint
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Find a tensor by name, read a small window and compare it with the same coordinates in another file. The reader works on one local safetensors file at a time. For a sharded model, pass the shard that contains the tensor. It needs NumPy and safetensors and runs no model code.
 
@@ -26,8 +26,8 @@ save_file({"demo.proj": before}, folder / "before.safetensors")
 save_file({"demo.proj_v2": after}, folder / "after.safetensors")
 PY
 
-weightloom inventory "$scratch/before.safetensors" --match proj --limit 10
-weightloom slice "$scratch/before.safetensors" demo.proj \
+owh inventory "$scratch/before.safetensors" --match proj --limit 10
+owh slice "$scratch/before.safetensors" demo.proj \
   --row 1 --col 1 --rows 2 --cols 2 \
   --other "$scratch/after.safetensors" --other-name demo.proj_v2
 ```
@@ -39,7 +39,7 @@ weightloom slice "$scratch/before.safetensors" demo.proj \
 
 **Two cells changed.** The largest absolute change is 4. The L2 norm is 5. The change at (0, 0) falls outside this comparison. A zero result would show agreement only inside the requested window.
 
-Omit both `--other` options to read a single file. Omit just `--other-name` to reuse the first name. Add `--root "$scratch/runs"` to the slice command to record the selected values in Weightloom. **Those values and tensor names become part of the display record.** Keep sensitive weights out of records and shared exports.
+Omit both `--other` options to read a single file. Omit just `--other-name` to reuse the first name. Add `--root "$scratch/runs"` to the slice command to record the selected values in Open Weight Harness. **Those values and tensor names become part of the display record.** Keep sensitive weights out of records and shared exports.
 
 ## Use the Python API
 

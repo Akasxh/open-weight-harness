@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sb642E62unqysrra0bAJrbbQ8HX9EoosZCNZseNlcU0='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Weightloom · Score desk</title>
+<title>Open Weight Harness · Score desk</title>
 <style>
 :root{color-scheme:light;font:16px/1.54 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#132f30;background:#f5f6f1;--line:#cbd8d4;--green:#006b58;--soft:#485e5b}
 *{box-sizing:border-box}
@@ -36,7 +36,7 @@ details p,details ol{margin:12px 0 9px}ol{padding-left:22px}li+li{margin-top:9px
 @media(max-width:860px){.intro{grid-template-columns:1fr;gap:28px;padding:30px 0}.matrix{max-width:600px}.deck{font-size:16px}h1{font-size:40px}}
 @media(max-width:470px){nav{gap:8px 16px}.matrix{padding:16px 9px}th,td{font-size:12px;padding:8px 3px}thead th{font-size:11px;padding:3px 0}.intro{gap:20px}h1{font-size:34px}.row{gap:9px}}
 </style></head>
-<body><header><div><div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/></svg>Weightloom</div>
+<body><header><div><div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/></svg>Open Weight Harness</div>
 <nav aria-label="Tools"><a href="Compare-edits.html">Compare edits</a><a href="Inspect-scores.html">Inspect scores</a><a href="#terminal">Terminal</a></nav></div></header>
 <main id="main">
 <div class="intro">
@@ -69,20 +69,20 @@ details p,details ol{margin:12px 0 9px}ol{padding-left:22px}li+li{margin-top:9px
 <section class="code" id="terminal">
 <div class="row"><h2>Reproduce the example in a terminal</h2>
 <a href="Data/FORMAT.md">Read the panel format</a></div>
-<p>Use the environment where you installed Weightloom. Start in the folder containing this page.
+<p>Use the environment where you installed Open Weight Harness. Start in the folder containing this page.
 All three commands work locally. The files in <code>Data/example</code> are synthetic.</p>
 <h3>1. Check the three edits together</h3>
-<pre>weightloom-panel Data/example/checked.json --details</pre>
+<pre>owh-panel Data/example/checked.json --details</pre>
 <p>Expect <strong>BLOCKED</strong>. At a minimum net gain of two, none of the three edits pass. Each edit must keep every original protected hit. The actual score files cannot be combined to create a new option.</p>
 <h3>2. Rebuild the same panel from CSV</h3>
 <pre>d=Data/example
-weightloom-from-scores "$d/labels.csv" "$d/before.csv" \
+owh-from-scores "$d/labels.csv" "$d/before.csv" \
   edit01="$d/left.csv" edit02="$d/right.csv" edit03="$d/both.csv" \
   --job job --min-gain 2 --out rebuilt.json
-weightloom-panel rebuilt.json --details</pre>
+owh-panel rebuilt.json --details</pre>
 <p>Use a new output path. Select the required gain before reviewing outcomes. The converter defaults to one. This example and Compare edits start at two. Subtract newly lost target hits from newly correct ones to get net gain.</p>
 <h3>3. Check one case with an independent label</h3>
-<pre>weightloom-check-one --endpoint strict Data/example/before.csv Data/example/both.csv</pre>
+<pre>owh-check-one --endpoint strict Data/example/before.csv Data/example/both.csv</pre>
 <p>The command selects <strong>t2</strong>, the largest original lead among possible losses. For this example, enter <code>blue</code> from the <a href="Data/example/labels.csv">labels CSV</a>. This answer improved. Two other cases remain unresolved, including the protected loss on <strong>p</strong>.</p>
 </section>
 <details><summary>How to read the results</summary>

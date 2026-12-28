@@ -1,16 +1,16 @@
 # Which attention head should I test?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Run a real weight intervention after inspecting an activation map. Weightloom ranks query heads, temporarily removes the output of each nominated head, saves six reversible patches and checks them on a second local load. No editor is required.
+Run a real weight intervention after inspecting an activation map. Open Weight Harness ranks query heads, temporarily removes the output of each nominated head, saves six reversible patches and checks them on a second local load. No editor is required.
 
 ## Try the interface
 
-Install the Weightloom wheel with the `transformers` extra. Use a trusted local GPT-NeoX or Qwen2 causal LM in Hugging Face safetensors format. This workflow uses eager attention and CPU float32. A 1.5B model needs over 6 GB in parameters alone plus the graph and loader overhead. Use a dedicated Python process and a new output directory.
+Install the Open Weight Harness wheel with the `transformers` extra. Use a trusted local GPT-NeoX or Qwen2 causal LM in Hugging Face safetensors format. This workflow uses eager attention and CPU float32. A 1.5B model needs over 6 GB in parameters alone plus the graph and loader overhead. Use a dedicated Python process and a new output directory.
 
 ```sh
-weightloom heads sample pairs.json
-weightloom heads run pairs.json sensitivity --model-dir /path/to/local/snapshot --watch
+owh heads sample pairs.json
+owh heads run pairs.json sensitivity --model-dir /path/to/local/snapshot --watch
 ```
 
 The example contains made-up integer token IDs to check the workflow. It has no linguistic interpretation. Press Ctrl-C **after completion** to close the viewer. Omit `--watch` for a batch run. Open `sensitivity/heads.html` to inspect a cell and compare the prediction against the physical measurements. Keep the separate report hash printed by the command. A complete run ends with `verified` and a report. An interrupted run stays incomplete.
@@ -27,7 +27,7 @@ Each pair asks the model to predict the same next token twice. The first prompt 
 
 ## Interpret a cell
 
-- **Gradient** scores how much a small reduction of this head's signal should hurt repeats, minus the absolute effect on first mentions. Weightloom computes the sum of activation times its log-probability gradient over valid positions and head channels. A complete removal can give very different results.
+- **Gradient** scores how much a small reduction of this head's signal should hurt repeats, minus the absolute effect on first mentions. Open Weight Harness computes the sum of activation times its log-probability gradient over valid positions and head channels. A complete removal can give very different results.
 - **Attention** measures the final query's weight on the earlier target position. **Activation** uses the root mean square of the head's output on repeat prompts. **Weight** uses the Frobenius norm of the corresponding output-projection columns. **Product** averages attention times activation across repeats, then multiplies by that weight norm. A fixed first head provides a reference.
 - Each rule nominates one location before seeing test behavior. A nomination physically zeros that block of columns for every token, with shared keys and values unchanged. Every rule gets a test even when several choose the same site.
 - A positive drop means that removing the head lowered target log probability. A positive selective effect means the repeat drop exceeded the absolute drift on the first mention. Inspect individual cases and changes of the top token. A stable top prediction can hide large margin shifts and two wrong predictions can differ.

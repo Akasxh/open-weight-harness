@@ -1,4 +1,4 @@
-"""Tests for the packaged Weightloom front door and offline guide."""
+"""Tests for the packaged Open Weight Harness front door and offline guide."""
 import contextlib
 import io
 import json
@@ -15,7 +15,7 @@ def capture(*args, data=""):
     buf=io.StringIO()
     errors=io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(errors), \
-         patch.object(sys,"argv",["weightloom",*map(str,args)]), \
+         patch.object(sys,"argv",["owh",*map(str,args)]), \
          patch.object(sys,"stdin",io.TextIOWrapper(io.BytesIO(data.encode()))):
         try:
             rc=cli.main()
@@ -33,7 +33,7 @@ class Front(unittest.TestCase):
         self.assertEqual(len(rows),len({r["id"] for r in rows}))
         for r in rows:
             prefix,cmd,_=r["command"].split(maxsplit=2)
-            self.assertEqual(prefix,"weightloom")
+            self.assertEqual(prefix,"owh")
             self.assertEqual(capture(cmd,"--help")[0],0,cmd)
         self.assertIn("unlearning",capture()[1])
         self.assertIn("text",capture("guide","learning")[1])

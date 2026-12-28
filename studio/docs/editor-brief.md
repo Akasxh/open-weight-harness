@@ -1,12 +1,12 @@
 # Give a coding agent one local editing task
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start by watching a **scripted rollback**. Four public examples are enough to show why an edit can improve accuracy and still deserve a veto. You need a [Weightloom environment](../../README.md) on macOS or Linux. The tiny classifier is included. There are no downloads, API keys or agent calls.
+Start by watching a **scripted rollback**. Four public examples are enough to show why an edit can improve accuracy and still deserve a veto. You need a [Open Weight Harness environment](../../README.md) on macOS or Linux. The tiny classifier is included. There are no downloads, API keys or agent calls.
 
 ## Watch before sending a request
 
-Run this from the folder containing your `.venv` installation. If you activated a different environment, replace `.venv/bin/python` with `python`. The script uses the same CLI as `weightloom host-sample` and `weightloom view --root … --port 0`. It creates a private temporary folder, prints its path and starts the read-only viewer **before** opening a host. Open the printed loopback address, then press Enter in the terminal. Leave the display open for review.
+Run this from the folder containing your `.venv` installation. If you activated a different environment, replace `.venv/bin/python` with `python`. The script uses the same CLI as `owh host-sample` and `owh view --root … --port 0`. It creates a private temporary folder, prints its path and starts the read-only viewer **before** opening a host. Open the printed loopback address, then press Enter in the terminal. Leave the display open for review.
 
 ```sh
 .venv/bin/python -B -c '
@@ -90,4 +90,4 @@ When comparing two editing approaches, use fresh tasks and the same budgets. Dec
 
 Count outside computations, calls, tokens, failed attempts, abstentions and replay separately. A replay checks one session. It cannot establish an advantage for an editor.
 
-For your own trusted model, use [tensor tools](tensors.md), [module traces](torch-sites.md) or [weight edits](torch-edit.md) in an operator-owned driver with your own grader. Keep an untouched original and check each protected ID after restoration. Use [agent logging](agents.md#attach-an-existing-tool-by-json) only for public summaries. Weightloom labels those events self-reported.
+For your own trusted model, use [tensor tools](tensors.md), [module traces](torch-sites.md) or [weight edits](torch-edit.md) in an operator-owned driver with your own grader. Keep an untouched original and check each protected ID after restoration. Use [agent logging](agents.md#attach-an-existing-tool-by-json) only for public summaries. Open Weight Harness labels those events self-reported.

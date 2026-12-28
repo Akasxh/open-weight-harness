@@ -1,6 +1,6 @@
 # Replay an ablation at the final vocabulary head
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
 Use `HeadReplay` when the proposed intervention zeros channels **after the final normalization**, immediately before a fixed, biasless output projection. Capture one unchanged batch and keep its row order. Each candidate starts from its own copy of that batch. There is no upstream forward during replay.
 

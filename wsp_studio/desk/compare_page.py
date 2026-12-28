@@ -158,14 +158,14 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/*HASH*/'; style-src 'sha256-/*STYLEHASH*/'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Compare edits · Weightloom</title>
+<title>Compare edits · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header><div class="wrap line">
   <a class="brand" href="Start.html"><svg width="25" height="25" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
     <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/>
-  </svg>Weightloom</a>
+  </svg>Open Weight Harness</a>
   <a href="Inspect-scores.html">Inspect two score files</a>
 </div></header>
 <main class="wrap">

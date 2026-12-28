@@ -53,7 +53,7 @@ def server(root, port=8743):
         raise ValueError("invalid port")
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "Weightloom"
+        server_version = "OpenWeightHarness"
         sys_version = ""
 
         def _send(self, status, content, typ="text/plain"):

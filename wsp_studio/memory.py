@@ -319,13 +319,13 @@ def predict(prompt, *, model_dir, out, receipt_sha256):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="weightloom memory",
+    p = argparse.ArgumentParser(prog="owh memory",
         description="Withdraw training examples from a new supervised output patch. No pretraining data erasure.")
     subs = p.add_subparsers(required=True, dest="command")
     subs.add_parser("sample", help="Create a small JSON assignment file").add_argument("file",type=Path)
     start = subs.add_parser("run", help="Fit a new patch, withdraw rows, independently refit and cold replay")
     start.add_argument("file", type=Path)
-    start.add_argument("--root", type=Path,required=True,help="Separate Weightloom display directory")
+    start.add_argument("--root", type=Path,required=True,help="Separate Open Weight Harness display directory")
     start.add_argument("--run-id")
     start.add_argument("--report",type=Path)
     audit = subs.add_parser("check", help="Check local files against the digest from run, without inference")
@@ -353,7 +353,7 @@ def main(argv=None):
         print(canonical(result).decode())
         return 0 if result.get("verified", True) else 1
     except ImportError:
-        print("Install Weightloom with the transformers extra for decoder execution.",file=sys.stderr)
+        print("Install Open Weight Harness with the transformers extra for decoder execution.",file=sys.stderr)
     except (ValueError, TypeError, RuntimeError, OSError, KeyError, ArithmeticError, RecursionError):
         print("Memory operation failed. Check local paths, assignment schema, model and receipt. "
               "Use a new private directory for each run.", file=sys.stderr)

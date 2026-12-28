@@ -1,4 +1,4 @@
-"""Public Weightloom conclusions for one supervised output edit.
+"""Public Open Weight Harness conclusions for one supervised output edit.
 
 Rows are numbered in supplied order. Role membership and row-level outcomes
 remain visible. Never publish caller-provided labels, score vectors or metadata.

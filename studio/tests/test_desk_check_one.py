@@ -1,4 +1,4 @@
-"""Only synthetic tables and the offline Weightloom sample."""
+"""Only synthetic tables and the offline Open Weight Harness sample."""
 
 import io
 import itertools

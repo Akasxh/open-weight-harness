@@ -3,15 +3,15 @@ requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "weightloom"
-version = "1.0.0"
+name = "open-weight-harness"
+version = "1.0.1"
 description = "Local weight-space programming for AI agents with reversible edits, live visualization and verification"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
-authors = [{name = "Weightloom contributors"}]
-keywords = ["weight-space programming", "model editing", "mechanistic interpretability", "machine unlearning", "MCP"]
+authors = [{name = "Open Weight Harness contributors"}]
+keywords = ["open weight programming", "weight-space programming", "model editing", "mechanistic interpretability", "machine unlearning", "MCP"]
 classifiers = [
   "Operating System :: POSIX",
   "Programming Language :: Python :: 3.12",
@@ -20,9 +20,9 @@ classifiers = [
 dependencies = ["numpy>=2,<3", "safetensors>=0.5,<1"]
 
 [project.urls]
-Homepage = "https://github.com/Akasxh/weightloom"
-Documentation = "https://github.com/Akasxh/weightloom/blob/v1.0.0/studio/README.md"
-Issues = "https://github.com/Akasxh/weightloom/issues"
+Homepage = "https://github.com/Akasxh/open-weight-harness"
+Documentation = "https://github.com/Akasxh/open-weight-harness/blob/v1.0.1/studio/README.md"
+Issues = "https://github.com/Akasxh/open-weight-harness/issues"
 
 [project.optional-dependencies]
 sdk = ["huggingface-hub==0.36.2", "tokenizers==0.22.2"]
@@ -36,24 +36,31 @@ all = [
 ]
 
 [project.scripts]
+owh = "wsp_studio.entry:main"
+open-weight-harness = "wsp_studio.entry:main"
+owh-unlearn = "wsp_studio.entry:unlearn"
+owh-panel = "wsp_studio.desk.panel:main"
+owh-from-scores = "wsp_studio.desk.from_scores:main"
+owh-check-one = "wsp_studio.desk.check_one:main"
+owh-pythia = "open_weight_harness._cli:pythia"
+# Existing clients can keep their command names.
 weightloom = "wsp_studio.entry:main"
 weightloom-unlearn = "wsp_studio.entry:unlearn"
 weightloom-panel = "wsp_studio.desk.panel:main"
 weightloom-from-scores = "wsp_studio.desk.from_scores:main"
 weightloom-check-one = "wsp_studio.desk.check_one:main"
-weightloom-pythia = "weightloom._cli:pythia"
+weightloom-pythia = "open_weight_harness._cli:pythia"
 owh-studio = "wsp_studio.entry:main"
-owh-unlearn = "wsp_studio.entry:unlearn"
 
 [tool.hatch.build]
 exclude = ["**/__pycache__/**", "**/*.pyc", "**/.DS_Store"]
 
 [tool.hatch.build.targets.wheel]
-only-include = ["weightloom", "wsp_studio", "wsp", "owh", "lightweight.py"]
+only-include = ["open_weight_harness", "weightloom", "wsp_studio", "wsp", "owh", "lightweight.py"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "/weightloom", "/wsp_studio", "/wsp", "/owh", "/lightweight.py",
+  "/open_weight_harness", "/weightloom", "/wsp_studio", "/wsp", "/owh", "/lightweight.py",
   "/studio", "/tests", "/docs", "/tools",
   "/README.md", "/LICENSE", "/NOTICE.md", "/CHANGELOG.md", "/CONTRIBUTING.md",
   "/pyproject.toml", "/llms.txt", "/.gitattributes",

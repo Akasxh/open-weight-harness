@@ -1,6 +1,6 @@
 # Can one edit scale fix the target and preserve the controls?
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Use `wsp_studio.readout.analyze` on **your own rows with fixed features**.
 It finds the open interval of scales where a requested class beats every competitor
@@ -92,5 +92,5 @@ using an edit. No scale is suggested for an infeasible intersection.
 `intervals[id]["before"]` and `["after"]` report a strict win, tie or loss at
 zero and the chosen scale, with the strongest rival. The lowest rival index
 breaks a tie between competitors. A gold tie counts as a miss.
-`pairs` and `counts` use Weightloom's paired tally format across all rows.
+`pairs` and `counts` use Open Weight Harness's paired tally format across all rows.
 Keep sensitive IDs and results private. Never fit a scale on reserved data.

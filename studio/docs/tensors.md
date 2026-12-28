@@ -1,6 +1,6 @@
 # Edit a small set of weights
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Use `wsp_studio.tensors` for local NumPy arrays. A proposed patch binds to **every selected tensor**, including weights it leaves untouched. The parent digest covers only that selection. Record the original checkpoint revision and selection separately if the rest of a model matters.
 
@@ -72,7 +72,7 @@ Pruning, truncation and quantization return full-size arrays. Measure actual sto
 
 `heatmap(title, matrix, x=..., y=...)` takes labels for the original columns and rows. The default limit is 16 rows by 24 columns. Adjust `rows` and `cols` up to 64 each. Larger inputs use contiguous tiles with inclusive labels. Ordinary heatmaps show tile means. `delta_heatmap(title, before, after)` shows after minus before, keeping the sign of the largest magnitude in each tile and breaking ties in row-major order. Both support `reduction="mean"` or `"peak"`.
 
-For a public Weightloom run, use `run.emit("edit", "Try a new head", changes=p.changes(), plots=[plot], tags={"parent": p.parent, "patch": p.digest})`. Plots disclose numeric values. Share only intended observations. Save the patch separately because it contains the full old and new values of every changed tensor.
+For a public Open Weight Harness run, use `run.emit("edit", "Try a new head", changes=p.changes(), plots=[plot], tags={"parent": p.parent, "patch": p.digest})`. Plots disclose numeric values. Share only intended observations. Save the patch separately because it contains the full old and new values of every changed tensor.
 
 ## Files and limits
 

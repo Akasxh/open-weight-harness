@@ -1,4 +1,4 @@
-"""Adapters for the Weightloom SDK and provider-neutral JSON events."""
+"""Adapters for the Open Weight Harness SDK and provider-neutral JSON events."""
 from __future__ import annotations
 
 from contextlib import contextmanager

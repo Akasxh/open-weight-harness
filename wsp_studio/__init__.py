@@ -1,4 +1,4 @@
-"""Weightloom: inspect, edit and verify neural network weights locally."""
+"""Open Weight Harness: inspect, edit and verify neural network weights locally."""
 
 from .record import Run, inspect_run, tally
 

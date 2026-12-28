@@ -1,4 +1,4 @@
-"""Offline arithmetic and Weightloom schema checks for the synthetic deletion fixture."""
+"""Offline arithmetic and Open Weight Harness schema checks for the synthetic deletion fixture."""
 
 from collections import Counter
 from tempfile import TemporaryDirectory

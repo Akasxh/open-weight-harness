@@ -1,1 +1,1 @@
-"""Synthetic tests for the local Weightloom interfaces."""
+"""Synthetic tests for the local Open Weight Harness interfaces."""

@@ -1,6 +1,6 @@
 # Find a matching prefix for a vocabulary swap
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 Given an unchanged batch, `wsp_studio.twins.plan` looks for the original row whose token IDs reproduce the **active input lookups** of a proposed [two-row vocabulary exchange](vocabulary.md). It uses NumPy, performs no inference and never tokenizes text.
 

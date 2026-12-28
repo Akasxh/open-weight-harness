@@ -133,7 +133,7 @@ def resolve(name, repo=".", *, location=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="weightloom checkpoints", allow_abbrev=False,
+    parser = argparse.ArgumentParser(prog="owh checkpoints", allow_abbrev=False,
                                      description="List pinned local assets offline. No model loads or downloads.")
     parser.add_argument("name", nargs="?", choices=tuple(PINS))
     paths = parser.add_mutually_exclusive_group()

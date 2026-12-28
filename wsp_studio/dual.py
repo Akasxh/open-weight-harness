@@ -310,7 +310,7 @@ def run(case, out, left, right, *, labels=None, parallel=False, watch=False):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="weightloom dual",description=__doc__,allow_abbrev=False)
+    p = argparse.ArgumentParser(prog="owh dual",description=__doc__,allow_abbrev=False)
     cmds = p.add_subparsers(dest="op",required=True)
     for op in ("run","check"):
         sub = cmds.add_parser(op,allow_abbrev=False)

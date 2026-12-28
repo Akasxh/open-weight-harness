@@ -85,7 +85,7 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-__DIGEST__'">
-<title>Attention head sensitivity · Weightloom</title>
+<title>Attention head sensitivity · Open Weight Harness</title>
 <style>
 :root{--page:#f5f6f1;--paper:#fffefa;--ink:#1a302d;--soft:#536761;--rule:#d9e1da;--teal:#006b5d;--wash:#e3f2ec;--rust:#aa422e;--blue:#5448a2;
 font:15px/1.48 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
@@ -207,7 +207,7 @@ code{font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 <header><div class="mast wrap">
 <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><g fill="currentColor">
 <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/></g></svg>
-Weightloom</div>
+Open Weight Harness</div>
 <div id="model" class="small"></div>
 </div></header>
 <main class="wrap">

@@ -1,19 +1,19 @@
 # Let a local actor edit a classifier
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-An actor sees the [public linear-head task](host.md) and proposes sparse weight changes. The trusted host scores every row, restores the original between trials and decides whether to save. In Weightloom, switch between **Follow the editing decisions** for calls and outcomes and **Edit a classifier head** for the actual weights, costs and host verdict. Comparing the two streams separates actor requests from classifier evaluations.
+An actor sees the [public linear-head task](host.md) and proposes sparse weight changes. The trusted host scores every row, restores the original between trials and decides whether to save. In Open Weight Harness, switch between **Follow the editing decisions** for calls and outcomes and **Edit a classifier head** for the actual weights, costs and host verdict. Comparing the two streams separates actor requests from classifier evaluations.
 
 ## Try the protocol without a model
 
-Use the installed Weightloom CLI and choose a fresh output folder.
+Use the installed Open Weight Harness CLI and choose a fresh output folder.
 
 ```sh
 work=$(mktemp -d)
-weightloom host-sample "$work/task.json"
+owh host-sample "$work/task.json"
 printf '%s\n' '{"op":"try","edits":[[0,1,2]]}' \
   '{"op":"try","edits":[[0,1,1.25]]}' '{"op":"save"}' |
-  weightloom editor "$work/task.json" "$work/example" --stdio
+  owh editor "$work/task.json" "$work/example" --stdio
 ```
 
 Open `example/report.html` under the temporary folder. These three replies are scripted. The first change gains one protected hit and loses another. The aggregate stays flat, yet the edit fails. The second change fixes the target without that loss. The host checks the saved head, and a separate checker replays the session. This demonstrates the interface on a tiny public task. It measures no model's editing ability.
@@ -23,7 +23,7 @@ Open `example/report.html` under the temporary folder. These three replies are s
 Supply a trusted directory containing compatible `llama-tokenize` and `llama-completion` binaries and an existing single-file Qwen3 GGUF v3. Use the actual local paths. This command runs local inference.
 
 ```sh
-weightloom editor TASK.json NEW_RUN \
+owh editor TASK.json NEW_RUN \
   --llama-bin /path/to/llama.cpp/bin \
   --gguf /path/to/Qwen3-8B-Q5_K_M.gguf --watch
 ```
@@ -36,7 +36,7 @@ With `--watch`, the viewer serves only the new display directory on an ephemeral
 
 Use `--stdio` instead of both model flags. Read one compact JSON observation from stdout, then write and flush **one** UTF-8 JSON object and a newline to stdin. Logs, the optional viewer URL and the terminal decision go to stderr. The timeout includes writing the observation and receiving a complete reply. Each action line can use at most 65,536 bytes including the newline.
 
-There are at most three calls and two trials. Each observation includes the original `weight`, all `rows`, the current `allowed` operations, their `reply` shapes, the `pending` trial number and the remaining budgets. The call count includes the current request. Row IDs are one-based ordinals in input order. ID 2 corresponds to `row-002` in Weightloom. Each prior trial includes edits, eligibility, veto reasons and `[ordinal, original_correct, trial_correct]` for every row.
+There are at most three calls and two trials. Each observation includes the original `weight`, all `rows`, the current `allowed` operations, their `reply` shapes, the `pending` trial number and the remaining budgets. The call count includes the current request. Row IDs are one-based ordinals in input order. ID 2 corresponds to `row-002` in Open Weight Harness. Each prior trial includes edits, eligibility, veto reasons and `[ordinal, original_correct, trial_correct]` for every row.
 
 In both this editor and the [host protocol](host.md#json-lines-protocol), coordinates start with the feature. The [MCP tool](mcp.md#one-edit) accepts class first. An edit of feature 0, class 1 is `[0,1,1.25]` here and `[1,0,1.25]` in `owh_try_edit`.
 
@@ -61,7 +61,7 @@ For a trusted Python integration, call `wsp_studio.editor.run(task, out, actor)`
 Exit status is 0 for saved, 1 for a recorded non-save and 2 for setup or recording errors. Read `NEW_RUN/summary.json` for the decision, call count, scored trial count, verification and receipt hashes. For completed host decisions, rerun the independent check.
 
 ```sh
-weightloom host-check NEW_RUN/task.json --out NEW_RUN/operator --root NEW_RUN/display
+owh host-check NEW_RUN/task.json --out NEW_RUN/operator --root NEW_RUN/display
 ```
 
 Keep the whole run directory private. `task.json` is an exact copy of the input. `ledger.jsonl` records the observations, returned text including invalid actions, available raw captures and timing. `operator/` holds the host receipt and any exported artifacts. Preserve the ledger digest and stream heads separately if you plan to check those records later. The host check verifies host actions and scoring. It cannot authenticate who supplied an external reply or measure work outside the host.

@@ -18,7 +18,7 @@ def _print(summary):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="weightloom scope",description=__doc__,allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="owh scope",description=__doc__,allow_abbrev=False)
     sub = parser.add_subparsers(required=True,dest="op")
     for op in ("sample","preview","authorize","run","check"):
         cmd = sub.add_parser(op,allow_abbrev=False)

@@ -1,6 +1,6 @@
 # Temporarily remove one attention head’s output
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
 Use `wsp_studio.head_edit` with an existing Hugging Face GPT-NeoX or Qwen2
 causal language model. This Python API changes the actual output-projection

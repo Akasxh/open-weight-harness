@@ -1,18 +1,18 @@
 # Remove rows from a local text classifier
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start with a UTF-8 CSV, a fixed list of class names and a directory you control. The tool hashes each text into counts, fits a ridge classifier, subtracts selected training rows and checks the saved weights against an independent fit on the retained rows. It needs NumPy and the installed Weightloom package. It runs offline.
+Start with a UTF-8 CSV, a fixed list of class names and a directory you control. The tool hashes each text into counts, fits a ridge classifier, subtracts selected training rows and checks the saved weights against an independent fit on the retained rows. It needs NumPy and the installed Open Weight Harness package. It runs offline.
 
-**The original CSV stays intact. The private output directory keeps a complete `source.csv` copy, including every ID and every text selected for removal, and a `source.npz` feature bundle.** These files support replay. Choose a protected local directory. Keep it separate from any Weightloom display you intend to share. This exercise covers one linear classifier. It makes no claim about privacy, erasure from storage or changes to a language model.
+**The original CSV stays intact. The private output directory keeps a complete `source.csv` copy, including every ID and every text selected for removal, and a `source.npz` feature bundle.** These files support replay. Choose a protected local directory. Keep it separate from any Open Weight Harness display you intend to share. This exercise covers one linear classifier. It makes no claim about privacy, erasure from storage or changes to a language model.
 
 ## Try it in a new directory
 
 ```sh
 work=$(mktemp -d)
-weightloom text tour "$work/demo"
-weightloom text check --out "$work/demo/operator" --root "$work/demo/display"
-printf '%s' 'reset login' | weightloom text predict --stdin \
+owh text tour "$work/demo"
+owh text check --out "$work/demo/operator" --root "$work/demo/display"
+printf '%s' 'reset login' | owh text predict --stdin \
   --out "$work/demo/operator" --root "$work/demo/display"
 ```
 
@@ -25,10 +25,10 @@ The export check answers a different question. It checks all 256 weights, 16 sco
 Reuse the temporary folder from the example or run `work=$(mktemp -d)` first.
 
 ```sh
-weightloom text sample "$work/example.csv"
-weightloom text run "$work/example.csv" --classes billing access \
+owh text sample "$work/example.csv"
+owh text run "$work/example.csv" --classes billing access \
   --width 128 --penalty 1 --out "$work/private"
-weightloom text check --out "$work/private"
+owh text check --out "$work/private"
 ```
 
 For your data, replace the sample path and class names. Use a fresh output directory. The command requires the exact header and at least one row of each role. Quote fields containing commas, embedded quotes or line breaks using standard CSV escaping.
@@ -62,8 +62,8 @@ p2,probe,access,reset login
 Save the **text** `receipt_sha256` returned by the original successful `run` or `tour` somewhere trusted, separately from the files. In the following example, `TRUSTED_DIGEST` holds that value for `$work/private`. The nested `removal_receipt_sha256` refers to a different receipt.
 
 ```sh
-weightloom text check --out "$work/private" --receipt-sha256 "$TRUSTED_DIGEST"
-printf '%s' 'invoice refund' | weightloom text predict --stdin \
+owh text check --out "$work/private" --receipt-sha256 "$TRUSTED_DIGEST"
+printf '%s' 'invoice refund' | owh text predict --stdin \
   --out "$work/private" --receipt-sha256 "$TRUSTED_DIGEST"
 ```
 

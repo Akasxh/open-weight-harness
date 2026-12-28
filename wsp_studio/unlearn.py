@@ -134,7 +134,7 @@ def _rmse(delta):
 
 
 def demo(run):
-    """Write a scripted software fixture into an open Weightloom Run."""
+    """Write a scripted software fixture into an open Open Weight Harness Run."""
     from .tensors import change, heatmap
 
     x, y, ids, fresh, labels, groups = _fixture()

@@ -1,10 +1,10 @@
 # Trace one PyTorch forward and patch an activation
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
 `wsp_studio.torch_sites` captures named inputs or outputs during one eager forward. A trusted host can replace one activation from an aligned donor or zero selected entries. It removes its hooks on return or exception. Model parameters stay untouched.
 
-Use the `torch` extra for this offline example. Weightloom imports PyTorch inside `trace`. The example uses tiny CPU tensors, creates one display record and needs no checkpoint or tokenizer.
+Use the `torch` extra for this offline example. Open Weight Harness imports PyTorch inside `trace`. The example uses tiny CPU tensors, creates one display record and needs no checkpoint or tokenizer.
 
 ```sh
 OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 python -B - <<'PY'
@@ -34,7 +34,7 @@ recipient = Branch(2).eval()
 source = Branch(3).eval()
 suffix = torch.arange(4)[None, :] >= torch.tensor([2, 3])[:, None]
 
-with Run(Path("weightloom-demo"), task="sites", title="Which positions changed?",
+with Run(Path("owh-demo"), task="sites", title="Which positions changed?",
          model="Two-feature branch", actor="Script", kind="Fixture",
          goal="Check a per-row suffix intervention.") as run:
     args = dict(inputs=inputs, sites=sites, row_ids=rows, run=run)
@@ -92,7 +92,7 @@ Both models must already be in evaluation mode. Each call to `cross` performs th
 - Positions are zero-based physical columns in the padded batch. With left padding, column 0 can be padding. Omit `positions` to select every valid token, give shared integer indices for all rows, or give an exact Boolean `[batch, time]` tensor for different selections per row. The selection must contain a valid position and exclude all padding. Omit `features` for the full hidden width. Feature indices apply to every selected position. Duplicate, negative and out-of-range indices fail.
 - Donors must match the site alias, module path, side, row order, padding mask, tensor shape, dtype and device. Token IDs must match by default. For deliberately aligned token substitutions, `allow_token_changes=True` relaxes only the ID equality check for tokens. No positions are shifted or remapped. The host is responsible for semantic alignment.
 - The forward executes under `torch.no_grad()`. Trace objects hold local tokens, outputs and full cloned activations. Treat snapshots as read-only and release traces after scoring. Inspection consumes memory and synchronizes tensor operations. Only CPU fixtures were tested.
-- `run=None` keeps the measurement in memory. With a Weightloom run, the start event counts each attempted row and all padded token slots. A failed forward or site check retains that charge. Invalid requests rejected before dispatch start no forward. The caller sets and enforces any budget.
+- `run=None` keeps the measurement in memory. With a Open Weight Harness run, the start event counts each attempted row and all padded token slots. A failed forward or site check retains that charge. Invalid requests rejected before dispatch start no forward. The caller sets and enforces any budget.
 - The public event includes counts, the edited module name and the largest absolute feature change at each row and token, pooled by maximum into at most 16 × 24 cells. A selected position may have zero change. Token IDs, row IDs, logits, full activations and error text stay local. A one-feature ablation can reveal the feature's magnitude. Publish only measurements appropriate for the audience.
 
 From the release root, run `OMP_NUM_THREADS=1 .venv/bin/python -B -m unittest discover -s studio/tests -p test_torch_sites.py -v`. These tests skip when PyTorch is absent.

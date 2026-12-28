@@ -1,23 +1,23 @@
 # See which handwritten digit changes after a deletion
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 A classifier can get more answers right after a deletion and still lose a previously correct answer. Compare each affected test image, its true digit and the two leading class scores. The explorer also shows the classifier’s weight changes.
 
 ## Use the public example
 
-Supply the original 591,292-byte UCI archive. The example runs on CPU with NumPy. No dataset comes with Weightloom.
+Supply the original 591,292-byte UCI archive. The example runs on CPU with NumPy. No dataset comes with Open Weight Harness.
 
-1. Run `weightloom digits source`. Get the [ZIP from UCI](https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip) once, and save it as `optdigits.zip`. Keep the original ZIP intact. Weightloom checks its exact SHA-256 and the training and test members. An updated or repacked ZIP will fail.
+1. Run `owh digits source`. Get the [ZIP from UCI](https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip) once, and save it as `optdigits.zip`. Keep the original ZIP intact. Open Weight Harness checks its exact SHA-256 and the training and test members. An updated or repacked ZIP will fail.
 2. Run the following in a fresh working folder with that archive. Keep the printed receipt digest separately. The test never modifies the ZIP.
 3. Open `example/digits.html` to inspect the images and signed margins. Open `example/timeline.html` to follow any shared test ID across the different removal requests.
 
 ```sh
 set -e
 umask 077
-weightloom digits run optdigits.zip example > result.json
+owh digits run optdigits.zip example > result.json
 pin=$(python -c 'import json; print(json.load(open("result.json"))["receipt_sha256"])')
-weightloom digits check example --expected "$pin"
+owh digits check example --expected "$pin"
 ```
 
 The **run** reloads each saved classifier and compares it against a separate fit. The **check** verifies stored bytes against an external digest without refitting. It detects changes relative to a trusted copy. If either fails, withhold the output. Do not treat a recorded step alone as a complete check. The workflow retains the original input, every model, scores and labels.

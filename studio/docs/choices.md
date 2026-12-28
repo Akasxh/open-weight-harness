@@ -1,6 +1,6 @@
 # Choose from a public menu without repeats
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
 `wsp_studio.choices.ChoiceMenu` lets a trusted driver offer a fixed number of choices per turn, then return the corresponding observations. The actor receives a JSON packet and replies with only the selected IDs. The driver supplies the observations and manages its own execution budget. The helper performs no model calls, scoring, file access or reporting.
 

@@ -1,6 +1,6 @@
 # Withdraw examples from a language model edit
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
 Suppose a group adds routing rules to a frozen language model. Later it withdraws one rule while keeping newer rules. Does subtracting the contributions of those rows produce the same output weights as fitting again on the retained rows? Does the new patch change unrelated answers?
 
@@ -12,16 +12,16 @@ Use the `transformers` extra and a fresh private directory. Set `MODEL_DIR` to y
 
 ```sh
 umask 077
-weightloom memory sample routes.json
+owh memory sample routes.json
 mkdir display
-OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 weightloom memory run routes.json \
+OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 owh memory run routes.json \
   --model-dir "$MODEL_DIR" --out private --root display --report result.html
 ```
 
 In another terminal you can [watch](parallel.md) the same `display` folder. An existing display may contain other sessions. Everything in it is included in the HTML export. Read the command’s JSON output and **save the original `receipt_sha256` separately**. Substitute it for `DIGEST` below. A nonzero return needs investigation. The example illustrates a decision, with no promise of an accepted edit.
 
 ```sh
-weightloom memory check --out private --root display --receipt-sha256 DIGEST
+owh memory check --out private --root display --receipt-sha256 DIGEST
 ```
 
 The offline check verifies files against the trusted digest and checks that the display terminates at the recorded head. It does not rerun the decoder. Inspect the following fields together.
@@ -37,7 +37,7 @@ Return codes are 0 for a numerical pass or sample creation, 1 for a withheld pat
 
 ```sh
 printf '%s' 'Parcel west goes to lane' | OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 \
-  weightloom memory predict --stdin --model-dir "$MODEL_DIR" \
+  owh memory predict --stdin --model-dir "$MODEL_DIR" \
   --out private --receipt-sha256 DIGEST
 ```
 
@@ -59,6 +59,6 @@ Duplicate text can survive under a retained ID. The worked example deliberately 
 
 ## What is saved
 
-Weightloom fits residuals on 128 fixed channels of the final hidden state and modifies only the selected output rows. It temporarily separates shared input/output weights when necessary. It compares subtraction with an independent retained-only fit and replays a saved patch on a fresh local load. It checks restoration. No optimizer runs on the base model.
+Open Weight Harness fits residuals on 128 fixed channels of the final hidden state and modifies only the selected output rows. It temporarily separates shared input/output weights when necessary. It compares subtraction with an independent retained-only fit and replays a saved patch on a fresh local load. It checks restoration. No optimizer runs on the base model.
 
 The assignment file, patch, label strings, row results, hashes and receipts can reveal sensitive information. Keep the entire private directory, originals and digest outside any viewer. A withheld artifact is retained as evidence and cannot be attached through the verified interface. In a dedicated Python process, use `wsp_studio.withdrawal.status(out, receipt_sha256, root=display)` and then, if the result is acceptable, `with wsp_studio.memory.attached(model, tokenizer, out, receipt_sha256) as proof:` around your forward calls. Do not share that model instance with other callers. See the [decoder adapter](residual-model.md) for the layout, constraints and restoration checks.

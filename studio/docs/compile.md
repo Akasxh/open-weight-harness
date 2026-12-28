@@ -1,6 +1,6 @@
 # Write a new answer and test it on new wording
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
 Start with a fictional mailbox assignment. Can a local model answer three questions differently while leaving nearby answers alone? The tool constructs eight alternative changes to the **last MLP** of each job’s original Qwen2 model. It freezes all of them before reading a second set of prompts, replays every stored patch on another load and restores the original parameters. This is a numerical workflow. No language model chooses the action.
 
@@ -10,16 +10,16 @@ Use Python 3.12 with the `transformers` extra. Set `MODEL_DIR` to your [local Qw
 
 ```sh
 export HF_HUB_OFFLINE=1
-dir=$(weightloom checkpoints qwen2.5-1.5b --location "$MODEL_DIR" --path) &&
+dir=$(owh checkpoints qwen2.5-1.5b --location "$MODEL_DIR" --path) &&
 work=$(mktemp -d) &&
-weightloom compile sample "$work/cases" &&
-weightloom compile run "$work/cases" "$work/session" --model-dir "$dir" --watch
+owh compile sample "$work/cases" &&
+owh compile run "$work/cases" "$work/session" --model-dir "$dir" --watch
 ```
 
 The viewer opens on loopback and stays open after replay until Ctrl-C. Without `--watch` the process exits after verification. Open `$work/session/writes.html` to compare the methods and `$work/session/timeline.html` for chronological playback. Keep the printed `receipt_sha256` in a separate record. Later, with `RECEIPT` set to the original value, check the folder without re-running the model.
 
 ```sh
-weightloom compile check "$work/session" --receipt-sha256 "$RECEIPT"
+owh compile check "$work/session" --receipt-sha256 "$RECEIPT"
 ```
 
 ## Bring your own task

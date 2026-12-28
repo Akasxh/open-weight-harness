@@ -13,7 +13,7 @@ from wsp_studio.version import VERSION
 
 def pack(folder: Path) -> Path:
     files = contents()
-    directory = f"weightloom-desk-{VERSION}"
+    directory = f"open-weight-harness-desk-{VERSION}"
     license_path = Path(__file__).resolve().parents[1] / "LICENSE"
     files["LICENSE"] = license_path.read_bytes()
     path = folder / f"{directory}.zip"

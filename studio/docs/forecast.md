@@ -1,6 +1,6 @@
 # Check a proposed Qwen2 edit before trusting it
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
 **Question.** Will a small persistent change give the requested next token on two new prompts without changing any of five protected answers? Test six proposals on the same parent. Compare the fast forecasts, actual outputs and a fresh replay. The tool never chooses a winner for you.
 
@@ -10,16 +10,16 @@ Use Python 3.12 with the `transformers` extra. Set `MODEL_DIR` to your [local Qw
 
 ```sh
 export HF_HUB_OFFLINE=1
-dir=$(weightloom checkpoints qwen2.5-1.5b --location "$MODEL_DIR" --path) &&
+dir=$(owh checkpoints qwen2.5-1.5b --location "$MODEL_DIR" --path) &&
 work=$(mktemp -d) &&
-weightloom forecast sample "$work/jobs.json" &&
-weightloom forecast run "$work/jobs.json" "$work/session" --model-dir "$dir" --watch
+owh forecast sample "$work/jobs.json" &&
+owh forecast run "$work/jobs.json" "$work/session" --model-dir "$dir" --watch
 ```
 
 The read-only viewer follows proposals and interventions. After replay, use Ctrl-C to close the viewer. Without `--watch` the command exits directly. Open `$work/session/forecast.html` in a browser. Keep the printed `receipt_sha256` separately. To check the report, page, private files and stream against it later, run
 
 ```sh
-weightloom forecast check "$work/session" --receipt-sha256 "$RECEIPT"
+owh forecast check "$work/session" --receipt-sha256 "$RECEIPT"
 ```
 
 Set `RECEIPT` from your original record. This check recomputes grades and validates files offline. Re-running inference on a trusted checkpoint is a different check.

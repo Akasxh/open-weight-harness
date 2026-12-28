@@ -1,8 +1,8 @@
 # Find a sparse edit for a small classifier
 
-[Weightloom setup](../../README.md) · [Task catalog](../README.md)
+[Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use `weightloom solve` to search a linear classifier on your own labeled rows.
+Use `owh solve` to search a linear classifier on your own labeled rows.
 The solver is a deterministic Python script. It runs locally, requires NumPy
 and makes no model calls.
 
@@ -12,9 +12,9 @@ Run these commands from a working directory where you can create a new folder.
 
 ```sh
 scratch=$(mktemp -d)
-weightloom host-sample "$scratch/task.json"
-weightloom solve "$scratch/task.json" "$scratch/solve" --cells 1
-weightloom solve "$scratch/task.json" "$scratch/solve" --check
+owh host-sample "$scratch/task.json"
+owh solve "$scratch/task.json" "$scratch/solve" --cells 1
+owh solve "$scratch/task.json" "$scratch/solve" --check
 ```
 
 The example replaces feature 0, class 0 with `-0.25`. Target hits go from
@@ -27,7 +27,7 @@ The command prints a JSON summary. Keep its `receipt_sha256` separately.
 Use it to pin a later check to the exact run you saw.
 
 ```sh
-weightloom solve "$scratch/task.json" "$scratch/solve" --check --receipt-sha256 "$HASH"
+owh solve "$scratch/task.json" "$scratch/solve" --check --receipt-sha256 "$HASH"
 ```
 
 Set `HASH` to your saved digest. Without that digest, the check establishes
@@ -41,8 +41,8 @@ Use the [version 1 host schema](host.md#bring-your-own-rows) with 1–4 features
 weights and features work well. All scores use the supplied rows.
 
 ```text
-weightloom solve FILE OUT [--cells 1|2] [--watch]
-weightloom solve FILE OUT --check [--receipt-sha256 HASH]
+owh solve FILE OUT [--cells 1|2] [--watch]
+owh solve FILE OUT --check [--receipt-sha256 HASH]
 ```
 
 Choose a fresh `OUT` for each search. The default limit is two changed cells.
@@ -74,10 +74,10 @@ floating-point edit could pass.
 
 The host receives at most one trial. It scores the original, trial and
 reloaded export on all rows. On abstention it scores only the original.
-Weightloom replays the host log, verifies the saved patch in both directions
+Open Weight Harness replays the host log, verifies the saved patch in both directions
 and independently recomputes the original and final predictions.
 A subsequent `--check` repeats the search and verification, checks both
-event streams and rebuilds the report in memory. Use the same Weightloom
+event streams and rebuilds the report in memory. Use the same Open Weight Harness
 version and numerical environment for replay.
 
 ## Python API

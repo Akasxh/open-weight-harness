@@ -1,4 +1,4 @@
-"""Allow python -m wsp_studio.desk in a Weightloom environment."""
+"""Allow python -m wsp_studio.desk in a Open Weight Harness environment."""
 
 from . import main
 
