@@ -58,24 +58,32 @@ def _indices(ids):
 
 
 def _batch(torch, inputs, row_ids):
-    _need(isinstance(inputs, Mapping) and "input_ids" in inputs
-          and set(inputs) <= {"input_ids", "attention_mask", "use_cache"}
-          and inputs.get("use_cache", False) is False, "expected an uncached input_ids batch")
-    x = inputs["input_ids"]
-    _need(torch.is_tensor(x) and x.dtype in (torch.int32, torch.int64) and x.ndim == 2
-          and x.numel(), "expected nonempty integer [batch, time] input_ids")
-    _need(isinstance(row_ids, (tuple, list)) and len(row_ids) == len(x)
+    _need(isinstance(inputs, Mapping) and inputs, "expected a nonempty input mapping")
+    _need(isinstance(row_ids, (tuple, list)) and row_ids
           and all(type(k) is str and k.strip() for k in row_ids)
-          and len(set(row_ids)) == len(x), "expected one unique string ID per batch row")
-    mask = inputs.get("attention_mask")
-    if mask is None:
-        valid = torch.ones(x.shape, dtype=torch.bool, device="cpu")
-    else:
-        _need(torch.is_tensor(mask) and mask.shape == x.shape and not mask.is_complex()
-              and ((mask == 0) | (mask == 1)).all().item(), "expected binary [batch, time] mask")
-        valid = mask.detach().to("cpu", dtype=torch.bool, copy=True)
-        _need(valid.any(1).all().item(), "each row needs a valid token")
-    return x.detach().to("cpu", copy=True), valid, tuple(row_ids)
+          and len(set(row_ids)) == len(row_ids), "expected unique string IDs per batch row")
+    if "input_ids" in inputs:
+        _need(set(inputs) <= {"input_ids", "attention_mask", "use_cache"}
+              and inputs.get("use_cache", False) is False, "expected an uncached input_ids batch")
+        x = inputs["input_ids"]
+        _need(torch.is_tensor(x) and x.dtype in (torch.int32, torch.int64) and x.ndim == 2
+              and x.numel(), "expected nonempty integer [batch, time] input_ids")
+        _need(len(row_ids) == len(x), "expected one unique string ID per batch row")
+        mask = inputs.get("attention_mask")
+        if mask is None:
+            valid = torch.ones(x.shape, dtype=torch.bool, device="cpu")
+        else:
+            _need(torch.is_tensor(mask) and mask.shape == x.shape and not mask.is_complex()
+                  and ((mask == 0) | (mask == 1)).all().item(), "expected binary [batch, time] mask")
+            valid = mask.detach().to("cpu", dtype=torch.bool, copy=True)
+            _need(valid.any(1).all().item(), "each row needs a valid token")
+        return x.detach().to("cpu", copy=True), valid, tuple(row_ids)
+    # Generic mode: any tensor batch (e.g. tabular MLP inputs). No token/mask semantics.
+    t = next((v for v in inputs.values() if torch.is_tensor(v) and v.ndim >= 1), None)
+    _need(t is not None and t.numel(), "expected at least one nonempty tensor input")
+    _need(len(row_ids) == t.shape[0], "expected one unique string ID per batch row")
+    valid = torch.ones((t.shape[0], 1), dtype=torch.bool, device="cpu")
+    return None, valid, tuple(row_ids)
 
 
 def _plan(torch, edit, sites, tokens, valid, rows):
@@ -89,7 +97,8 @@ def _plan(torch, edit, sites, tokens, valid, rows):
         d = edit.donor
         _need(d._sites.get(edit.site) == sites[edit.site] and d._rows == rows
               and torch.equal(d._valid, valid), "donor site, row order or mask differs")
-        _need(edit.allow_token_changes or torch.equal(d._tokens, tokens),
+        tok_ok = tokens is None or d._tokens is None or torch.equal(d._tokens, tokens)
+        _need(edit.allow_token_changes or tok_ok,
               "donor tokens differ, check alignment before allowing substitutions")
         donor = d.states[edit.site]
     if edit.positions is None:
@@ -101,7 +110,7 @@ def _plan(torch, edit, sites, tokens, valid, rows):
         chosen = p.detach().to("cpu", copy=True)
     else:
         ids = _indices(edit.positions)
-        _need(max(ids) < tokens.shape[1], "position outside input")
+        _need(max(ids) < valid.shape[1], "position outside input")
         chosen = torch.zeros_like(valid)
         chosen[:, list(ids)] = True
     _need(chosen.any().item() and not (chosen & ~valid).any().item(),
@@ -111,27 +120,33 @@ def _plan(torch, edit, sites, tokens, valid, rows):
 
 
 def _replace(torch, x, chosen, features, donor):
-    if donor is not None:
-        _need(torch.is_tensor(donor) and donor.shape == x.shape and donor.dtype == x.dtype
-              and donor.device == x.device and torch.isfinite(donor).all().item(),
+    # Accept [B,H] (tabular/generic) or [B,T,H] (token). Normalize to 3D internally.
+    orig_ndim = x.ndim
+    x3 = x.unsqueeze(1) if orig_ndim == 2 else x
+    d3 = donor.unsqueeze(1) if (donor is not None and donor.ndim == 2) else donor
+    if d3 is not None:
+        _need(torch.is_tensor(d3) and d3.shape == x3.shape and d3.dtype == x3.dtype
+              and d3.device == x3.device and torch.isfinite(d3).all().item(),
               "donor must be finite and match the full shape, dtype and device")
-    r, t = chosen.to(x.device).nonzero(as_tuple=True)
+    r, t = chosen.to(x3.device).nonzero(as_tuple=True)
     if features is None:
         index = (r, t)
     else:
-        _need(max(features) < x.shape[2], "feature outside hidden width")
+        _need(max(features) < x3.shape[2], "feature outside hidden width")
         # Cartesian product of selected (row, token) coordinates and feature IDs.
-        index = (r[:, None], t[:, None], torch.tensor(features, device=x.device)[None, :])
-    before = x[index]
-    values = torch.zeros_like(before) if donor is None else donor[index]
+        index = (r[:, None], t[:, None], torch.tensor(features, device=x3.device)[None, :])
+    before = x3[index]
+    values = torch.zeros_like(before) if d3 is None else d3[index]
     _need(values.shape == before.shape, "replacement would broadcast")
-    result = x.detach().clone()
+    result = x3.detach().clone()
     result[index] = values
-    dtype = torch.float32 if x.device.type == "mps" else torch.float64
+    dtype = torch.float32 if x3.device.type == "mps" else torch.float64
     diff = (values.to(dtype) - before.to(dtype)).abs()
     _need(torch.isfinite(diff).all().item(), "activation difference overflow")
     peak = torch.zeros(chosen.shape, dtype=torch.float64, device="cpu")
     peak[chosen] = diff.amax(dim=1).cpu().double()
+    if orig_ndim == 2:
+        result = result.squeeze(1)
     return result, peak, {
         "Selected positions": int(chosen.sum()), "Changed positions": int(peak.count_nonzero()),
         "Selected features": before.shape[1], "Changed values": int(diff.count_nonzero()),
@@ -191,7 +206,8 @@ def trace(model, inputs, sites, *, row_ids, edit=None, run=None):
     if edit is not None:
         plan = _plan(torch, edit, sites, tokens, valid, rows)
     states = {}
-    metrics = {"Rows": len(rows), "Time steps": tokens.shape[1],
+    time_steps = tokens.shape[1] if tokens is not None else 1
+    metrics = {"Rows": len(rows), "Time steps": time_steps,
                "Valid positions": int(valid.sum()), "Sites": len(sites)}
     peak = None
     visits = []
@@ -200,10 +216,12 @@ def trace(model, inputs, sites, *, row_ids, edit=None, run=None):
         nonlocal peak
         visits.append(key)
         _need(key not in states, "a site ran more than once")
+        shape_ok = (value.ndim == 3 and value.shape[:2] == valid.shape and value.shape[2] > 0) if tokens is not None \
+            else (torch.is_tensor(value) and value.ndim in (2, 3) and value.shape[0] == len(rows) and value.shape[-1] > 0
+                  and (value.ndim == 2 or value.shape[1] == valid.shape[1]))
         _need(not torch.is_grad_enabled() and torch.is_tensor(value)
-              and value.ndim == 3 and value.shape[:2] == tokens.shape and value.shape[2] > 0
-              and value.is_floating_point() and torch.isfinite(value).all().item(),
-              "expected a finite floating [batch, time, hidden] activation under no_grad")
+              and shape_ok and value.is_floating_point() and torch.isfinite(value).all().item(),
+              "expected a finite floating [batch, time, hidden] (or [batch, hidden]) activation under no_grad")
         states[key] = value.detach().clone()
         if edit is not None and key == edit.site:
             result, peak, counts = _replace(torch, value, *plan)

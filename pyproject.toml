@@ -7,13 +7,15 @@ name = "open-weight-harness"
 version = "1.1.1"
 description = "Local weight-space programming for AI agents with reversible edits, live visualization and verification"
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.11,<3.13"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
 authors = [{name = "Open Weight Harness contributors"}]
 keywords = ["open weight programming", "weight-space programming", "model editing", "mechanistic interpretability", "machine unlearning", "MCP"]
 classifiers = [
   "Operating System :: POSIX",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]

@@ -206,35 +206,71 @@ def _decode(raw, run_id):
     return {**meta, "status":status, "events":events}, head
 
 
+def _lock(fd, *, write, unlock=False):
+    try:
+        import fcntl
+    except ModuleNotFoundError:
+        import msvcrt
+        if unlock:
+            # unlock the same 1-byte region we locked
+            try:
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+            return
+        mode = msvcrt.LK_NBLCK if write else msvcrt.LK_NBRLCK
+        msvcrt.locking(fd, mode, 1)
+        return
+    op = fcntl.LOCK_UN if unlock else (fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+    if not unlock:
+        op |= fcntl.LOCK_NB
+    fcntl.flock(fd, op)
+
+
 @contextmanager
 def _open(path, *, new=False, write=False):
-    # macOS/Linux. Only use directories controlled by the operator.
-    import fcntl
-    flags = os.O_NOFOLLOW | os.O_NONBLOCK
-    flags |= (os.O_APPEND | os.O_RDWR) if write else os.O_RDONLY
+    # Local operator-controlled directory. POSIX uses fcntl; Windows uses msvcrt.
+    flags = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    flags |= os.O_RDWR if write else os.O_RDONLY
     if new:
         flags |= os.O_CREAT | os.O_EXCL
     fd = os.open(path, flags, 0o600)
     try:
         info = os.fstat(fd)
-        _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "expected single local file")
-        fcntl.flock(fd, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+        _require(stat.S_ISREG(info.st_mode) and (os.name == "nt" or info.st_nlink == 1), "expected single local file")
+        _lock(fd, write=write)
         yield fd
     finally:
-        os.close(fd)
+        try:
+            _lock(fd, write=write, unlock=True)
+        finally:
+            os.close(fd)
 
 
 def _read(fd, run_id):
     size = os.fstat(fd).st_size
     _require(0 < size <= MAX_RUN, "incomplete or oversized run")
-    raw = os.pread(fd, size, 0)
+    if hasattr(os, "pread"):
+        raw = os.pread(fd, size, 0)
+    else:
+        os.lseek(fd, 0, os.SEEK_SET)
+        chunks = []
+        remaining = size
+        while remaining > 0:
+            chunk = os.read(fd, remaining)
+            _require(chunk, "short run read")
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b"".join(chunks)
     _require(len(raw) == size, "short run read")
     return _decode(raw, run_id)
 
 
 def _append(fd, record, head):
     raw, digest = _encode(record, head)
-    _require(os.fstat(fd).st_size + len(raw) <= MAX_RUN, "run too large")
+    size = os.fstat(fd).st_size
+    _require(size + len(raw) <= MAX_RUN, "run too large")
+    os.lseek(fd, size, os.SEEK_SET)
     if os.write(fd, raw) != len(raw):
         raise OSError("partial append, stop and preserve this record")
     os.fsync(fd)
