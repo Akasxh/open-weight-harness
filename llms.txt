@@ -1,22 +1,42 @@
 # Open Weight Harness
 
-> Local weight-space programming with Python, the owh CLI and MCP. Use `owh guide --json` for first commands and limits. Use `owh tasks` for the command manifest.
+> Open Weight Harness (OWH) is a local Python 3.12 toolkit for weight-space programming. AI agents can inspect model weights, test reversible edits and compare predictions by case ID.
 
-## Getting started
+Use `owh guide --json` for starting commands and limits. Use `owh tasks` to check installed interfaces. The examples are scripted. Verify a saved decision separately from the integrity of its replay.
 
-- [Source and installation](https://github.com/Akasxh/open-weight-harness) (Python 3.12, core and optional extras)
-- [Command index](https://github.com/Akasxh/open-weight-harness/blob/main/studio/README.md#command-index) (CLI, Python and MCP)
-- [Offline score desk](https://github.com/Akasxh/open-weight-harness/blob/main/studio/DESK.md) (anonymous CSVs and synthetic examples)
-- [Releases](https://github.com/Akasxh/open-weight-harness/releases) (wheel, source archive, offline score desk, interactive scripted replays and SHA-256 manifest)
+## Setup and agent access
 
-## Working with agents and weights
+- [Open weight programming quickstart and installation](https://github.com/Akasxh/open-weight-harness#install)
+- [CLI commands, Python exports and MCP tools](https://github.com/Akasxh/open-weight-harness/blob/main/studio/README.md#command-index)
+- [Model Context Protocol (MCP) server profiles for review, classifier edits and removal requests](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/mcp.md)
+- [JSON editor protocol for local classifiers](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/editor.md)
+- [Supported local checkpoints and optional dependencies](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/checkpoints.md)
 
-- [Editing protocol](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/editor.md) (JSON turns and bounded classifier editing)
-- [MCP profiles](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/mcp.md) (different permissions and edit coordinates)
-- [Live viewer](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/parallel.md) (follow several runs on loopback)
-- [Tensor patches](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/tensors.md) (compare, branch, apply and revert)
-- [PyTorch](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/torch-sites.md) (trace and patch activations)
-- [Supported checkpoints](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/checkpoints.md) (user-supplied local weights)
-- [Unlearning checks](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/pipeline.md) (retained-only refits and fitted preprocessing)
+## Weight inspection and model editing
 
-Check the decision separately from replay integrity. Scripted examples cannot establish an agent advantage or prove data erasure.
+- [Inspect one safetensors shard without running the model](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/slices.md)
+- [Branch, compose and revert patches on up to 64 MiB of selected NumPy arrays](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/tensors.md)
+- [Check for interference between two edits](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/analysis.md)
+- [Set a classifier edit budget and replay a saved decision](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/host.md)
+
+## Mechanistic interpretability and prediction checks
+
+- [Trace one eager CPU forward and test temporary activation patching with the PyTorch extra](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/torch-sites.md)
+- [Measure attention head ablations on supported decoders](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/heads.md)
+- [Find lost strict wins and ties in class scores by case ID](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/scores.md)
+- [Compare local CSV scores and caller-supplied IDs in the offline score desk](https://github.com/Akasxh/open-weight-harness/blob/main/studio/DESK.md)
+- [Watch edits and inspect individual cases on the live viewer](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/parallel.md)
+
+## Machine unlearning checks
+
+A classifier refit can test a removal procedure. It cannot certify data erasure from a pretrained model.
+
+- [Check requested record IDs and retained copies](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/scope.md)
+- [Compare classifier row removal with a retained-only refit](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/removal.md)
+- [Compare cached and refitted scalers after row removal](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/pipeline.md)
+- [Withdraw examples from a supervised decoder output patch](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/memory.md)
+
+## Testing and releases
+
+- [Test five workflows with synthetic fixtures](https://github.com/Akasxh/open-weight-harness/blob/main/CONTRIBUTING.md#test-five-workflows)
+- [Release downloads, offline replays and checksums](https://github.com/Akasxh/open-weight-harness/releases)

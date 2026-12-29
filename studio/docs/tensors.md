@@ -76,7 +76,7 @@ For a public Open Weight Harness run, use `run.emit("edit", "Try a new head", ch
 
 ## Files and limits
 
-- Load `Weights.load("local.npz")` or `Weights.load("local.safetensors", names=["head.weight"])`. The latter requires the optional `safetensors` package. The loader checks selected shapes and types before materializing tensor payloads. For a window into a larger tensor, use the [slice reader](slices.md).
+- Load `Weights.load("local.npz")` or `Weights.load("local.safetensors", names=["head.weight"])`. The core installation includes `safetensors`. The loader checks selected shapes and types before materializing tensor payloads. For a window into a larger tensor, use the [slice reader](slices.md).
 - `w.save(path)` exports only the selected working tensors. It creates a fresh `.npz` or `.safetensors` file and omits any source metadata. Both checkpoint and patch writers refuse to replace an existing file.
 - Select 1–256 finite little-endian float16, float32 or float64 tensors. Each tensor has 1–8 positive dimensions and at most 4,194,304 entries. Combined storage is at most 64 MiB. Names start with an ASCII letter, digit or underscore, then allow those characters plus dots, hyphens and colons. The maximum length is 256. `__metadata__` is reserved.
 - The SVD operations require a matrix with `min(shape) <= 512` and `size * min(shape) <= 2**27`. These limits bound the input and work estimate. Temporary arrays and copies take additional memory.

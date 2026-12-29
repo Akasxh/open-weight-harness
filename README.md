@@ -1,6 +1,8 @@
 # Open Weight Harness
 
-Local tools for weight-space programming. Inspect model weights, test a patch, and check which predictions changed. Use Python, the `owh` CLI, or an [MCP client](studio/docs/mcp.md).
+Open Weight Harness (OWH) is a local Python toolkit for **weight-space programming**. AI agents and developers can inspect model weights, test reversible edits and compare predictions by case ID.
+
+Use the Python API, the `owh` CLI or the optional [Model Context Protocol (MCP) server](studio/docs/mcp.md).
 
 [Install](#install) · [Command index](studio/README.md#command-index) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch) · [Score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-desk-1.1.1.zip) · [Offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-replays-1.1.1.zip)
 
@@ -24,13 +26,15 @@ The core uses NumPy and safetensors. To install from [source](https://github.com
 
 | Task | Tools | Result |
 | --- | --- | --- |
-| Inspect weights | [`inventory` and `slice`](studio/docs/slices.md), [`stats`](studio/docs/tensors.md) | Tensor names, shapes, selected values and singular values. Read a window of a large safetensors file. |
-| Test an edit | [`edit`, `apply`, `diff`, `revert`](studio/docs/tensors.md), [`EditorSession`](studio/docs/agents.md) | A patch tied to its original weights. The classifier host can limit trials, turns and changed cells. |
-| Locate a cause | [Activation patching](studio/docs/torch-sites.md), [`heads`](studio/docs/heads.md), [`analyze`](studio/docs/analysis.md) | Measure the effect of an intervention or check whether two edits interfere. |
-| Verify behavior | [`scores`](studio/docs/scores.md), [`tokens`](studio/docs/tokens.md), [`host-check`](studio/docs/host.md), [`watch`](studio/docs/parallel.md) | Per-case gains, losses and ties. Replay a saved classifier edit against its original input. |
-| Audit unlearning | [`scope`](studio/docs/scope.md), [`removal`](studio/docs/removal.md), [`pipeline`](studio/docs/pipeline.md), [`text`](studio/docs/text-lab.md) | Check removal IDs and compare a classifier with a fresh fit on retained data, including learned preprocessing where supported. |
+| Inspect safetensors | [`inventory` and `slice`](studio/docs/slices.md), [`stats`](studio/docs/tensors.md) | Read a tensor window from one shard without running the model. Compute statistics and singular values on selected arrays. |
+| Model editing | [`edit`, `apply`, `diff`, `revert`](studio/docs/tensors.md), [`EditorSession`](studio/docs/agents.md) | Try a patch against its original weights and roll it back. The classifier host can limit trials, turns and changed cells. |
+| Mechanistic interpretability | [Activation patching](studio/docs/torch-sites.md), [`heads`](studio/docs/heads.md), [`analyze`](studio/docs/analysis.md) | Test temporary activation changes on CPU with PyTorch, measure attention head effects or check whether two edits interfere. |
+| Verify behavior | [`scores`](studio/docs/scores.md), [`tokens`](studio/docs/tokens.md), [`host-check`](studio/docs/host.md), [`watch`](studio/docs/parallel.md) | Identify gains, losses and ties by case ID. Replay a saved classifier edit against its original input. |
+| Machine unlearning checks | [`scope`](studio/docs/scope.md), [`removal`](studio/docs/removal.md), [`pipeline`](studio/docs/pipeline.md), [`text`](studio/docs/text-lab.md) | Check removal IDs and compare a classifier with a fresh fit on retained data. Compare cached and refitted scalers after row removal. This cannot certify erasure from a pretrained model. |
 
-Run `owh guide "remove CSV"` to search by task. Agents can read `owh guide --json` for starting commands and limits, or `owh tasks` for the [full tool list](studio/README.md#command-index).
+Run `owh guide "remove CSV"` to search by task. Agents can read `owh guide --json` for starting commands and limits, or `owh tasks` for installed interfaces.
+
+[Test all five workflows](CONTRIBUTING.md#test-five-workflows) · [Agent reference (llms.txt)](llms.txt) · [Unlearning guide](studio/README.md#check-unlearning)
 
 ## Try it without Python
 
@@ -109,7 +113,6 @@ Supply your own weights, external clients and native llama.cpp binaries. The [ed
 ## Verification limits
 
 - A passing check covers the supplied model, cases and scoring rule. Keep held-out cases separate. The examples are scripted. They do not establish an advantage for an LLM.
-- A matching classifier refit cannot certify erasure from a pretrained model. See [unlearning checks](studio/README.md#check-unlearning).
 - The read-only viewer listens on loopback without authentication. Use a dedicated display folder. Reports include all runs in that folder. Keep operator files private and control external provider access and costs.
 
 ### Upgrading from Weightloom

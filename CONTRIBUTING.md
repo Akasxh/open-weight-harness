@@ -2,6 +2,32 @@
 
 Build from a clean checkout with Python 3.12. Use a fresh private working directory for generated runs. Keep user data, weights, operator records, private display streams and environment files out of commits and issues. Submit a small synthetic example when reporting a bug. Include the command, platform, package versions, expected decision and observed decision.
 
+## Test five workflows
+
+From the repository root, use Python 3.12 and `uv`. These tests use synthetic inputs and run locally without a checkpoint or API key.
+
+```sh
+uv venv --python 3.12 .venv
+. .venv/bin/activate
+uv pip install -e '.[torch]'
+python -B -m unittest -v \
+  studio.tests.test_slices studio.tests.test_tensors \
+  studio.tests.test_torch_sites studio.tests.test_watch_example \
+  studio.tests.test_pipeline_lab
+```
+
+Check the final line for skips. The activation tests require PyTorch. For the other four workflows, use `uv pip install -e .` and omit `studio.tests.test_torch_sites`.
+
+| Tests | What to check |
+| --- | --- |
+| [Safetensors inspection](studio/tests/test_slices.py) | An edit outside the requested window leaves the comparison unchanged. |
+| [Reversible model editing](studio/tests/test_tensors.py) | A nested branch restores the original weights after an exception. A stale patch is rejected. |
+| [Activation patching](studio/tests/test_torch_sites.py) | A patch changes the selected rows. Misaligned donor activations are rejected. |
+| [Classifier replay](studio/tests/test_watch_example.py) | The first edit breaks `row-002`. The second preserves it. Replay checks the saved decision. |
+| [Machine unlearning checks](studio/tests/test_pipeline_lab.py) | Reusing the old scaler after deletion changes a prediction. A modified receipt fails verification. |
+
+To extend a test, change one input and predict the affected IDs before running it. Include the expected and observed results in your pull request.
+
 ## Run the checks
 
 The quick path installs the core and skips optional adapters.
