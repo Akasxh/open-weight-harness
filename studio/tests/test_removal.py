@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from studio.tests.test_entry import call
 from wsp_studio import deletion, removal, unlearn
 from wsp_studio.record import canonical, inspect_run, payload
 from wsp_studio.tensors import Weights
@@ -33,7 +34,9 @@ class RemovalTests(unittest.TestCase):
 
     def test_end_to_end_tour_and_cli_readback(self):
         directory = self.tmp / "tour"
-        result = self.cli("tour", directory)
+        code, raw, error = call("removal", "tour", directory)
+        self.assertEqual(code, 0, error)
+        result = json.loads(raw)
         self.assertEqual(result["status"], "exported")
         self.assertEqual(result["format"], "wsp.removal.v1")
         self.assertEqual(result["groups"], dict(retain=4, forget=4, fresh=4))

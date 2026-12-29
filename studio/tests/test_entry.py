@@ -1,5 +1,6 @@
 """Portable preview entry tests, without requiring a checkpoint or editor."""
 import contextlib
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
@@ -25,45 +26,45 @@ def call(*args):
 
 class Preview(unittest.TestCase):
     def test_catalog(self):
-        items = json.loads(call("guide", "--json")[1])
-        self.assertEqual(len(items), len({i["id"] for i in items}))
-        self.assertIn("schema", {i["id"] for i in items})
+        code, raw, error = call("guide", "--json")
+        self.assertEqual(code, 0, error)
+        items = json.loads(raw)
+        ids = {row["id"] for row in items}
+        self.assertEqual(len(items), len(ids))
+        self.assertTrue({"schema", "desk", "example", "pipeline", "scores", "study"} <= ids)
+        actions = set()
         for item in items:
             prefix, action, *_ = item["command"].split()
             self.assertEqual(prefix, "owh")
-            self.assertEqual(call(action, "--help")[0], 0, action)
-        self.assertIn("withdrawal",call("guide","unlearning")[1])
-        self.assertIn("heads",call("guide","attention")[1])
-        self.assertIn("--brief",call("editor","--help")[1])
-        self.assertIn("--schema",call("editor","--help")[1])
-        self.assertEqual(call("--version")[1].strip(), entry.VERSION)
+            actions.add(action)
+        self.assertIn("editor", actions)
+        for action in sorted(actions):
+            code, help_text, error = call(action, "--help")
+            self.assertEqual(code, 0, f"{action}: {error}")
+            if action == "editor":
+                self.assertIn("--brief", help_text)
+                self.assertIn("--schema", help_text)
+        self.assertIn("withdrawal", call("guide", "unlearning")[1])
+        self.assertIn("heads", call("guide", "attention")[1])
         task = json.loads(call("tasks")[1])
-        self.assertIn("heads", task["language_model"])
-        self.assertIn("linear_search", task["python"])
-
-    def test_replay_solver(self):
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp)
-            source = path / "input.json"
-            out = path / "experiment"
-            self.assertEqual(call("host-sample", source)[0], 0)
-            code, value, why = call("solve", source, out)
-            self.assertEqual(code, 0, why)
-            self.assertEqual(json.loads(value)["decision"], "saved")
-            self.assertEqual(call("solve",source,out,"--check")[0], 0)
-            self.assertEqual(call("solve",source,out)[0], 2)
-            self.assertEqual(call("solve",source,out,"--check","--receipt-sha256","b"*64)[0], 2)
+        self.assertTrue({"heads", "swap-lab"} <= set(task["language_model"]))
+        self.assertTrue({"linear_search", "twins", "choices", "text_lab"} <= set(task["python"]))
 
     def test_withdrawal(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)
             source = path/"spec.json"
             out = path/"review"
-            self.assertEqual(call("withdrawal","sample",source)[0], 0)
-            code, value, why = call("withdrawal","run",source,out)
-            self.assertEqual(code, 0, why)
-            self.assertEqual(call("withdrawal","check",source,out)[0], 0)
-            self.assertNotIn("source",json.loads(value))
+            code, raw, error = call("withdrawal", "sample", source)
+            self.assertEqual(code, 0, error)
+            digest = sha256(source.read_bytes()).hexdigest()
+            self.assertEqual(json.loads(raw)["source_sha256"], digest)
+            for operation in ("run", "check"):
+                code, raw, error = call("withdrawal", operation, source, out)
+                self.assertEqual(code, 0, error)
+                receipt = json.loads(raw)
+                self.assertEqual(receipt["source_sha256"], digest)
+                self.assertNotIn("source", receipt)
 
     def test_bad_options(self):
         for option in ("--schema","--brief"):

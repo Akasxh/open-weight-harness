@@ -1,11 +1,9 @@
 """Synthetic checks for the offline forecast comparison. No model or job files required."""
 
-from base64 import b64encode
-from hashlib import sha256
 import json
-import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import forecast_plot as plot
 
 
@@ -37,25 +35,16 @@ def _report(n=1):
     return data
 
 
-def _data(html):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>',html,re.S)[1])
-
 class ForecastPlot(unittest.TestCase):
     def test_numeric_only_and_order(self):
         report = _report(12)
         original = json.dumps(report)
         html = plot.render(report)
         self.assertEqual(json.dumps(report), original)
-        self.assertIsInstance(html, str)
-        self.assertTrue(html.startswith("<!doctype html>"))
         for value in ("PRIVATE", "ab"*32, "qwen2", "https://", "http://", "fetch(", ".runs/", "innerHTML"):
             self.assertNotIn(value,html)
-        self.assertEqual(html.count("</script>"), 2)
-        script = re.search(r"<script>(.*?)</script>", html, re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'",html)
-        self.assertIn("connect-src 'none'",html)
-        data = _data(html)
+        assert_offline_report(self, html)
+        data = report_data(html)
         self.assertEqual(data["counts"], {"held":12,"false":12,"missed":12,"neither":36})
         self.assertEqual(len(data["jobs"]),12)
         self.assertEqual(set(data), {"counts","jobs"})
@@ -95,7 +84,7 @@ class ForecastPlot(unittest.TestCase):
         menu[5]["actual"]["margins"][6] = 0.0
         menu[5]["predicted"]["margins"][6] = 0.0
         menu[5]["predicted"]["hits"][6] = False
-        result = _data(plot.render(report))
+        result = report_data(plot.render(report))
         self.assertEqual(result["counts"], {"held":1,"false":3,"missed":2,"neither":0})
         candidates = result["jobs"][0]["candidates"]
         self.assertEqual([c["actual"]["gain"] for c in candidates], [1,2,1,2,2,2])
@@ -109,7 +98,7 @@ class ForecastPlot(unittest.TestCase):
         report = _report()
         for i,c in enumerate(report["jobs"][0]["candidates"]):
             c["predicted"] = _fixture_scores([0,0,0,1,1,1,1,1],i)
-        self.assertEqual(_data(plot.render(report))["counts"],
+        self.assertEqual(report_data(plot.render(report))["counts"],
                          {"held":0,"false":0,"missed":2,"neither":4})
 
     def test_malformed_report(self):

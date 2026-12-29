@@ -1,11 +1,10 @@
 """Synthetic output-row swaps only. No model, artifacts, or recorded cases."""
 
-from base64 import b64encode
 from hashlib import sha256
 import json
-import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import tag_plot as plot
 
 
@@ -40,13 +39,9 @@ def sample_display():
     }
 
 
-def _data(page):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>', page, re.S)[1])
-
-
 class TagPlot(unittest.TestCase):
     def test_eligibility_and_protected_misses(self):
-        first, second, third = _data(plot.render(sample_display()))["catalogs"]
+        first, second, third = report_data(plot.render(sample_display()))["catalogs"]
         def grades(catalog):
             return {key: branch["score"] for key, branch in catalog["branches"].items()}
         linked, none, clean = map(grades, (first, second, third))
@@ -75,7 +70,7 @@ class TagPlot(unittest.TestCase):
         page = plot.render(display)
         self.assertEqual(original, json.dumps(display))
         self.assertEqual(page, plot.render(display))
-        data = _data(page)
+        data = report_data(page)
         self.assertEqual(display["ids"], data["ids"])
         for a, b in zip(display["catalogs"], data["catalogs"], strict=True):
             for key, original in a["branches"].items():
@@ -90,16 +85,12 @@ class TagPlot(unittest.TestCase):
         payload = '</script><img src=x onerror="alert(1)"> & /*JS*/'
         display["model"] = display["catalogs"][0]["names"][1] = payload
         page = plot.render(display)
-        self.assertTrue(page.startswith("<!doctype html>"))
-        self.assertEqual(page.count("</script>"), 2)
         self.assertNotIn(payload, page)
-        self.assertEqual(_data(page)["model"], payload)
-        self.assertEqual(_data(page)["catalogs"][0]["names"][1], payload)
+        data = report_data(page)
+        self.assertEqual(data["model"], payload)
+        self.assertEqual(data["catalogs"][0]["names"][1], payload)
         self.assertNotRegex(page, r"https?://|fetch\(|innerHTML|document\.write|eval\(|localStorage")
-        script = re.search(r"<script>(.*?)</script>", page, re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'", page)
-        self.assertIn("connect-src 'none'", page)
+        assert_offline_report(self, page)
 
     def test_bad_shape_data_and_provenance(self):
         for invalid in (None, False, {}, [], "unknown"):

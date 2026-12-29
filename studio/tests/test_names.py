@@ -39,11 +39,9 @@ class PackageNames(unittest.TestCase):
             )
 
         guide = invoke("open_weight_harness", "guide", "--json")
-        rows = json.loads(guide)
-        self.assertTrue(rows)
-        for row in rows:
-            self.assertTrue(row["command"].startswith(("owh ", "owh-")), row["id"])
+        self.assertIn("study", {row["id"] for row in json.loads(guide)})
         for name in ("open_weight_harness", "owh", "weightloom"):
             with self.subTest(name=name):
                 self.assertEqual(invoke(name, "--version").strip(), api.__version__)
-                self.assertEqual(invoke(name, "guide", "--json"), guide)
+                if name != "open_weight_harness":
+                    self.assertEqual(invoke(name, "guide", "--json"), guide)

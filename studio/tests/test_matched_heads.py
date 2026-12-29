@@ -144,7 +144,6 @@ class Matched(unittest.TestCase):
     def test_rejects_invalid_panels_without_any_work(self):
         bad = [None, {}, dict(self.plan, extra=True), dict(self.plan, layer=False),
                dict(self.plan, head=1), dict(self.plan, backend="local"), dict(self.plan, cases=[]),
-               dict(self.plan, cases=[self.first] * 129),
                dict(self.plan, cases=[self.first, dict(self.first, id="repeated-prefix")])]
         duplicate = deepcopy(self.plan)
         duplicate["cases"][2]["id"] = "c01"
@@ -227,7 +226,7 @@ class Matched(unittest.TestCase):
         for local in (False, True):
             plan = heads.sample()
             cases = []
-            for i in range(128):
+            for i in range(129):
                 if local:
                     tokens = [100000+i] + [199999]*58 + [199998, 199997, 199996, 199999, 199999]
                 else:
@@ -235,23 +234,27 @@ class Matched(unittest.TestCase):
                     tokens = prefix + [14]*55 + [7, 10, 8, 14, 14]
                 cases.append(dict(id=f"case{i:060}", tokens=tokens, target=tokens[59],
                                   source=59, control=61, replacement=199995 if local else 15))
-            plan["cases"] = cases
+            plan["cases"] = cases[:128]
             ctx = Context(dict(op="abstain"))
             if local:
                 plan.update(backend="local", layer=47, head=63, checkpoint_sha256="a"*64)
                 ctx.model_dir = Path(self.enterContext(TemporaryDirectory()))
             with patch.object(heads.swap_lab, "load_local", side_effect=AssertionError("load")):
+                with self.assertRaises(ValueError):
+                    heads.execute(dict(plan, cases=cases), ctx)
+                self.assertFalse(ctx.cost)
                 heads.execute(plan, ctx)
             self.assertEqual(ctx.cost, dict(turns=1))
             packet = ctx.packet
-            self.assertEqual(packet["cases"], [dict(c, query=63) for c in cases])
+            self.assertEqual(packet["cases"], [dict(c, query=63) for c in plan["cases"]])
             self.assertLess(len(canonical(packet)), 4 << 20)
             self.assertEqual("uniform_head" in packet, not local)
+            payload = json.dumps(packet)
             if local:
                 self.assertEqual(packet["checkpoint_sha256"], plan["checkpoint_sha256"])
-                self.assertNotIn(str(ctx.model_dir), json.dumps(packet))
+                self.assertNotIn(str(ctx.model_dir), payload)
             for hidden in ("logp", "scores_sha256", "mean_did", "observed", "top1"):
-                self.assertNotIn(hidden, json.dumps(packet))
+                self.assertNotIn(hidden, payload)
 
     def test_zero_can_mean_a_silent_head(self):
         case = deepcopy(self.first)

@@ -213,7 +213,7 @@ class SwapLabTests(unittest.TestCase):
                        ["normalized", TOKENS[1]], [TOKENS[0], TokenFixture.labels[4]]):
             with self.assertRaises(lab.LabError):
                 self.run_case(tokens=tokens)
-        for prompts in ([], [""], [""] * 33, ["x" * 513], ["too long"], ["empty"], ["outside"]):
+        for prompts in ([], [""], [f"valid-{i}" for i in range(33)], ["x" * 513], ["too long"], ["empty"], ["outside"]):
             with self.assertRaises(lab.LabError):
                 self.run_case(prompts=prompts)
         with lab._dedicated(self.model), self.assertRaises(lab.LabError):

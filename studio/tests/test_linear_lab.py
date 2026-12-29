@@ -1,8 +1,7 @@
 """Synthetic solver integration and read-only replay checks."""
 
-from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from contextlib import contextmanager
 from hashlib import sha256
-from io import StringIO
 from pathlib import Path
 from shutil import copytree
 from tempfile import TemporaryDirectory
@@ -11,6 +10,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
+from studio.tests.test_entry import call
 from wsp_studio import host, linear_lab
 from wsp_studio.record import canonical, parse, payload
 from wsp_studio.tensors import Patch, Weights
@@ -173,7 +173,7 @@ class SolverTests(unittest.TestCase):
             linear_lab.check(self.file, self.out)
 
     def test_cli_watch_and_replay(self):
-        host.sample(self.file)
+        self.assertEqual(call("host-sample", self.file)[0], 0)
         thread = Mock()
 
         @contextmanager
@@ -182,18 +182,22 @@ class SolverTests(unittest.TestCase):
             self.assertTrue(enabled)
             yield thread
 
-        args = [str(self.file), str(self.out)]
-        with patch.object(linear_lab, "_watch", watch), redirect_stderr(StringIO()), \
-                redirect_stdout(StringIO()) as output:
-            self.assertEqual(linear_lab.main(args + ["--watch", "--cells", "1"]), 0)
+        args = ("solve", self.file, self.out)
+        with patch.object(linear_lab, "_watch", watch):
+            code, raw, error = call(*args, "--watch", "--cells", "1")
+        self.assertEqual(code, 0, error)
         thread.join.assert_called_once_with()
-        digest = parse(output.getvalue())["receipt_sha256"]
-        with redirect_stdout(StringIO()) as replay:
-            self.assertEqual(linear_lab.main(args + ["--check", "--receipt-sha256", digest]), 0)
-        self.assertIn("check_cost", parse(replay.getvalue()))
-        with redirect_stderr(StringIO()) as errors:
-            self.assertEqual(linear_lab.main(args + ["--check", "--receipt-sha256", "bad"]), 2)
-            self.assertNotIn(self.file.name, errors.getvalue())
+        result = parse(raw)
+        self.assertEqual(result["decision"], "saved")
+        for flags in ((), ("--receipt-sha256", result["receipt_sha256"])):
+            code, raw, error = call(*args, "--check", *flags)
+            self.assertEqual(code, 0, error)
+            self.assertIn("check_cost", parse(raw))
+        self.assertEqual(call(*args)[0], 2)
+        for pin in ("bad", "b" * 64):
+            code, _, error = call(*args, "--check", "--receipt-sha256", pin)
+            self.assertEqual(code, 2)
+            self.assertNotIn(self.file.name, error)
 
 
 if __name__ == "__main__":

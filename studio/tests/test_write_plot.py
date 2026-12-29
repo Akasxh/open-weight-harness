@@ -1,11 +1,9 @@
 """Synthetic tests for the standalone constrained-write inspector."""
 
-from base64 import b64encode
-from hashlib import sha256
 import json
-import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import write_plot as plot
 
 
@@ -68,35 +66,26 @@ def _report(n=1):
     return dict(jobs=jobs)
 
 
-def _data(html):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>',html,re.S)[1])
-
 class WritePlot(unittest.TestCase):
     def test_private_offline(self):
         report = _report(12)
         before = json.dumps(report)
         page = plot.render(report)
         self.assertEqual(before,json.dumps(report))
-        self.assertIsInstance(page,str)
-        self.assertTrue(page.startswith("<!doctype html>"))
         self.assertNotRegex(page,r"PRIVATE|https?://|fetch\(|innerHTML|\.runs/")
         self.assertNotIn('"tokens":',page)
-        self.assertEqual(page.count("</script>"),2)
-        script = re.search(r"<script>(.*?)</script>",page,re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'",page)
-        self.assertIn("connect-src 'none'",page)
+        assert_offline_report(self, page)
         for i,j in enumerate(report["jobs"]):
             j["id"] = "other-name-"+str(i)
             j["prompt"] = object()
             j["parent"]["fit"]["tokens"] = object()
             j["writes"][0]["prompt"] = object()
         self.assertEqual(page,plot.render(report))
-        self.assertEqual(len(_data(page)),12)
+        self.assertEqual(len(report_data(page)),12)
 
     def test_recount_and_shape(self):
         report = _report(12)
-        data = _data(plot.render(report))
+        data = report_data(plot.render(report))
         for original,job in zip(report["jobs"],data,strict=True):
             self.assertEqual(set(job),{"parent","writes","matches"})
             self.assertEqual(len(job["writes"]),8)
@@ -132,7 +121,7 @@ class WritePlot(unittest.TestCase):
         self.assertFalse(data[1]["parent"]["fit"]["hits"][0])
 
     def test_verified_is_not_passed(self):
-        items = _data(plot.render(_report()))[0]["writes"]
+        items = report_data(plot.render(_report()))[0]["writes"]
         def result(i,side,phase="actual"):
             return items[i]["sides"][side][phase]
         self.assertTrue(result(0,"fit","forecast")["passed"])
@@ -153,12 +142,12 @@ class WritePlot(unittest.TestCase):
         fit["actual"]["ties"][0] = fit["actual"]["ties"][1] = True
         fit["actual"]["margins"][0] = 0.0
         self.assertLess(fit["actual"]["margins"][1],0)
-        parsed = _data(plot.render(report))[0]["writes"][4]["sides"]["fit"]
+        parsed = report_data(plot.render(report))[0]["writes"][4]["sides"]["fit"]
         self.assertFalse(parsed["actual"]["hits"][0])
         self.assertEqual(parsed["actual"]["ties"][:2],[True,True])
         for item in report["jobs"][0]["writes"]:
             item.update(status="absent",sides={},relative=None)
-        result = _data(plot.render(report))
+        result = report_data(plot.render(report))
         self.assertTrue(all(not w["sides"] for w in result[0]["writes"]))
 
     def test_invalid_report(self):

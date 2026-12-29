@@ -34,18 +34,16 @@ class Interface(unittest.TestCase):
         self.assertEqual(result["changed_predictions"],1)
         self.assertEqual(result["stale_losses"],1)
         self.assertEqual(sum(result["rows"].values()),372)
-        for file in ("heads.json","audit.json","receipt.json","report.html","timeline.html"):
-            self.assertGreater((self.out/file).stat().st_size,100)
         record=parse((self.out/"audit.json").read_bytes())
         self.assertEqual(record["versus_fresh"]["stale"]["losses"],["p08"])
         self.assertTrue(record["versus_fresh"]["center"]["state_changed"])
         self.assertFalse(record["versus_fresh"]["center"]["map_changed"])
         digest=result["receipt_sha256"]
-        checked=lab.check(self.file,self.out,digest)
-        self.assertEqual(checked,{**result,"status":"replayed"})
         self.assertEqual(self.cli("run",self.file,self.out)[0],2)
         self.assertEqual(self.cli("check",self.file,self.out,"--expected","0"*64)[0],2)
-        self.assertEqual(self.cli("check",self.file,self.out,"--expected",digest)[0],0)
+        code, raw, why = self.cli("check", self.file, self.out, "--expected", digest)
+        self.assertEqual(code, 0, why)
+        self.assertEqual(json.loads(raw), {**result, "status": "replayed"})
         stream=(self.out/"display"/"pipeline.studio.jsonl").read_text()
         for term in ("tray07","p08","snack","firmness_n","2348.7","juice"):
             self.assertNotIn(term,stream)

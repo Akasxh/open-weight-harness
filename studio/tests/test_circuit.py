@@ -50,15 +50,15 @@ class Interventions(TestCase):
 
     def test_axis_selection_nonlinear_suffix_and_ablation(self):
         x = np.arange(12).reshape(2, 3, 2)
-        clean = x + .5
+        clean = x + np.arange(1, 4)[None, :, None]
 
         def score(h):
             return np.square(h.sum(axis=(1, 2)))
 
         p = circuit.patch_scan(clean, x, score, axis=1, indices=[2, 0])
         self.assertEqual(p.indices, (2, 0))
-        expected = np.square(x.sum(axis=(1, 2)) + 1)
-        np.testing.assert_array_equal(p.scores, np.column_stack([expected, expected]))
+        total = x.sum(axis=(1, 2))
+        np.testing.assert_array_equal(p.scores, np.column_stack([(total + 6)**2, (total + 2)**2]))
         drop = circuit.ablation_scan(x, score, axis=-2, indices=[1])
         self.assertEqual(drop.calls, 2)
         self.assertIsNone(drop.recovery)

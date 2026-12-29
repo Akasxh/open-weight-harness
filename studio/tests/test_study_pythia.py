@@ -18,6 +18,7 @@ class Context:
 
     def __init__(self, action=None):
         self.charges = Counter()
+        self.limit = Counter(study.validate(study.sample()))
         self.action = action
         self.packet = None
         self.events = []
@@ -25,7 +26,7 @@ class Context:
 
     def charge(self, **deltas):
         self.charges.update(deltas)
-        if not self.charges <= Counter(study.validate(study.sample())):
+        if not self.charges <= self.limit:
             raise AssertionError("budget exceeded")
 
     def ask(self, packet, *, default):
@@ -110,11 +111,12 @@ class ReadoutTest(TestCase):
         self.assertEqual(self.load.call_count, 2)
         self.load.assert_called_with(self.ctx.model_dir)
         self.assertEqual(set(self.ctx.packet["public"]["before"]), set(study._PUBLIC))
+        packet = canonical(self.ctx.packet)
         for key in ("transfer", "neighbor", "unrelated"):
-            self.assertNotIn(self.spec[key].encode(), canonical(self.ctx.packet))
-            self.assertNotIn(('"' + key + '"').encode(), canonical(self.ctx.packet))
+            self.assertNotIn(self.spec[key].encode(), packet)
+            self.assertNotIn(('"' + key + '"').encode(), packet)
         self.assertNotIn("scripted_choice", self.ctx.packet)
-        self.assertLess(len(canonical(self.ctx.packet)), 256 * 1024)
+        self.assertLess(len(packet), 256 * 1024)
         raw = self.ctx.saved[result["artifact"]]
         self.assertEqual(sha256(raw).hexdigest(), result["artifact_sha256"])
         model = Tiny()

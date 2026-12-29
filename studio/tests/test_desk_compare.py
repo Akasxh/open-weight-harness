@@ -1,14 +1,9 @@
 """Synthetic local checks of the shipped Compare-edits JavaScript and its CLI export."""
 
-from base64 import b64encode
-from hashlib import sha256
 import json
-from pathlib import Path
-import re
 import shutil
 import subprocess
 import unittest
-from unittest.mock import patch
 
 from wsp_studio.desk import compare_page as page, inspect_scores_page, panel
 
@@ -175,7 +170,6 @@ class SingleEdit(unittest.TestCase):
         self.assertNotIn("Trade, Careful, Backup", states[2][3])
         self.assertTrue(prior_tie)
         self.assertEqual(ties, [0, 0, 1])
-        self.assertIn("'After ties'", page._APP)
 
     def test_files_and_examples_are_separate(self):
         handlers = page._APP.split("function menu()")[0].replace("/*DEMOS*/", "input")
@@ -230,37 +224,6 @@ class SingleEdit(unittest.TestCase):
           return [accepted,$('error').hidden,$('results').hidden];
         """
         self.assertEqual(_run(body,page._DEMOS[0]), [["edit01"],False,True])
-
-
-class ComparePage(unittest.TestCase):
-    def test_csp_static_links_private_boundary(self):
-        page_text = page.render()
-        self.assertEqual(page_text, page.render())
-        self.assertIn(inspect_scores_page._CORE,page_text)
-        self.assertEqual(re.findall(r'href="([^"]+)"',page_text), ["Start.html","Inspect-scores.html"])
-        self.assertNotRegex(page_text, r"https?://|unsafe-inline|fetch\(|innerHTML|localStorage|indexedDB|sessionStorage|"
-                            r"sendBeacon|XMLHttpRequest|document\.cookie|location\.|history\.|\.runs/|/\*[A-Z]+\*/")
-        self.assertIn("link.download='owh-panel-1.json'",page_text)
-        for name in ("default-src","connect-src","base-uri","form-action"):
-            self.assertIn(name+" 'none'",page_text)
-        for tag in ("style","script"):
-            block, = re.findall(fr"<{tag}>(.*?)</{tag}>",page_text,re.S)
-            digest = b64encode(sha256(block.encode()).digest()).decode("ascii")
-            self.assertIn(tag+"-src 'sha256-"+digest+"'",page_text)
-            if tag=="script" and _NODE:
-                subprocess.run([_NODE,"--check"],input=block,text=True,capture_output=True,check=True,timeout=10)
-        ids = re.findall(r'\bid="([\w-]+)"',page_text)
-        self.assertEqual(len(set(ids)),len(ids))
-        self.assertLessEqual(set(re.findall(r"\$\('([\w-]+)'\)",page_text)),set(ids))
-
-    def test_exclusive_output(self):
-        with patch.object(Path,"open") as opened:
-            self.assertEqual(page.write(Path("kit")),Path("kit/Compare-edits.html"))
-            opened.assert_called_once_with("x",encoding="utf-8",newline="\n")
-            opened.return_value.__enter__.return_value.write.assert_called_once_with(page.render())
-            opened.side_effect=FileExistsError
-            with self.assertRaises(FileExistsError):
-                page.write(Path("kit"))
 
 
 if __name__ == "__main__":

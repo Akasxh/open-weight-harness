@@ -122,14 +122,19 @@ class WriteLab(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"overlap"),view(root) as stream:
                 writes.run(make_model,task("a"),lambda:task("a"),root/"private",stream)
 
+
+class JobIsolation(unittest.TestCase):
     def test_disjoint_encoded_across_jobs(self):
-        examples = [dict(fit=dict(prefixes=[[i] for i in range(8)],target=3),
-                         transfer=dict(prefixes=[[i] for i in range(8,16)],target=3))]
-        writes._disjoint(examples)
-        duplicate = deepcopy(examples[0])
-        duplicate["transfer"]["prefixes"][-1]=[2]
+        def job(start):
+            return dict(fit=dict(prefixes=[[start+i] for i in range(8)], target=3),
+                        transfer=dict(prefixes=[[start+i] for i in range(8, 16)], target=3))
+
+        first, second = job(0), job(16)
+        writes._disjoint([first, second])
+        second["transfer"]["prefixes"][-1] = [2]
+        writes._disjoint([second])
         with self.assertRaises(ValueError):
-            writes._disjoint([*examples,duplicate])
+            writes._disjoint([first, second])
 
 
 if __name__=="__main__":

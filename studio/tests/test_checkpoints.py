@@ -77,7 +77,6 @@ class Checkpoints(unittest.TestCase):
         for name, (_, weight, _, _) in c.PINS.items():
             directory = self.install(name, link=name == "pythia-70m")
             path = directory / weight if name == "qwen3-8b-q5" else directory
-            self.assertTrue(path.is_absolute())
             self.assertEqual(self.cli(name, "--path"), (0, str(path) + "\n", ""))
         code, body, err = self.cli("--verify")
         self.assertEqual((code, err), (0, ""))

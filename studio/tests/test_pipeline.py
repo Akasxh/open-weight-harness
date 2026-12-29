@@ -87,7 +87,7 @@ class Pipeline(unittest.TestCase):
     def test_invalid_assignments_fail_before_export(self):
         data = _binary()
         a, b, c, d = data["train"]
-        for remove in ([a, a], [c, d], [data["test"][0]], ["absent"], [a, b, c, d], a, [None]):
+        for remove in ([a, a], [c, d], [data["test"][0]], ["absent"], [a, b, c, d], [None]):
             with self.subTest(remove=remove), self.assertRaises(ValueError):
                 p.retained(data, {"remove": remove})
         for mutate in (lambda x: x["test"].append(a),
@@ -134,11 +134,14 @@ class Pipeline(unittest.TestCase):
                 probes = np.array([item[0] for item in test])
                 old, new = _moments(x), _moments(np.delete(x, [1, 2], axis=0))
                 variants = result["case"]["variants"]
+                parent = _reference(data, data["train"], classes, old[2])
+                stale = _reference(data, keep, classes, old[2])
+                fresh = _reference(data, keep, classes, new[2])
+                reference = dict(parent=parent, stale=stale, scale=stale, fresh=fresh, center=fresh)
                 for name, head in artifact["arms"].items():
                     mean = (old if name in ("parent", "stale", "center") else new)[0]
                     _, var, scale = old if name in ("parent", "stale", "scale") else new
-                    ids = data["train"] if name == "parent" else keep
-                    slope, intercept, _, _ = _reference(data, ids, classes, scale)
+                    slope, intercept, _, _ = reference[name]
                     self.assertEqual(head["count"], len(train) if name in ("parent", "stale") else len(keep))
                     for key, expected in (("mean", mean), ("variance", var), ("scale", scale),
                                           ("weight", slope * scale[:, None]), ("bias", intercept + mean @ slope)):
@@ -147,7 +150,7 @@ class Pipeline(unittest.TestCase):
                                           ("scores", probes @ slope + intercept)):
                         np.testing.assert_allclose(variants[name][key], expected, atol=1e-10, rtol=0)
                     np.testing.assert_allclose(np.sum(variants[name]["scores"], axis=1), 2 - k, atol=1e-10, rtol=0)
-                _, _, system, rhs = _reference(data, keep, classes, new[2])
+                _, _, system, rhs = fresh
                 residual = system @ variants["stale"]["slope"] - rhs
                 self.assertAlmostEqual(result["diagnostic"]["residual_max"], np.max(abs(residual)), places=10)
                 self.assertLessEqual(result["diagnostic"]["scaled_residual_check_error"], p.TOL)
@@ -248,7 +251,7 @@ class Pipeline(unittest.TestCase):
 
     def test_empty_removal_and_noop_sample_count_guard(self):
         case = self.fit(_binary())["case"]
-        for name in p.ARMS:
+        for name in set(p.ARMS) - {"fresh"}:
             self.assertEqual(case["variants"][name], case["variants"]["fresh"])
         case["variants"]["stale"]["count"] += 1
         with self.assertRaisesRegex(ValueError, "No-op"):

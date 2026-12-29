@@ -1,11 +1,9 @@
 """Synthetic aggregate fixtures for the offline policy comparison."""
 
-from base64 import b64encode
-from hashlib import sha256
-import json
-import re
+from copy import deepcopy
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import scope_compare as plot
 
 
@@ -58,34 +56,15 @@ def _report():
     return dict(arms=ARMS.copy(), views=views, costs=costs)
 
 
-def _data(html):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>', html, re.S)[1])
-
-
 class ScopeCompare(unittest.TestCase):
     def test_complete_offline_aggregates(self):
         report = _report()
-        html = plot.render(report)
-        self.assertEqual(_data(html), report)
-        self.assertEqual(len(report["views"]["all"]["pairs"]), 12 * 11)
-        self.assertIn("default-src 'none'; connect-src 'none'", html)
-        script, = re.findall(r"<script>(.*?)</script>", html, re.S)
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-" + digest + "'", html)
+        html = plot.render(deepcopy(report))
+        self.assertEqual(report_data(html), report)
+        assert_offline_report(self, html)
         self.assertNotRegex(html, r"https?://|<script src|innerHTML|fetch\(|eval\(")
-        self.assertNotIn(PRIVATE, html)
         self.assertIn("separately verified head refits", html)
         self.assertIn("cannot establish superiority", html)
-
-    def test_noop_rules_exclusion_panel_and_ties(self):
-        views = _data(plot.render(_report()))["views"]
-        self.assertEqual(views["all"]["pairs"]["clarify/none"]["safe"], [4, 4, 16])
-        self.assertEqual(views["nonempty"]["pairs"]["clarify/none"]["safe"], [0, 0, 16])
-        for view in views.values():
-            for counts in view["counts"].values():
-                clean = counts["safe"] - counts["correct_clarification"] - counts["correct_empty"]
-                self.assertGreaterEqual(clean, 0)
-                self.assertLessEqual(clean, counts["exact_nonempty"] - counts["held"])
 
     def reject(self, change):
         report = _report()
@@ -128,7 +107,7 @@ class ScopeCompare(unittest.TestCase):
         for view in report["views"].values():
             c = view["counts"]["S"]
             c["protected_losses"] = c["delivered"] - c["safe"]
-        self.assertEqual(_data(plot.render(report)), report)
+        self.assertEqual(report_data(plot.render(report)), report)
         for panel in ("all", "nonempty", "a0"):
             report["views"][panel]["counts"]["S"]["protected_losses"] -= 1
         with self.assertRaises(ValueError):

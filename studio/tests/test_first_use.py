@@ -83,7 +83,7 @@ class FirstUse(unittest.TestCase):
             self.assertEqual(len(names),len(set(names)))
             self.assertTrue({"pipeline","removal","text","scope","memory"} <= set(names))
         with redirect_stdout(StringIO()) as out:
-            entry.guide(["remove CSV","--json"])
+            self.assertEqual(entry.guide(["remove CSV","--json"]), 0)
         self.assertEqual({r["id"] for r in json.loads(out.getvalue())},{"pipeline","text"})
         with patch.object(sys,"argv",["owh-unlearn","--version"]), redirect_stdout(StringIO()) as out:
             self.assertEqual(entry.unlearn(),0)

@@ -37,6 +37,7 @@ class OneCheckTests(unittest.TestCase):
         return code, events, stderr.getvalue(), stdin.read()
 
     def test_sample_disproves_the_largest_gap_suspicion(self):
+        files = {p.name: p.read_bytes() for p in self.root.iterdir()}
         classes, ids, a, b = check_one._load(score_tables._read, self.before, self.after)
         self.assertEqual(classes, ["red", "blue", "green"])
         for endpoint, expected in (("strict", ["1", "03", "01"]), ("winner", ["1", "03"])):
@@ -53,6 +54,7 @@ class OneCheckTests(unittest.TestCase):
             self.assertEqual(checked["unresolved"], len(expected)-1)
             self.assertEqual(checked["before"], dict(winner="red", tie=False, hit=False, margin=-4))
             self.assertEqual(checked["after"], dict(winner="blue", tie=False, hit=True, margin=3))
+            self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, files)
 
     def test_new_top_tie_can_lose_a_strict_hit_with_identical_winners(self):
         self.before.write_text("id,red,blue\n01,3,2\n")
@@ -124,11 +126,6 @@ class OneCheckTests(unittest.TestCase):
             self.after.write_text(bad)
             code, events, _, remaining = self.invoke()
             self.assertEqual((code, events, remaining), (2, [], "blue\n"))
-
-    def test_no_files_are_written_or_copied(self):
-        files = {p.name: p.read_bytes() for p in self.root.iterdir()}
-        self.invoke()
-        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, files)
 
 
 if __name__ == "__main__":

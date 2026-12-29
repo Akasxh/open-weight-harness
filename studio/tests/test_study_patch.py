@@ -271,7 +271,7 @@ class PairedPatch(unittest.TestCase):
             (("suffix", "output", "weight"), [[0, 0]] * 65),
             (("sites", "A"), []), (("sites", "A"), [True]), (("sites", "A"), [4]),
             (("sites", "B"), [0]), (("sites", "control"), [2]), (("sites", "control"), [2, 2]),
-            (("cases",), []), (("cases",), [None] * 65), (("cases", 0, "id"), "d2"),
+            (("cases",), []), (("cases", 0, "id"), "d2"),
             (("cases", 0, "template"), "right"), (("cases", 0, "id"), "../secret"),
             (("cases", 0, "id"), "x" * 65), (("cases", 0, "clean"), [0] * 513),
             (("cases", 0, "split"), []), (("cases", 0, "target"), True),
@@ -299,3 +299,6 @@ class PairedPatch(unittest.TestCase):
         self.assertLess(len(canonical(result)), 8 * 1024 * 1024)
         self.assertEqual(result["transfer"]["rows"][0]["clean"]["p_target"], 1)
         self.assertEqual(result["transfer"]["rows"][0]["corrupt"]["p_target"], 0)
+        extra = dict(original, id="extra", template="extra", clean=[1, 1, 65, 1])
+        with self.assertRaises(ValueError):
+            study.validate(dict(spec, cases=[*spec["cases"], extra]))

@@ -1,11 +1,11 @@
 """Synthetic pairs for the standalone rollback compatibility page."""
 
-from base64 import b64encode
 from hashlib import sha256
 import json
 import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import dual_plot
 
 
@@ -33,7 +33,7 @@ def sample_report():
 
 
 def _data(report):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>', dual_plot.render(report), re.S)[1])
+    return report_data(dual_plot.render(report))
 
 
 class DualPlot(unittest.TestCase):
@@ -115,17 +115,12 @@ class DualPlot(unittest.TestCase):
         page = dual_plot.render(d)
         self.assertEqual(before, json.dumps(d))
         self.assertEqual(page, dual_plot.render(d))
-        self.assertTrue(page.startswith("<!doctype html>"))
-        self.assertEqual(page.count("</script>"), 2)
-        self.assertEqual(_data(d)["left"]["model"], payload)
+        self.assertEqual(report_data(page)["left"]["model"], payload)
         self.assertNotIn(payload, page)
         self.assertCountEqual(re.findall(r'href="([^"]*)"', page),
                               ["left/tags.html", "right/tags.html", "timeline.html"])
         self.assertNotRegex(page, r"https?://|fetch\(|innerHTML|document\.write|eval\(|localStorage|\.href")
-        script = re.search(r"<script>(.*?)</script>", page, re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'", page)
-        self.assertIn("connect-src 'none'", page)
+        assert_offline_report(self, page)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import copytree
 from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
@@ -54,7 +55,8 @@ class Studies(TestCase):
                 spec = Study.sample(name)
                 job = Study.create(spec, out)
                 spec["inputs"].clear()
-                self.assertEqual(job.plan()["spec"], Study.sample(name))
+                plan = job.plan()
+                self.assertEqual(plan["spec"], Study.sample(name))
                 self.assertEqual(Study.status(out)["status"], "planned")
                 self.assertEqual(job.plan_sha256, _hash((out / "plan.json").read_bytes()))
                 record = job.run()
@@ -67,7 +69,7 @@ class Studies(TestCase):
                 self.assertEqual(checked["verdict"], expected[name])
                 self.assertEqual(checked["replay_actor_calls"], 0)
                 self.assertEqual(checked["replay_spent"], record["spent"])
-                self.assertTrue(all(v <= job.plan()["limits"][k] for k, v in record["spent"].items()))
+                self.assertTrue(all(v <= plan["limits"][k] for k, v in record["spent"].items()))
                 view = inspect_run(out / "display", "study")
                 final = view["events"][-1]
                 self.assertEqual(final["title"], expected[name].capitalize())
@@ -220,17 +222,20 @@ class Studies(TestCase):
         self.assertFalse((self.root / "journal.jsonl").exists())
 
     def test_all_outputs_and_display_are_bound(self):
+        pin = Study.create("repair", self.root).run()["receipt_sha256"]
+        clean = copytree(self.root, self.tmp / "clean")
+        self.assertTrue(Study.check(clean, expected=pin)["verified"])
         for i, item in enumerate(("report.html", "plan.json", "result.json", "journal.jsonl",
                                   "artifacts/repair.safetensors", "display/study.studio.jsonl",
                                   "receipt.json")):
-            path = self.tmp / str(i)
-            pin = Study.create("repair", path).run()["receipt_sha256"]
-            with (path / item).open("ab") as f:
-                f.write(b" ")
-            with self.assertRaises(ValueError, msg=item):
-                Study.check(path, expected=pin)
-            if item not in ("journal.jsonl", "plan.json"):
-                self.assertEqual(Study.status(path)["status"], "incomplete_receipt")
+            with self.subTest(item=item):
+                path = copytree(self.root, self.tmp / str(i))
+                with (path / item).open("ab") as f:
+                    f.write(b" ")
+                with self.assertRaises(ValueError):
+                    Study.check(path, expected=pin)
+                if item not in ("journal.jsonl", "plan.json"):
+                    self.assertEqual(Study.status(path)["status"], "incomplete_receipt")
 
     def test_replay_recomputes_instead_of_just_rehashing(self):
         r = Study.create("repair", self.root).run()
@@ -281,8 +286,9 @@ class Studies(TestCase):
             compare(win, perform("d", "pairs", _act(2)))
         a = perform("e", "totals", lambda _: {"op": "abstain"})
         b = perform("f", "pairs", lambda _: {"op": "abstain"})
-        self.assertTrue(compare(a, b)["both_abstained"])
-        self.assertIsNone(compare(a, b)["same_candidate"])
+        comparison = compare(a, b)
+        self.assertTrue(comparison["both_abstained"])
+        self.assertIsNone(comparison["same_candidate"])
 
     def test_cli_stdin_terminal_receipt_and_replay(self):
         catalog = json.loads(_cli("list", "--json").stdout)
@@ -319,8 +325,9 @@ class Studies(TestCase):
             result = _cli("run", "repair", path, "--actor", "a", "--stdio",
                           data=raw+b"\n", code=2)
             self.assertNotIn(b"SECRET", result.stderr + (path / "journal.jsonl").read_bytes())
-            self.assertEqual(Study.status(path)["reserved"]["turns"], 1)
-            self.assertEqual(Study.status(path)["reason"], "invalid_action")
+            status = Study.status(path)
+            self.assertEqual(status["reserved"]["turns"], 1)
+            self.assertEqual(status["reason"], "invalid_action")
 
     def test_catalog_and_preflight_do_not_load_subjects(self):
         with patch.object(study_pythia, "_load") as load:

@@ -1,11 +1,8 @@
 """Synthetic cases only for the standalone scope audit."""
 
-from base64 import b64encode
-from hashlib import sha256
-import json
-import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import scope_plot as plot
 
 
@@ -29,27 +26,18 @@ def _report(decision="refit", choice="ADF"):
                 rows=rows, verified=verified)
 
 
-def _data(html):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>', html, re.S)[1])
-
-
 class ScopePlot(unittest.TestCase):
     def test_single_case_offline_document(self):
         report = _report()
         html = plot.render(report)
-        self.assertEqual(_data(html), report | {"records": [
+        self.assertEqual(report_data(html), report | {"records": [
             r | {"copies": sorted(r["copies"])} for r in report["records"]
         ]})
         self.assertIn("does not establish erasure", html)
         self.assertIn("3 new errors on protected rows", html)
         self.assertIn("Retained losses 2 · Fresh probe losses 1", html)
-        self.assertIn("Protected losses", html)
-        self.assertIn("default-src 'none'; connect-src 'none'", html)
-        script, = re.findall(r"<script>(.*?)</script>", html, re.S)
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-" + digest + "'", html)
+        assert_offline_report(self, html)
         self.assertNotRegex(html, r"https?://|<script src|innerHTML|fetch\(|eval\(")
-        self.assertNotIn(PRIVATE, html)
 
     def test_fresh_only_loss_and_protected_changes(self):
         case = _report()
@@ -82,7 +70,7 @@ class ScopePlot(unittest.TestCase):
     def test_all_nonempty_proposals(self):
         for bits in range(1, 256):
             choice = "".join(i for k, i in enumerate("ABCDEFGH") if bits & (1 << k))
-            result = _data(plot.render(_report(choice=choice)))
+            result = report_data(plot.render(_report(choice=choice)))
             self.assertTrue(result["verified"])
             self.assertEqual("".join(r["id"] for r in result["rows"] if r["group"] == "forget"), choice)
             self.assertEqual(len(result["rows"]), 20)
@@ -91,7 +79,7 @@ class ScopePlot(unittest.TestCase):
         for status, choice in (("proposed", "AC"), ("blocked", "A"), ("clarify", "?"),
                                ("empty", "-"), ("failed", None)):
             report = _report(status, choice)
-            data = _data(plot.render(report))
+            data = report_data(plot.render(report))
             self.assertFalse(data["verified"])
             self.assertEqual(data["rows"], [])
             self.assertEqual((data["decision"], data["choice"]), (status, choice))

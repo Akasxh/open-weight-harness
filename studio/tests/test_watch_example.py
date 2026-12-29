@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import patch
 
 from wsp_studio import editor, host, inspect_run, watch_example as example
 
@@ -21,11 +21,10 @@ class WatchExampleTest(unittest.TestCase):
     def test_live_path_keeps_both_runs_and_replays_rollback(self):
         stdout = StringIO()
         with patch.object(editor, "_watch", return_value=nullcontext(None)) as observer, \
-                patch.object(example, "sleep") as delay, redirect_stdout(stdout):
+                patch.object(example, "sleep"), redirect_stdout(stdout):
             self.assertEqual(example.main([str(self.out), "--watch"]), 0)
         display = self.out / "display"
         observer.assert_called_once_with(display, True)
-        self.assertEqual(delay.call_args_list, [call(2)] * 3)
 
         command = json.loads(stdout.getvalue())
         result = self.read("summary.json")

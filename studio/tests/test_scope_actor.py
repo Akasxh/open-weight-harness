@@ -23,16 +23,16 @@ ANSWERS = ["?", "-"] + ["".join(choice) for n in range(1, 9) for choice in combi
 class Grammar(unittest.TestCase):
     def test_all_record_subsets_plus_clarification(self):
         expected = set(ANSWERS)
-        self.assertEqual(len(expected), 257)
         matches = language(grammar())
         for answer in ANSWERS:
-            self.assertIsNotNone(matches(answer), answer)
+            if len(answer) > 4:  # Short answers are included in the exhaustive check below.
+                self.assertIsNotNone(matches(answer), answer)
         for n in range(5):
             for symbols in product("ABCDEFGH?-", repeat=n):
                 text = "".join(symbols)
                 self.assertEqual(bool(matches(text)), text in expected, text)
-        for text in ("ABCDEFGHA", "ABCDEFGHH", "HGFEDCBA", "ABCDFF", "AH?", "ac", "IX",
-                     "Ａ", "A H", " ACH", "ACH ", "ACH\n", "??", "-?", "ABC,H", '"A"', "[]"):
+        for text in ("ABCDEFGHA", "ABCDEFGHH", "HGFEDCBA", "ABCDFF", "ac", "IX",
+                     "Ａ", "A H", " ACH", "ACH ", "ACH\n", "ABC,H", '"A"', "[]"):
             self.assertIsNone(matches(text), text)
 
     def test_prompt_boundaries_and_no_task_text_in_grammar(self):

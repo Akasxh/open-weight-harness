@@ -151,9 +151,10 @@ class Transport(unittest.TestCase):
                     prompt = await invoke("owh_read_scope")
                     self.assertNotIn(pin,str(prompt))
                     self.assertNotIn("Sunlight for my orchid",str(prompt))
-                    for invalid in ("CE\n","CE ","CDE\n","ZZ","-?","DC","CC",""):
-                        await invoke("owh_propose_scope",dict(parent=prompt["parent"],choice=invalid),error=True)
-                    self.assertEqual(await invoke("owh_read_scope"),prompt)
+                    if expect != "refit":  # Check malformed choices once per permission state.
+                        for invalid in ("CE\n","CE ","CDE\n","ZZ","-?","DC","CC",""):
+                            await invoke("owh_propose_scope",dict(parent=prompt["parent"],choice=invalid),error=True)
+                        self.assertEqual(await invoke("owh_read_scope"),prompt)
                     request = dict(parent=prompt["parent"],choice=answer)
                     result = await invoke("owh_propose_scope",request,error=expect=="blocked")
                     self.assertEqual(set(result),{"decision","verified_refit","receipt_sha256"})

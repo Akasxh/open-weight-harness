@@ -1,8 +1,6 @@
 """Only independently created numeric fixtures and the fictional museum sample."""
 from collections import Counter
-from contextlib import redirect_stdout
 from copy import deepcopy
-from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -180,10 +178,3 @@ class WithdrawalLab(unittest.TestCase):
         self.assertEqual(sum(e["cost"].get("solves", 0) for e in record["events"]), 10)
         self.assertEqual(record["events"][-1]["cost"]["failed_passes"], 1)
         self.assertFalse((self.out / "receipt.json").exists())
-
-    def test_cli(self):
-        for op, paths in (("sample", [self.tmp / "sample"]), ("run", [self.source, self.out]),
-                          ("check", [self.source, self.out])):
-            with redirect_stdout(StringIO()) as output:
-                self.assertEqual(lab.main([op, *map(str, paths)]), 0)
-            self.assertIn("source_sha256", json.loads(output.getvalue()))

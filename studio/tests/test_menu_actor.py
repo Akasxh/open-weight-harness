@@ -65,8 +65,9 @@ class PlanningTests(unittest.TestCase):
                 self.assertEqual(rules, 'root ::= '+" | ".join(f'"{op}"' for op in allowed)+"\n")
                 matches = language(rules)
                 self.assertEqual([op for op in ACTIONS if matches(op)], list(subset))
-                for bad in ("", "AB", "b", "Z", " A", "A ", "X\n", '"A"', "Ａ"):
-                    self.assertFalse(matches(bad))
+        matches = language(grammar(list(ACTIONS)))
+        for bad in ("", "AB", "b", "Z", " A", "A ", "X\n", '"A"', "Ａ"):
+            self.assertFalse(matches(bad))
         for bad in (None, "A", [], {}, {"B"}, ["B", "B"], [True], [[]], ["a"], ["Z"],
                     ["B\n"], ["A", 'X" | "F'], ["--grammar-file"]):
             with self.assertRaises(ValueError):

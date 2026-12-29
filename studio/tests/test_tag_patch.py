@@ -107,7 +107,9 @@ class PortableVersionTests(unittest.TestCase):
         with TemporaryDirectory() as root:
             path = Path(root) / "wide"
             self.assertEqual(tag_patch.load(path, expected=largest.save(path)), largest)
-        for key, value in (("model_type", "other"), ("hidden_size", True), ("hidden_size", 32769),
+        with self.assertRaises(ValueError):
+            tag_patch.create(identity(32769), ids(), *matrices(32769))
+        for key, value in (("model_type", "other"), ("hidden_size", True),
                            ("state_sha256", "abc"), ("same_parameter", 1), ("tied", False)):
             with self.assertRaises(ValueError):
                 tag_patch.create(dict(identity(), **{key: value}), ids(), *matrices())

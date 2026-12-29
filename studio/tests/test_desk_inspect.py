@@ -1,11 +1,8 @@
 """Synthetic in-memory checks. Node runs the browser scoring code without a browser."""
 
-from base64 import b64encode
-from hashlib import sha256
 from itertools import product
 import json
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import unittest
@@ -204,35 +201,6 @@ class BrowserScoring(unittest.TestCase):
             try {table('x'.repeat(MAX_BYTES+1),'Before');} catch(e) {tooBig=e instanceof InputError;}
             return [test(4096,32),test(4096,33),test(4097,2),test(1,128),test(1,129),tooBig];
         """), [4096,0,0,1,0,True])
-
-
-class ScoreInspector(unittest.TestCase):
-    def test_standalone_csp_and_no_persistence(self):
-        html = page.render()
-        self.assertEqual(html, page.render())
-        self.assertEqual(re.findall(r'href="([^"]+)"', html), ["Start.html","Compare-edits.html"])
-        self.assertNotRegex(html, r"https?://|unsafe-inline|fetch\(|innerHTML|localStorage|indexedDB|sessionStorage|"
-                                  r"sendBeacon|XMLHttpRequest|document\.cookie|location\.|history\.|\.runs/|/\*[A-Z]+\*/")
-        for name in ("default-src","connect-src","base-uri","form-action"):
-            self.assertIn(name+" 'none'", html)
-        for tag in ("style","script"):
-            block, = re.findall(fr"<{tag}>(.*?)</{tag}>",html,re.S)
-            pin = b64encode(sha256(block.encode()).digest()).decode()
-            self.assertIn(tag+"-src 'sha256-"+pin+"'",html)
-            if _NODE and tag == "script":
-                subprocess.run([_NODE,"--check"], input=block, text=True, capture_output=True, check=True, timeout=10)
-        ids = re.findall(r'\bid="([\w-]+)"',html)
-        self.assertEqual(len(set(ids)), len(ids))
-        self.assertLessEqual(set(re.findall(r"\$\('([\w-]+)'\)",html)),set(ids))
-
-    def test_write_exclusive_without_disk(self):
-        with patch.object(Path,"open") as opened:
-            self.assertEqual(page.write(Path("kit")),Path("kit/Inspect-scores.html"))
-            opened.assert_called_once_with("x",encoding="utf-8",newline="\n")
-            opened.return_value.__enter__.return_value.write.assert_called_once_with(page.render())
-            opened.side_effect = FileExistsError
-            with self.assertRaises(FileExistsError):
-                page.write(Path("kit"))
 
 
 if __name__ == "__main__":

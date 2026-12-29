@@ -246,7 +246,7 @@ class RepairStudyTests(unittest.TestCase):
         spec = repair.sample()
         for bad in (None, dict(spec, extra=1), dict(spec, feedback="all"), dict(spec, rows=[]),
                     dict(spec, weight=[[1]]), dict(spec, weight=[[1, float("inf")]] * 3),
-                    dict(spec, weight=[[1, 0, 0]] * 5), dict(spec, rows=spec["rows"] * 30)):
+                    dict(spec, weight=[[1, 0, 0]] * 5)):
             with self.assertRaises(ValueError):
                 repair.validate(bad)
         for update in (dict(x=[1, 0]), dict(x=[0, 0, 1]), dict(x=[1, False, 1]),
@@ -272,6 +272,9 @@ class RepairStudyTests(unittest.TestCase):
         self.assertEqual(cost["systems"], 13 * 128)
         self.assertGreater(cost["cache_hits"], 0)
         self.assertEqual(cost["logical_rows"], 8 * (1 + cost["feasible_systems"]))
+        extra = dict(id="extra", group="near", x=[2, -1, 0, 129], y=0)
+        with self.assertRaises(ValueError):
+            repair.validate(dict(spec, rows=[*spec["rows"], extra]))
         spec["rows"][-1]["group"] = "protected"
         with self.assertRaises(ValueError):
             repair.validate(spec)

@@ -1,8 +1,7 @@
 """Installation contract for the lightweight public surface."""
 
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import redirect_stderr
 import io
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,9 +9,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from open_weight_harness import Weights, Patch, __version__
+from open_weight_harness import Weights, Patch
 from open_weight_harness._cli import pythia
-from wsp_studio import entry
 
 
 class PublicAPI(unittest.TestCase):
@@ -31,18 +29,6 @@ class PublicAPI(unittest.TestCase):
                     raise RuntimeError("interrupted")
         self.assertEqual(model.digest, start)
         np.testing.assert_array_equal(model["head"], original)
-
-    def test_catalog_is_searchable_without_model_access(self):
-        self.assertEqual(__version__, entry.VERSION)
-        with redirect_stdout(io.StringIO()) as buf:
-            self.assertEqual(entry.guide(["--json"]), 0)
-        catalog = json.loads(buf.getvalue())
-        ids = {row["id"] for row in catalog}
-        self.assertEqual(len(ids), len(catalog))
-        self.assertTrue({"desk", "example", "pipeline", "scores"} <= ids)
-        with redirect_stdout(io.StringIO()) as buf:
-            self.assertEqual(entry.guide(["remove CSV", "--json"]), 0)
-        self.assertIn("pipeline", [row["id"] for row in json.loads(buf.getvalue())])
 
     def test_sdk_extra_failure_is_actionable(self):
         missing = ModuleNotFoundError("missing", name="tokenizers")

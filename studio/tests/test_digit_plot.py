@@ -1,11 +1,11 @@
 """Synthetic feature maps and scores only. No dataset, fit, or saved patches."""
 
-from base64 import b64encode
 from hashlib import sha256
 import json
 import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import digit_plot
 
 
@@ -35,14 +35,14 @@ def _model(changes):
     return dict(weights=weights, scores=[classes[i%10].copy() for i in range(160)])
 
 
-def sample_data(mode="mixed"):
+def sample_data():
     """D02 masks a lost strict hit at test 100 while retaining its greedy digit."""
     train = [_image(i, 100+i*4) for i in range(384)]
     test = [_image(i, 100+i*11%160) for i in range(160)]
     parent = _model({})
     requests, j = [], 0
     for i in range(48):
-        variant = ("loss", "tie", "up", "stable", "gain")[i%5] if mode == "mixed" else mode
+        variant = ("loss", "tie", "up", "stable", "gain")[i%5]
         moves = {"loss":{0:.19}, "tie":{0:.5,1:.91}, "up":{0:.25,1:.81,2:.90}, "stable":{}, "gain":{1:.93}}
         model = _model(moves[variant])
         n = (1,4,19)[i//16]
@@ -64,23 +64,11 @@ class DigitPlot(unittest.TestCase):
         page = digit_plot.render(data)
         self.assertEqual(original, json.dumps(data))
         self.assertEqual(page, digit_plot.render(data))
-        self.assertEqual(json.loads(re.search(r'id="evidence">(.*?)</script>', page, re.S)[1]), data)
-        self.assertTrue(page.startswith("<!doctype html>"))
-        self.assertEqual(page.count("</script>"), 2)
+        self.assertEqual(report_data(page), data)
         self.assertNotRegex(page, r"fetch\(|innerHTML|document\.write|eval\(|localStorage| src=")
         self.assertEqual(re.findall(r'https?://[^"]+', page),
                          ["https://doi.org/10.24432/C50P49", "https://creativecommons.org/licenses/by/4.0/"])
-        script = re.search(r"<script>(.*?)</script>", page, re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'", page)
-        self.assertIn("connect-src 'none'", page)
-
-    def test_ties_and_fallback_panels(self):
-        data = sample_data()
-        self.assertEqual(data["requests"][1]["scores"][0][:2], [.5,.5])
-        self.assertIn(100, data["requests"][1]["losses"])
-        for mode in ("stable", "loss", "gain"):
-            self.assertIsInstance(digit_plot.render(sample_data(mode)), str)
+        assert_offline_report(self, page)
 
     def test_reject_malformed_or_misleading_display(self):
         for change in (

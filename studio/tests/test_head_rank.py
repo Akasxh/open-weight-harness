@@ -62,7 +62,7 @@ class Ranking(unittest.TestCase):
         self.assertNotEqual(before["product"]["calibration"], after["product"]["calibration"])
 
     def test_generalized_size_and_ties(self):
-        for n in (1, 16, 128):
+        for n in (1, 128):
             x = np.zeros((n, 2, 3))
             picks, _ = hr.rank(x, x, x, x, x[0])
             for method in hr.POLICIES:
@@ -70,8 +70,12 @@ class Ranking(unittest.TestCase):
                 self.assertEqual(picks[method]["ties"], 1 if method == "fixed" else 6)
 
     def test_invalid_shape_type_domain_and_nonfinite(self):
+        for n in (0, 129):
+            x = np.zeros((n, 2, 3))
+            with self.subTest(rows=n), self.assertRaises(ValueError):
+                hr.rank(x, x, x, x, np.zeros((2, 3)))
         for index, replacement in (
-            (0, np.zeros((129, 2, 2))), (0, np.zeros((0, 2, 2))), (0, np.ones((2, 2))),
+            (0, np.ones((2, 2))),
             (1, np.zeros((2, 1, 2))), (2, np.ones((2, 2, 2), dtype=bool)),
             (2, np.ones((2, 2, 2)) * 1.01), (3, np.full((2, 2, 2), -1.)),
             (4, np.zeros((2, 0))), (4, np.ones((2, 2), dtype=complex)), (4, np.full((2, 2), -1.)),

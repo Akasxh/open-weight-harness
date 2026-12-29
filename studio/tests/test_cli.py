@@ -106,8 +106,9 @@ class CLI(unittest.TestCase):
             self.assertTrue(done["done"])
             with self.assertRaises(RuntimeError):
                 e.send("abstain")
-        self.assertEqual(check(task,out,self.root)["head"], done["head"])
-        self.assertEqual(check(task,out,self.root)["decision"],"saved")
+        verified = check(task, out, self.root)
+        self.assertEqual(verified["head"], done["head"])
+        self.assertEqual(verified["decision"], "saved")
         with self.assertRaises(RuntimeError):
             with e:
                 pass

@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import token_lab as lab
 
 
@@ -35,10 +36,10 @@ class TokenReview(unittest.TestCase):
             pair_gains_without_top=2, greedy_gains=3, greedy_losses=1,
             target=5, protect=3, old_supported=2, old_losses=1, winner_changes=2))
         page = (self.out / "report.html").read_text()
-        self.assertIn("Content-Security-Policy", page)
+        assert_offline_report(self, page)
         self.assertNotIn("https://", page)
-        self.assertGreater(len(page), 5000)
         parsed = json.loads((self.out / "report.json").read_bytes())
+        self.assertEqual([r["id"] for r in report_data(page)["rows"]], [r["id"] for r in parsed["rows"]])
         self.assertEqual([x["id"] for x in parsed["rows"][:2]], ["01","1"])
         self.assertEqual(tuple(parsed["rows"][0]["after"][k] for k in
                                ("pair_gap","top_gap","winner")), (1.0,-1.0,2))

@@ -1,13 +1,10 @@
 """Synthetic pipeline exports. No raw feature rows, fitted models or external data."""
 
-from base64 import b64encode
 from copy import deepcopy
-from hashlib import sha256
-import json
 import math
-import re
 import unittest
 
+from studio.tests.offline import assert_offline_report, report_data
 from wsp_studio import pipeline_plot as plot
 
 
@@ -44,7 +41,7 @@ def sample_data():
 
 
 def _data(data):
-    return json.loads(re.search(r'id="evidence">(.*?)</script>',plot.render(data),re.S)[1])
+    return report_data(plot.render(data))
 
 
 class PipelinePlot(unittest.TestCase):
@@ -104,15 +101,10 @@ class PipelinePlot(unittest.TestCase):
         page = plot.render(source)
         self.assertEqual(orig, source)
         self.assertEqual(page, plot.render(source))
-        self.assertEqual(_data(source)["cases"][0]["id"], payload)
-        self.assertTrue(page.startswith("<!doctype html>"))
+        self.assertEqual(report_data(page)["cases"][0]["id"], payload)
         self.assertNotIn(payload, page)
         self.assertNotRegex(page, r"fetch\(|innerHTML|document\.write|eval\(|localStorage|https?://")
-        self.assertEqual(page.count("</script>"), 2)
-        script = re.search(r"<script>(.*?)</script>",page,re.S)[1]
-        digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
-        self.assertIn("script-src 'sha256-"+digest+"'",page)
-        self.assertIn("connect-src 'none'",page)
+        assert_offline_report(self, page)
 
     def test_malformed_exports_are_rejected(self):
         for change in (

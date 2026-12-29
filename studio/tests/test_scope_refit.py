@@ -57,8 +57,9 @@ class ScopeRefitTests(unittest.TestCase):
             self.assertIs(row["after"], row["reference_correct"])
             self.assertEqual(row["changed"], row["before"] != row["after"])
         public = inspect_run(self.display, result["run"]["id"])
+        display = json.dumps([public, result])
         for value in ("firstclass", "secondclass", "internal-source", "private-ledger", "alpha"):
-            self.assertNotIn(value, json.dumps([public, result]))
+            self.assertNotIn(value, display)
         self.assertEqual(scope_refit.check(self.data, "AD", self.out, root=self.display,
                                           expected=result["receipt_sha256"]), result)
         with self.assertRaises(ValueError):
@@ -132,7 +133,6 @@ class ScopeRefitTests(unittest.TestCase):
             self.assertEqual(costs["run_total"], dict(fit_rows=54, deletion_rows=4,
                                                      solves=6, probe_rows=180))
             self.assertEqual((fit.call_count, solve.call_count), (3, 3))
-            self.assertEqual(fit.call_count + solve.call_count, costs["run_total"]["solves"])
             fit.reset_mock()
             solve.reset_mock()
             files = {p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
@@ -140,7 +140,6 @@ class ScopeRefitTests(unittest.TestCase):
             self.assertEqual(costs["check_only"], dict(fit_rows=32, deletion_rows=0,
                                                       solves=3, probe_rows=100))
             self.assertEqual((fit.call_count, solve.call_count), (2, 1))
-            self.assertEqual(fit.call_count + solve.call_count, costs["check_only"]["solves"])
             self.assertEqual(files, {p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()})
 
     def test_canonical_order_does_not_leak_probes_into_training(self):

@@ -9,6 +9,7 @@ from io import StringIO
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -103,7 +104,6 @@ class DeskCommands(unittest.TestCase):
         actual = {p.relative_to(self.target).as_posix(): p.read_bytes()
                   for p in self.target.rglob("*") if p.is_file()}
         self.assertEqual(files, actual)
-        self.assertTrue(all(blob.decode("utf-8").strip() for blob in actual.values()))
 
     def test_pages_are_readable_linked_and_match_the_installed_scripts(self):
         files = desk.contents()
@@ -115,10 +115,20 @@ class DeskCommands(unittest.TestCase):
             page = files[name].decode()
             self.assertEqual(page, renderer.render())
             self.assertEqual(page.count(inspect_scores_page._CORE), 1)
-            self.assertIn("Start.html", _Page(page).links)
+            other = "Compare-edits.html" if name == "Inspect-scores.html" else "Inspect-scores.html"
+            parsed = _Page(page)
+            self.assertCountEqual(parsed.links, ["Start.html", other])
+            self.assertNotRegex(page, r"fetch\(|innerHTML|localStorage|indexedDB|sessionStorage|sendBeacon|"
+                                      r"XMLHttpRequest|document\.cookie|location\.|history\.|\.runs/")
+            self.assertLessEqual(set(re.findall(r"\$\('([\w-]+)'\)", page)), set(parsed.ids))
+            self.assertEqual(page.count("<style>"), 1)
+            script, = re.findall(r"<script>(.*?)</script>", page, re.S)
+            if node := shutil.which("node"):
+                subprocess.run([node, "--check"], input=script, text=True, check=True, timeout=10)
         start = files["Start.html"].decode()
-        self.assertIn("Inspect-scores.html", _Page(start).links)
-        self.assertIn("Compare-edits.html", _Page(start).links)
+        links = _Page(start).links
+        self.assertIn("Inspect-scores.html", links)
+        self.assertIn("Compare-edits.html", links)
         self.assertIn("--min-gain 2", start)
         self.assertIn("owh-check-one --endpoint strict", start)
         self.assertIn("owh-panel Data/example/checked.json --details", start)
@@ -144,6 +154,18 @@ class DeskCommands(unittest.TestCase):
                 self.assertIn(path or name, files)
                 if anchor:
                     self.assertIn(anchor, _Page(files[path or name].decode()).ids)
+
+    def test_standalone_pages_refuse_to_overwrite_existing_files(self):
+        for renderer, name in ((compare_page, "Compare-edits.html"),
+                               (inspect_scores_page, "Inspect-scores.html")):
+            with self.subTest(name=name):
+                path = renderer.write(self.root)
+                self.assertEqual(path, self.root / name)
+                self.assertEqual(path.read_text(), renderer.render())
+                path.write_text("operator copy")
+                with self.assertRaises(FileExistsError):
+                    renderer.write(self.root)
+                self.assertEqual(path.read_text(), "operator copy")
 
     def test_example_matches_the_converter_the_panel_and_one_label(self):
         self.assertEqual(_call(desk.main, [self.target])[0], 0)

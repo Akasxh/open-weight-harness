@@ -59,10 +59,7 @@ class TwinLookup(unittest.TestCase):
         self.assertEqual(p.missing, (0, 1, 2))
         self.assertEqual(p.donors, (None, None, None))
 
-    def test_every_active_occurrence_exchanged_together(self):
-        ids = [[2, 3, 2], [3, 2, 3], [3, 3, 3], [2, 2, 2]]
-        p = shared(ids, [[1, 1, 1]] * len(ids))
-        self.assertEqual(p.donors, (1, 0, 3, 2))
+    def test_large_replacement_id_does_not_wrap_in_uint8(self):
         large = 2**63 - 1
         q = shared(np.array([[2], [3]], dtype=np.uint8), [[1], [1]], 2, large)
         self.assertEqual(q.donors, (None, 1))
@@ -88,12 +85,14 @@ class TwinLookup(unittest.TestCase):
             ([], []), ([[0]], None), ([[0, 1]], [[1]]), ([[1]], [[0]]),
             ([[2, 3]], [[1, 0]]), ([[0, 2, 3]], [[1, 0, 1]]), ([[0]], [[2]]),
             ([[0]], [[np.nan]]), ([[True, 2]], [[1, 1]]), ([[1.]], [[1]]),
-            ([[2**63]], [[1]]), ([[-1]], [[0]]), ([[1, 2], [3]], [[1, 1], [1]]),
-            (np.broadcast_to(1, (4097, 1)), [[1]]), (np.broadcast_to(1, (1, 8193)), [[1]]),
-            (np.broadcast_to(1, (1025, 1024)), [[1]]),
+            ([[2**63]], [[1]]), ([[-1]], [[1]]), ([[1, 2], [3]], [[1, 1], [1]]),
         ]:
             with self.assertRaises(ValueError):
                 shared(ids, mask)
+        for shape in ((4097, 1), (1, 8193), (1025, 1024)):
+            ones = np.broadcast_to(1, shape)
+            with self.subTest(shape=shape), self.assertRaises(ValueError):
+                shared(ones, ones)
         for a, b in [(1, 1), (-1, 0), (True, 0), (1., 2), (1, 2**63)]:
             with self.assertRaises(ValueError):
                 shared([[1]], [[1]], a, b)

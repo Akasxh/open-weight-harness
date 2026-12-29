@@ -248,7 +248,7 @@ class Unlearn(unittest.TestCase):
             lambda s: s.update(features=["a", "a"]), lambda s: s.update(features=[True]),
             lambda s: s.update(features=["a"*65]), lambda s: s.update(features=[]),
             lambda s: s.update(features=[f"x{i}" for i in range(129)]),
-            lambda s: s.update(rows=s["rows"]*33), lambda s: s["rows"][0].update(id="b"),
+            lambda s: s["rows"][0].update(id="b"),
             lambda s: s["rows"][2].update(role="train"), lambda s: s["rows"][0].update(role=[]),
             lambda s: s["rows"][2].update(extra=1), lambda s: s["rows"][3].update(label="C"),
             lambda s: s["rows"][3].update(role="train"), lambda s: s["rows"][0].update(id="x/y"),
@@ -259,9 +259,10 @@ class Unlearn(unittest.TestCase):
             damage(spec)
             with self.subTest(spec=spec), self.assertRaises(ValueError):
                 study.validate(spec)
+        panel = _TRAIN + _COPY + b"".join(f"p{i},probe,B,3\n".encode() for i in range(124))
+        study.from_csv(panel)
         with self.assertRaises(ValueError):
-            study.from_csv(_TRAIN + _COPY + b"".join(f"p{i},probe,B,3\n".encode()
-                                                       for i in range(125)))
+            study.from_csv(panel + b"extra,probe,B,3\n")
 
 
 if __name__ == "__main__":

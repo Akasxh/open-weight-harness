@@ -68,7 +68,6 @@ class InterferenceTests(unittest.TestCase):
         args[0][3:] = [[1, 2, 0], [1, -2, 0]] + [[1, 0, 0]]*3
         c = tool.build_menu(*args).candidates[1]
         self.assertEqual(c.response[3:], (2., -2., 0., 0., 0.))
-        self.assertEqual(sum(c.response[3:]), 0)
         self.assertNotEqual(c.predicted.winners[3], 2)
 
     def test_flat_competitor_uses_contrast_direction(self):

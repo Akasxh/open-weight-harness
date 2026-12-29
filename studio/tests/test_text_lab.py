@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from studio.tests.test_entry import call
 from wsp_studio import removal, text_lab
 from wsp_studio.record import canonical, inspect_run
 from wsp_studio.tensors import Weights
@@ -32,7 +33,9 @@ class TextTests(unittest.TestCase):
 
     def test_cli_tour_check_and_query_without_logging(self):
         root = self.tmp / "tour"
-        result = self.cli("tour", root)
+        code, raw, error = call("text", "tour", root)
+        self.assertEqual(code, 0, error)
+        result = json.loads(raw)
         self.assertEqual(result["status"], "exported")
         self.assertEqual(result["groups"], dict(retain=4, forget=2, fresh=2))
         self.assertEqual(result["format"], "wsp.text.v2")
@@ -63,6 +66,12 @@ class TextTests(unittest.TestCase):
         self.assertNotIn(query, json.dumps(answer))
         self.assertEqual(answer, self.cli("predict", *args, "--text", query))
         self.assertEqual(before, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+        # The public report reader must exclude the text held under operator/.
+        report = self.tmp / "display.html"
+        code, _, error = call("report", "--root", root / "display", report)
+        self.assertEqual(code, 0, error)
+        self.assertTrue((root / "operator/source.csv").is_file())
+        self.assertNotIn("reset login", report.read_text())
         self.cli("tour", root, code=2)
 
     def test_public_output_and_display_exclude_csv_values(self):
@@ -179,8 +188,8 @@ p6,probe,access,shore lake
         record = json.loads((self.out / "receipt.json").read_bytes())
         audit = record["probe_vector_audit"]
         # A plausible but false count must fail replay even with a new checksum.
-        audit.update(duplicate_probe_rows=1, has_duplicate_probes=True, distinct_unseen_vectors=1)
-        self._replace_receipt(record)
+        false_count = dict(audit, duplicate_probe_rows=1, has_duplicate_probes=True, distinct_unseen_vectors=1)
+        self._replace_receipt(dict(record, probe_vector_audit=false_count))
         with self.assertRaisesRegex(ValueError, "probe vector audit"):
             text_lab.check(out=self.out)
         with self.assertRaisesRegex(ValueError, "trusted digest"):
