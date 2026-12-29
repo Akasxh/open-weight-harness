@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-OL29Dhk10KauzaAC2dbkM2gcPnTL3uXwhaiBiYyhoOg='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9WHkHKXPblFXu1nsra+M957y+4G+w01FuaqeP9/9YHE='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Open Weight Harness · Score desk</title>
 <style>
@@ -27,21 +27,21 @@ nav{gap:26px;font-size:14px;font-weight:470;letter-spacing:-.012em}
 nav a,.button{text-decoration:none}
 nav a:hover{text-decoration:underline}
 nav a:last-child{border-radius:30px;padding:9px 17px;background:#ededed}
-.art{position:absolute;inset:0 0 auto;z-index:-1;height:clamp(836px,calc(465px + 34vw),986px);overflow:hidden;pointer-events:none;
+.art{position:absolute;inset:0 0 auto;z-index:-1;height:clamp(720px,calc(425px + 32vw),922px);overflow:hidden;pointer-events:none;
   background:radial-gradient(ellipse 53% 57% at 50% 42%,#fff 20%,transparent 100%),linear-gradient(#dedede,#f8f8f8 40%,#fff 81%)}
 .art svg{display:block;width:100%;height:100%;mask-image:linear-gradient(#000 65%,transparent 86%)}
-.intro{text-align:center;padding:clamp(56px,4.9vw,75px) 0 56px;margin-inline:auto}
+.intro{text-align:center;padding:clamp(62px,5.6vw,88px) 0 54px;margin-inline:auto}
 h1,h2,h3{font-weight:490;line-height:1.09;letter-spacing:-.028em;text-wrap:balance}
-h1{font-size:clamp(46px,4.8vw,73px);letter-spacing:-.019em;line-height:1.03}
-.deck{font-size:clamp(16px,1.37vw,19px);max-width:505px;margin:23px auto 0;letter-spacing:-.017em;
-  line-height:1.52;color:#333;text-wrap:pretty}
-.actions{margin-top:26px;justify-content:center;gap:10px}
+h1{font-size:clamp(48px,5.25vw,76px);letter-spacing:-.019em;line-height:1.03}
+.actions{margin-top:30px;align-items:stretch;justify-content:center;gap:12px}
+.option{display:grid;justify-items:center;gap:7px}
+.option span{font-size:13px;color:#444;letter-spacing:-.01em}
 .button{background:#fff;color:#131313;border:1px solid #0002;display:inline-flex;align-items:center;gap:13px;
-  min-height:46px;padding:12px 21px;border-radius:50px;font-size:15px;letter-spacing:-.014em;font-weight:500;
+  justify-content:center;min-width:165px;min-height:46px;padding:12px 21px;border-radius:50px;font-size:15px;letter-spacing:-.014em;font-weight:500;
   transition:background .15s ease,box-shadow .15s ease}
-.button:first-child{background:#0b0b0b;color:white}
+.option:first-child .button{background:#0b0b0b;color:white}
 .button:hover{background:#f7f7f7;box-shadow:0 3px 8px #0001}
-.button:first-child:hover{background:#333}
+.option:first-child .button:hover{background:#333}
 .button svg{width:17px;height:17px}
 .example{width:min(990px,100%);margin:0 auto;background:#ffffffed;backdrop-filter:blur(16px);
   box-shadow:0 18px 64px -26px #0003,0 2px 7px #00000008,0 0 0 1px #0002;
@@ -100,30 +100,19 @@ h1{font-size:clamp(46px,4.8vw,73px);letter-spacing:-.019em;line-height:1.03}
 #example:has(#right:checked) [data-edit]:not([data-edit=right]),
 #example:has(#both:checked) [data-edit]:not([data-edit=both]){display:none}
 .note{margin:16px 30px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;padding:19px 0}
-.note strong{font-weight:500}
 .note a{font-weight:500}
-.about{margin:19px auto 0;text-align:center}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:52px;padding:64px 0;border-bottom:1px solid var(--line)}
-.tools h2{font-size:22px;letter-spacing:-.034em;margin:7px 0 12px}
-.tools h2 a{text-decoration:none}
-.tools h2 a:hover{text-decoration:underline}
-.tools p{font-size:15px;color:#444;line-height:1.55;text-wrap:pretty}
-.kicker{font-size:13px;color:var(--sub)}
-.code{margin:48px 0 38px;max-width:790px;scroll-margin:26px}
-.code h2{font-size:clamp(27px,3vw,38px);margin-bottom:10px}
-.code h3{font-size:21px;letter-spacing:-.03em;margin:32px 0 0}
-.code p,details p,details ol{margin:14px 0 9px;color:#333;line-height:1.65}
-.code .row{display:block;font-size:14px;text-align:left}
+.reference{width:min(990px,100%);margin:36px auto 0}
+.reference h3{font-size:19px;letter-spacing:-.02em;margin:26px 0 8px}
+details p{margin:10px 0;color:#333;font-size:15px;line-height:1.6}
+#terminal{scroll-margin:24px}
 code,pre{font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 pre{background:#121212;color:#fff;padding:20px;border-radius:14px;white-space:pre-wrap;margin:14px 0}
 details{border-top:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font-weight:540}
-ol{padding-left:22px}li+li{margin-top:9px}
+summary{cursor:pointer;font-weight:510}
 footer{padding:22px 0 42px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
 footer p{margin-top:9px}main{padding-bottom:10px}
 @media(max-width:950px){
-  .intro{padding-block:60px 52px}.art svg{width:125%;margin-left:-12.5%;margin-top:25px}
-  .tools{grid-template-columns:1fr;gap:30px;padding:40px 0}.tools h2{margin-block:3px 6px}
+  .intro{padding-block:60px 52px}.art svg{width:125%;margin-left:-12.5%;margin-top:18px}
   .row{grid-template-columns:130px 1fr 78px 71px;gap:18px}
 }
 @media(max-width:720px){
@@ -132,14 +121,14 @@ footer p{margin-top:9px}main{padding-bottom:10px}
   nav{gap:12px;font-size:13px}nav a:not([href="#terminal"]){display:none}
   .art{height:685px}.art svg{width:120%;margin-left:-10%;margin-top:60px}
   .intro{padding-block:51px 42px}h1{font-size:clamp(30px,8.9vw,50px)}
-  .deck{max-width:400px;margin-top:18px;padding-inline:8px;font-size:15px}
+  .option span{font-size:12px}.button{min-width:min(38vw,155px)}.reference{margin-top:26px}
   .actions{margin-top:21px;gap:7px}.button{font-size:14px;min-height:42px;padding:10px 15px;gap:8px}
   .example{border-radius:17px}.line{display:block;padding:19px 17px 14px}
   .line h2{font-size:21px}.choices{margin-top:15px;width:100%}.choices label{flex:1;min-width:0}
   .row{grid-template-columns:77px 1fr 67px 56px;min-height:47px;gap:13px;font-size:13px}
   .row .value,.row em{font-size:12px;word-spacing:0}
   .key{flex-direction:column;align-items:start;gap:2px}.key,.headers,.ticks{font-size:11px}.key span{gap:6px}.headers{margin-bottom:4px}.chart{padding:10px 16px 4px}
-  .note{margin:8px 16px 0;padding:14px 0;gap:6px;font-size:13px}.about{max-width:340px}
+  .note{margin:8px 16px 0;padding:14px 0;gap:6px;font-size:13px}
 }
 @media(max-width:490px){
   .headers{min-height:26px}.row{grid-template-columns:69px 1fr 56px;gap:13px}
@@ -149,7 +138,7 @@ footer p{margin-top:9px}main{padding-bottom:10px}
   .ticks span:nth-child(even):not(:nth-child(4)){visibility:hidden}
 }
 @media(max-width:364px){
-  .wrap{width:calc(100% - 22px)}.brand{font-size:15px}.button{font-size:13px;padding-inline:10px}
+  .wrap{width:calc(100% - 22px)}.brand{font-size:15px}.button{font-size:13px;padding-inline:10px;gap:4px}
   .row{grid-template-columns:62px 1fr 52px;gap:10px}.chart{padding-inline:12px}
   .row strong,.row .value,.row em{font-size:12px}
 }
@@ -233,19 +222,24 @@ footer p{margin-top:9px}main{padding-bottom:10px}
 </header>
 <main id="main" class="wrap">
   <section class="intro">
-    <h1>What did the<br>weight edit change?</h1>
-    <p class="deck">Compare predictions before and after an edit. See which answers improved and which ones you lost.</p>
+    <h1>Compare model scores</h1>
     <div class="actions">
-      <a class="button" href="Compare-edits.html">Compare edits
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-6-6 6 6-6 6"/></svg>
-      </a>
-      <a class="button" href="Inspect-scores.html">Inspect scores</a>
+      <div class="option">
+        <a class="button" href="Compare-edits.html" aria-describedby="labeled">Compare edits
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-6-6 6 6-6 6"/></svg>
+        </a>
+        <span id="labeled">Labels and scores</span>
+      </div>
+      <div class="option">
+        <a class="button" href="Inspect-scores.html" aria-describedby="unlabeled">Inspect scores</a>
+        <span id="unlabeled">Scores only</span>
+      </div>
     </div>
   </section>
   <section id="example" class="example" aria-labelledby="example-title">
     <div class="line">
-      <div><h2 id="example-title">Two fixes, one trade-off</h2>
-        <p class="small">Synthetic example · Fix both targets and keep the protected answer.</p>
+      <div><h2 id="example-title">Class margins</h2>
+        <p class="small">Synthetic example · Correct class score minus the highest competing score.</p>
       </div>
       <div class="choices" role="radiogroup" aria-label="Compare with the original">
         <input type="radio" name="edit" id="left"><label for="left">Left</label>
@@ -297,51 +291,38 @@ footer p{margin-top:9px}main{padding-bottom:10px}
         </div>
     </div>
     <div class="note">
-      <div aria-live="polite" aria-atomic="true">
-        <p data-edit="both"><strong>Both targets fixed.</strong> The protected answer loses its lead and ties.</p>
-        <p data-edit="left"><strong>One target fixed.</strong> Target 2 still misses. The protected answer keeps its lead.</p>
-        <p data-edit="right"><strong>One target fixed.</strong> Target 1 still misses. The protected answer keeps its lead.</p>
-      </div>
-      <a href="Compare-edits.html">Compare all three →</a>
+      <span>Only a positive margin counts as correct.</span>
+      <a href="Compare-edits.html#example-3">Compare example edits →</a>
     </div>
   </section>
-  <p class="about small">Margin is the correct score minus the best alternative. Only a positive margin counts.</p>
-<div class="tools">
-<section><div class="kicker">One available label</div>
-<h2><a href="Inspect-scores.html">Find a possible regression ↗</a></h2>
-<p>Load before and after scores. Check a suggested case. See which possible losses remain unresolved.</p></section>
-<section><div class="kicker">Known answers</div>
-<h2><a href="Compare-edits.html">Test your own edits ↗</a></h2>
-<p>Bring labels, the original scores and up to 16 alternatives. Inspect gains, ties and losses per case.</p></section>
-<section><div class="kicker">Several jobs</div>
-<h2><a href="#terminal">Check a panel of edits →</a></h2>
-<p>Verify a saved comparison. Find out whether a choice for each independent job can beat every required rival.</p></section>
-</div>
-<section class="code" id="terminal">
-<div class="row"><h2>Reproduce the example in a terminal</h2>
-<a href="Data/FORMAT.md">Read the panel format</a></div>
-<p>Use the environment where you installed Open Weight Harness. Start in the folder containing this page.
-All three commands work locally. The files in <code>Data/example</code> are synthetic.</p>
-<h3>1. Check the three edits together</h3>
-<pre>owh-panel Data/example/checked.json --details</pre>
-<p>Expect <strong>BLOCKED</strong>. At a minimum net gain of two, none of the three edits pass. Each edit must keep every original protected hit. The actual score files cannot be combined to create a new option.</p>
-<h3>2. Rebuild the same panel from CSV</h3>
-<pre>d=Data/example
+  <div class="reference">
+    <details>
+      <summary>Terminal commands</summary>
+      <div id="terminal">
+        <p>Run these commands from the folder containing <code>Start.html</code> with Open Weight Harness installed.</p>
+        <h3>Check the example</h3>
+        <pre>owh-panel Data/example/checked.json --details</pre>
+        <p>Expected result <code>BLOCKED</code>. No edit fixes both targets while preserving the correct answer on <code>p</code>.</p>
+        <h3>Build a comparison from CSV files</h3>
+        <pre>d=Data/example
 owh-from-scores "$d/labels.csv" "$d/before.csv" \
   edit01="$d/left.csv" edit02="$d/right.csv" edit03="$d/both.csv" \
   --job job --min-gain 2 --out rebuilt.json
 owh-panel rebuilt.json --details</pre>
-<p>Use a new output path. Select the required gain before reviewing outcomes. The converter defaults to one. This example and Compare edits start at two. Subtract newly lost target hits from newly correct ones to get net gain.</p>
-<h3>3. Check one case with an independent label</h3>
-<pre>owh-check-one --endpoint strict Data/example/before.csv Data/example/both.csv</pre>
-<p>The command selects <strong>t2</strong>, the largest original lead among possible losses. For this example, enter <code>blue</code> from the <a href="Data/example/labels.csv">labels CSV</a>. This answer improved. Two other cases remain unresolved, including the protected loss on <strong>p</strong>.</p>
-</section>
-<details><summary>How to read the results</summary>
-<p>For a strict hit the correct class must score higher than every other class. New protected hits cannot offset a lost one. A row with the same displayed winner can lose its hit on a tie.</p>
-<p><strong>OPEN</strong> means that the supplied results contain a qualifying choice across the jobs. <strong>BLOCKED</strong> means that even the optimistic bound fails a required comparison. <strong>UNKNOWN</strong> means an unresolved choice or rival could change the answer.</p>
-<p>Keep all cases sharing a checkpoint in one job. Only use separate jobs when you can choose separately for each. Keep failed attempts and unresolved outcomes in your records.</p>
-</details>
+        <p>Use a new output file. Set the minimum gain before reviewing results. The converter defaults to 1. This example uses 2.</p>
+        <h3>Check one label</h3>
+        <pre>owh-check-one --endpoint strict Data/example/before.csv Data/example/both.csv</pre>
+        <p>For <code>t2</code>, enter <code>blue</code> from the <a href="Data/example/labels.csv">example labels</a>. Two cases remain unchecked, including <code>p</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Scoring rules</summary>
+      <p>Net gain counts newly correct targets minus newly incorrect targets. An edit fails if it loses any previously correct protected case. Ties count as incorrect.</p>
+      <p><strong>OPEN</strong> means at least one selection meets every requirement. <strong>BLOCKED</strong> means even the best possible outcome falls short. <strong>UNKNOWN</strong> means an unresolved result could change the decision.</p>
+      <p>Group cases that must share one checkpoint in a single job. Include failed and unresolved attempts. See the <a href="Data/FORMAT.md">file format</a>.</p>
+    </details>
+  </div>
 </main>
-<footer class="wrap"><strong>Keep your data local.</strong> Use anonymous case IDs and trusted files. The browser tools work without a network connection. The optional JSON export includes case IDs. Clear the page when finished.
-<p>Results describe the scores you supplied. They cannot verify their source, prove that an edit is safe or establish that training records have been erased.</p></footer>
+<footer class="wrap">Files stay in this browser. Exported JSON includes case IDs. Use anonymous IDs and clear the page when finished.
+<p>These checks cover the supplied scores. They cannot establish general safety or prove data erasure.</p></footer>
 </body></html>

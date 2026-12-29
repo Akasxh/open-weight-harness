@@ -142,6 +142,7 @@ class BrowserScoring(unittest.TestCase):
               const slow={size:raw(2).length,arrayBuffer:()=>new Promise(resolve=>{finish=resolve;})};
               const beforeName=['private','before.csv'].join(String.fromCharCode(92));
               stage('before',[{...slow,name:beforeName}]);
+              if(!$('example').hidden) throw Error('sample can replace staged data');
               stage('after',[{...file(0),name:'/private/after.csv'}]);
               if(!$('filenames').hidden||$('before-name').textContent) throw Error('name shown by default');
               showNames(true);
@@ -151,6 +152,7 @@ class BrowserScoring(unittest.TestCase):
               const first=compare();
               if(!$('filenames').hidden||$('after-name').textContent) throw Error('name remained at compare');
               clearAll();
+              if($('example').hidden) throw Error('sample unavailable after clear');
               finish(raw(2).buffer);
               await first;
               if(ready()||accepted.length||!$('results').hidden) throw Error('clear lost the race');

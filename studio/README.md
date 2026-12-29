@@ -1,31 +1,39 @@
 # Open Weight Harness task guide
 
-See which answers changed after a weight edit, trace a regression to an individual case, and check that the original weights can be restored.
-
 [Setup](../README.md) · [Offline desk](DESK.md) · [Compare predictions](#compare-predictions) · [Unlearning](#check-unlearning) · [Agents](#connect-an-agent) · [Weights](#edit-weights) · [Local models](#work-with-local-models) · [Live view](#watch-and-verify)
 
-## Start with one example
+## Command index
 
-```sh
-owh desk my-desk
-```
+Use `owh guide "remove CSV"` to search by task. `owh guide --json` lists first commands and limits. `owh tasks` reports installed interfaces. For arguments, run `owh COMMAND --help`.
 
-Open **`my-desk/Start.html`** in a browser. All three [desk pages](DESK.md) work offline.
+| Purpose | `owh` commands |
+|---|---|
+| Discover tasks and local checkpoints | `guide`, `tasks`, `models`, `checkpoints` |
+| Inspect and edit weights | `inventory`, `slice`, `stats`, `sample`, `edit`, `apply`, `diff`, `revert` |
+| Run an agent or a bounded solver | `editor`, `agent`, `host-sample`, `host`, `solve`, `host-check`, `mcp` |
+| Compare predictions and interventions | `analyze`, `scores`, `tokens`, `desk` |
+| Test decoder changes | `heads`, `swap-lab`, `forecast`, `compile`, `tags`, `dual` |
+| Check unlearning and rollback | `scope`, `deletion-sample`, `unlearn`, `removal`, `text`, `pipeline`, `digits`, `withdrawal`, `memory` |
+| Review runs and receipts | `watch`, `view`, `report`, `verify` |
+| Run scripted examples | `example`, `tour`, `demo` |
 
-- **Have labels?** Use `Compare-edits.html` to find an edit that improves target accuracy without losing a previously correct protected answer.
-- **Only have scores?** Use `Inspect-scores.html` to find cases that could have lost a correct answer. Supply an independent label to check one.
+[Score utilities](DESK.md) run as `owh-from-scores`, `owh-panel` and `owh-check-one`. `owh-unlearn` is an alias for `owh removal`. [`owh-pythia`](../docs/pythia.md) uses the optional SDK.
 
-To try the visualizer without installing Python, unzip the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip) and open **Start.html**. Choose **Replay trial 1** and select the protected loss. Follow `row-002` to see its outcome across trials. The [chart guide](docs/parallel.md#read-the-charts) explains signs, counts and missing observations.
+### Python and MCP
 
-You can also watch a [Python callback](docs/watch-example.md) revise an edit in real time.
+The `open_weight_harness` package exports `Weights`, `Patch`, `rank1`, `stats`, `spectrum`, `EditorSession`, `Run`, `inspect_run` and `tally`. See [patch examples](docs/tensors.md) and [agent sessions](docs/agents.md).
 
-```sh
-owh example first-edit --watch
-```
+The [MCP server](docs/mcp.md) exposes one profile per session.
 
-Select **Trial 1 misses the gate**. One protected answer improves while another breaks. The script uses that loss to choose a smaller change. The host rolls back before the second try. After the decision, press **Ctrl-C** to close the viewer. Keep `first-edit/report.html` for offline review.
+| Profile | Tools |
+|---|---|
+| Review a recorded run | `owh_catalog`, `owh_trace`, `owh_pairs`, `owh_history` |
+| Edit a linear classifier | `owh_status`, `owh_inspect`, `owh_try_edit`, `owh_rollback`, `owh_retain`, `owh_finish` |
+| Propose a removal | `owh_read_scope`, `owh_propose_scope` |
 
-Both examples run on the Python 3.12 core. Choose a fresh output name each time. Search the catalog with `owh guide` or `owh guide "remove CSV"`.
+### Browser tools
+
+Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-desk-1.1.1.zip) or [recorded examples](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-replays-1.1.1.zip) and open `Start.html`. Both run offline. With an installed CLI, `owh desk my-desk` creates the [CSV tools](DESK.md) in a fresh directory.
 
 ## Compare predictions
 
@@ -64,7 +72,7 @@ Start with the records you have permission to remove. If a preprocessing step le
 
 | Task | First step |
 |---|---|
-| [Watch a fixed two-edit walkthrough](docs/host.md) | `owh tour walk --watch` |
+| [Run two fixed trials](docs/host.md) | `owh tour walk --watch` |
 | [Connect a Python agent](docs/agents.md) or [brief a coding agent](docs/editor-brief.md) | `owh host-sample task.json` |
 | [Try a one- or two-cell solver](docs/solver.md) | `owh solve task.json solved` |
 | [Use a local editor or JSON client](docs/editor.md) | `owh editor --help` · [Prompt and reply grammar](docs/operator-prompt.md) |
@@ -109,9 +117,10 @@ Decoder runs use `transformers` and trusted local weights. For Python examples, 
 
 ## Watch and verify
 
-Point the [live dashboard](docs/parallel.md) at one dedicated display folder. After the callback example, start the viewer with the first command. Press **Ctrl-C** to stop it before checking and exporting the run.
+Run the [scripted callback](docs/watch-example.md) in a fresh directory. The [live dashboard](docs/parallel.md) reads the resulting display files. Press Ctrl-C to close the viewer before checking and exporting the run.
 
 ```sh
+owh example first-edit
 owh watch --root first-edit/display --port 0
 owh verify --root first-edit/display
 owh report --root first-edit/display review.html

@@ -1,8 +1,8 @@
-# Which predictions actually changed?
+# Compare predictions by case ID
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Averaging two accuracies hides the IDs that changed sides. Start with an explicit population, attach a role to every case and compare the same IDs in every branch. These tools run locally on the rows you supply. They do not need a model or an editor.
+A new correct answer can hide a lost one in the total. Assign each case a role and compare the same IDs across branches. These tools run locally without a model or editor.
 
 ## Compare two branches
 
@@ -19,7 +19,7 @@ JSON
 
 `a` is repaired, `b` is lost and `c` changes from one wrong answer to another. `d` is ungraded. Check `counts` by role, `changed_ids` for label changes and `wrong_to_wrong_ids` for movement hidden by accuracy. A missing key is an error. A null prediction is explicit uncertainty. Preserve its cost. Use a stable identifier with no personal data.
 
-## Does the combination matter?
+## Isolate changes caused by combining two edits
 
 Run each of the four conditions from the same parent with the same scoring rules. Keep the pairing intact even when an edit failed to improve the average.
 
@@ -58,7 +58,7 @@ assert plan.weight == (0, 3)
 assert plan.distinct
 ```
 
-`adverse` ranks the most negative mean signed contributions among live coordinates. `single` keeps just the first. `weight` ranks by absolute scale times output-row difference at the same width. No adverse features is a legitimate result. Compare the original, all three alternatives and a matched control. A repeated plan gives no additional contrast.
+`adverse` ranks the most negative mean signed contributions among live coordinates. `single` keeps just the first. `weight` ranks by absolute scale times output-row difference at the same width. `adverse` can be empty. Compare the original, all three alternatives and a matched control. A repeated plan gives no additional contrast.
 
 On a separate, trusted CPU model with an ordinary diagonal last normalization and no shared read paths, `zero_parameters(model, path, plan.adverse)` proposes edits to the gains and any nonzero shifts. Enter `with apply_set(model, patches)` to evaluate, then check a restored forward and a fresh reload. Both helpers live in `wsp_studio.contrast`. Record subgroup losses, unrestricted top-token changes and scores with sign and scale. A better mean margin can hide a shift toward just one label.
 

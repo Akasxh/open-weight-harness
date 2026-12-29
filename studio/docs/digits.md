@@ -1,8 +1,8 @@
-# See which handwritten digit changes after a deletion
+# Inspect digit predictions after removing training rows
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-A classifier can get more answers right after a deletion and still lose a previously correct answer. Compare each affected test image, its true digit and the two leading class scores. The explorer also shows the classifier’s weight changes.
+Even when accuracy improves, a previously correct prediction can be lost. Inspect each affected test image, its true digit, the two leading class scores and the classifier’s weight changes.
 
 ## Use the public example
 
@@ -30,7 +30,7 @@ Select **Losses**, **Gains**, **Other changes** or **All 160**. The first hidden
 
 A 65 × 10 ridge head uses the 64 scaled counts plus a constant. Unit regularization applies to every coefficient. Subtract the rows' contributions from the original sufficient statistics, solve in FP64, and check against augmented least squares on the retained training set. Require maximum absolute weight and score errors at most 1e−8, identical greedy winners and identical strict hits and first-place tie flags. This validates one objective. It does not establish information erasure, privacy or a safe deployment.
 
-For your own scores try the [aligned CSV comparison](scores.md). For your own features see [classifier removal](removal.md). For authorization boundaries see [reviewing IDs](scope.md).
+For other inputs, see [aligned CSV comparison](scores.md), [classifier removal on your features](removal.md) and [authorization by ID](scope.md).
 
 ## Source and transformations
 

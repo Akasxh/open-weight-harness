@@ -2,20 +2,20 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Suppose a visitor desk changed three service codes and now needs two of the old codes back. Which version restores them without changing the other recorded answers? Open Weight Harness fits a small next-token classifier, saves all eight versions, and checks each one on a second load of the original model. You can review the answers and ask for a particular revision offline.
+`owh tags` fits a next-token classifier and saves all eight combinations of old and current tags for three services. The fourth tag stays fixed. The tool checks every version on a fresh load of the original model. Review answers and request a specific rollback offline.
 
 **Use a dedicated model in its own process.** The seven output rows can change next-token probabilities on unrelated text. The lab restores the in-memory output table after every trial and leaves the checkpoint files untouched. The resolver only identifies an eligible archive. It never installs one.
 
-## Try the observatory example
+## Run the tag rollback example
 
-Install the `transformers` extra on Python 3.12. The sample command creates a fictional task that you can inspect without loading weights.
+Install the `transformers` extra on Python 3.12. `owh tags sample` creates an editable case without loading weights.
 
 ```sh
 work=$(mktemp -d) &&
 owh tags sample "$work/case.json"
 ```
 
-Inspect the editable JSON. Set `MODEL_DIR` to a [local Pythia-70m snapshot](checkpoints.md) with its matching fast tokenizer and safetensors. For another supported GPT-NeoX or Qwen2 snapshot, supply its path directly to `--model-dir`. Use a new session directory outside the snapshot.
+Check the topic order in the JSON. Set `MODEL_DIR` to a [local Pythia-70m snapshot](checkpoints.md) with its matching fast tokenizer and safetensors. For another supported GPT-NeoX or Qwen2 snapshot, supply its path directly to `--model-dir`. Use a new session directory outside the snapshot.
 
 ```sh
 snapshot=$(owh checkpoints pythia-70m --location "$MODEL_DIR" --path) &&

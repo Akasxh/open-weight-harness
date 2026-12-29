@@ -1,12 +1,12 @@
-# Did the refit still use a deleted row?
+# Check for deleted rows in fitted preprocessing
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Suppose a training row was wrong. You removed it and refitted the classifier on cached features. If the feature standardizer learned from all the original examples, even a complete match of predicted classes on a test set can hide a different scoring function.
+A cached standardizer can still reflect deleted training rows. Even if every predicted class matches a full refit, the scoring function can differ.
 
-`owh pipeline` builds a local numeric classifier from scratch and lets you compare five variants. It is a diagnostic for a specified training recipe. It does not modify your deployed pipeline, erase data from storage, or remove knowledge from a language model. You need NumPy and Open Weight Harness. No provider account or extra estimator is required.
+`owh pipeline` fits five variants of a local numeric classifier to check one training recipe. It does not modify a deployed pipeline, erase stored data or remove knowledge from a language model. It requires only NumPy and Open Weight Harness.
 
-## Try a reproducible error
+## Reproduce a stale scaler
 
 ```sh
 umask 077
@@ -28,7 +28,7 @@ Check requires the unchanged CSV bytes and the original, unmodified output folde
 
 ## Read the terminal summary
 
-Start with `original_to_refit`. It measures what changed from the original model to the full retained-only refit. Then read `cached_to_refit`. It measures what changed when the refit also replaced the cached scaler. A value of zero for the second count can coexist with fixed or broken predictions in the first.
+`original_to_refit` compares the original model with the full retained-only refit. `cached_to_refit` isolates the effect of replacing the cached scaler during refitting. A zero count in the second comparison can coexist with gains or losses in the first.
 
 Each object reports the strict hit counts and tie counts on both sides. It counts gains, losses and changed winners separately. A change between two wrong labels moves a winner without producing a gain or loss. A tie can lose a strict hit even when the chosen class stays the same. In `audit.json`, open `versus_parent.fresh` for the refit’s gains and losses from the original. Use `versus_fresh.stale` to inspect the cached scaler against the refit.
 

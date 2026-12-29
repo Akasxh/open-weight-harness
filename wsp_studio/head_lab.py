@@ -322,9 +322,9 @@ def main(argv=None):
         import torch
         torch.set_num_threads(1)
         with _watch(display, opts.watch) as t:
-            with Run(display, task="heads", title="Which attention heads matter?",
+            with Run(display, task="heads", title="Attention head ablation",
                      model="Local CPU · FP32", actor="Six deterministic ranking rules", kind="Diagnostic",
-                     goal="Compare repeated-target sensitivity to first-use disturbance.") as view:
+                     goal="Compare token probabilities on first and repeated appearances.") as view:
                 report = run(lambda: swap_lab.load_local(opts.model_dir), lambda tok: packet,
                              opts.out/"private", view)
             html = render(report).encode()

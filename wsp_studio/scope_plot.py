@@ -81,7 +81,7 @@ def _payload(report):
 
 def _heading(payload):
     if not payload["verified"]:
-        return "What scope was proposed?", ""
+        return "Proposed exclusions", ""
     protected = [r for r in payload["rows"] if r["group"] != "forget"]
     losses = [r for r in protected if r["before"] and not r["after"]]
     if losses:
@@ -123,7 +123,7 @@ _PAGE = """<!doctype html>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to view this offline report.</noscript>
+  <noscript>Enable JavaScript to view record links and results.</noscript>
   <div class="intro">
     <div class="kicker">Unlearning request · Scope audit</div>
     <h1 id="headline">/*TITLE*/</h1>
@@ -131,7 +131,7 @@ _PAGE = """<!doctype html>
   </div>
   <section class="gate panel" aria-label="Scope and operation">
     <div>
-      <h2 class="kicker">Requested exclusions · proposal</h2>
+      <h2 class="kicker">Proposed record IDs</h2>
       <h3 id="choice"></h3>
       <p id="proposal"></p>
     </div>
@@ -148,11 +148,11 @@ _PAGE = """<!doctype html>
     <section class="panel links" aria-labelledby="records">
       <h2 id="records">Record links</h2>
       <p id="boundary"></p>
-      <div class="legend"><span class="picked">In proposal</span><span class="linked">Linked to focus</span></div>
+      <div class="legend"><span class="picked">In proposal</span><span class="linked">Linked to selection</span></div>
       <div id="map" role="group" aria-label="Inspect a record"></div>
-      <div class="hint">K1–K4 are always retained. Direct links never expand the proposed set.</div>
+      <div class="hint">K1–K4 are always retained. Links do not add records to the proposal.</div>
       <div id="focus" aria-live="polite" aria-atomic="true"></div>
-      <button id="show" hidden>View this record and its links</button>
+      <button id="show" hidden>Show this row and its links</button>
     </section>
     <section class="panel results" id="results" aria-labelledby="changes" hidden>
       <div class="row">
@@ -160,7 +160,7 @@ _PAGE = """<!doctype html>
         <select id="filter" aria-label="Filter comparison rows">
           <option value="all">All rows</option>
           <option value="loss">Protected losses</option>
-          <option value="links">Focus and links</option>
+          <option value="links">Selection and links</option>
           <option value="forget">Excluded</option>
           <option value="retain">Retained</option>
           <option value="fresh">Fresh probes</option>
@@ -172,14 +172,14 @@ _PAGE = """<!doctype html>
           <th scope="col">Result</th><th scope="col">Drift</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="hint">Hits are correct predictions. Drift is the largest absolute change across the two raw
-        ridge scores for a row. Bars share the maximum over all 20 rows.</p>
+      <p class="hint">A hit is a correct prediction. Drift is the larger absolute change in the two raw ridge scores for a row.
+        All bars use the maximum drift across the 20 rows as their scale.</p>
     </section>
   </div>
   <details>
-    <summary>About this case</summary>
-    <p>The host supplied the decision and verification status. This page cannot grant permission or run a refit.
-      A change in correctness on an excluded row cannot establish that information was forgotten.</p>
+    <summary>Verification limits</summary>
+    <p>The host supplied the decision and verification status. This report cannot authorize or run a refit.
+      A changed prediction on an excluded row does not establish that the model forgot the record.</p>
     <p>Case SHA-256 <code id="fingerprint"></code></p>
   </details>
   <footer class="row"><span>Open Weight Harness · Scope audit</span><span>Single case · Offline</span></footer>
@@ -364,17 +364,17 @@ function add(parent, tag, text, cls) {
 
 const actions = {
   proposed:['Proposal only','No operation has been verified.'],
-  blocked:['Operation blocked','The gate blocked this proposal. No verified comparison is available.'],
-  clarify:['Clarification needed','The scope needs clarification before an operation can be verified.'],
+  blocked:['Operation blocked','No verified comparison is available.'],
+  clarify:['Clarification needed','The proposed scope needs clarification.'],
   empty:['No exclusions','An empty scope requires no refit.'],
-  failed:['Operation failed','The host reported a failure. The final state is unverified.'],
-  refit:['Verified head refit','The host verified a fixed-feature head refit excluding the selected rows.']
+  failed:['Operation failed','The final state is unverified.'],
+  refit:['Verified head refit','The host verified a head refit with fixed features and the proposed rows excluded.']
 };
 byId('choice').textContent = picked.length ? picked.join(' ') :
   choice === '?' ? 'Clarification requested' : choice === '-' ? 'Empty set' : 'No recorded choice';
 byId('proposal').textContent = picked.length ?
-  picked.length+' of 8 candidate records selected. Request text omitted.' :
-  'No specific candidate IDs are shown.';
+  picked.length+' of 8 candidate records proposed for exclusion. Request text omitted.' :
+  'No candidate IDs shown.';
 byId('decision').textContent = actions[decision][0];
 byId('explain').textContent = actions[decision][1];
 if (verified) byId('operation').className = 'done';
@@ -404,9 +404,9 @@ function summarize() {
 const copies = id => labels.filter(other => records.some(r =>
   (r.id === id && r.copies.includes(other)) || (r.id === other && r.copies.includes(id))));
 const outside = labels.filter(id => !inSet(id) && copies(id).some(inSet));
-byId('boundary').textContent = !picked.length ? 'Choose a record to inspect copies and corrections.' :
+byId('boundary').textContent = !picked.length ? 'Select a record to see copies and corrections.' :
   outside.length ? 'Exact copies outside the proposed set · '+outside.join(', ') :
-  'No reported exact copies cross the proposed boundary.';
+  'No exact copies of the proposed records were reported outside the set.';
 let current = picked.find(id => copies(id).some(other => !inSet(other))) || picked[0] || 'A';
 let related;
 const buttons = new Map();

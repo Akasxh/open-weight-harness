@@ -1,8 +1,8 @@
-# Can swapping two token rows change a third token?
+# Check how a two-row swap affects other tokens
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
-A vocabulary head converts a hidden state to one score per token. An input embedding converts each prefix token to a vector. Sometimes they share the same memory. A swap can then change the hidden state arriving at the head, including the scores of tokens outside the selected pair.
+When input embeddings and the vocabulary head share storage, a `shared` swap exchanges the input vectors for the selected tokens. That can change the hidden state reaching the head and the scores of tokens outside the pair.
 
 `wsp_studio.vocabulary` inspects both registered tensors of an already loaded PyTorch model. Choose a scope explicitly. Neither scope writes to the original tensors.
 

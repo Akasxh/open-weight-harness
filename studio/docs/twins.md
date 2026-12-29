@@ -34,7 +34,7 @@ All indices are zero-based. The duplicate at index 2 and the original at index 0
 
 ## Why the lookup works
 
-Suppose the output and input tables share storage and a shared edit exchanges rows *a* and *b*. Each active occurrence of *a* now retrieves the original embedding of *b*, and vice versa. If an original prefix has exactly those exchanged IDs, its hidden state is a candidate for the edited prefix. The output table also changes, which is why the two output columns must still be exchanged.
+When the input and output tables share storage, a `shared` exchange of rows *a* and *b* changes every active lookup of *a* to the original embedding of *b*, and vice versa. An original prefix with exactly those exchanged IDs can supply a candidate hidden state. Exchange the two output columns as well to account for the changed output table.
 
 | Input path | Donor rule |
 |---|---|

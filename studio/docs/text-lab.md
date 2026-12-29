@@ -2,11 +2,11 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start with a UTF-8 CSV, a fixed list of class names and a directory you control. The tool hashes each text into counts, fits a ridge classifier, subtracts selected training rows and checks the saved weights against an independent fit on the retained rows. It needs NumPy and the installed Open Weight Harness package. It runs offline.
+`owh text` hashes text into counts, fits a ridge classifier, subtracts selected rows and checks the saved weights against an independent fit on retained rows. Supply a UTF-8 CSV, fixed class names and a directory you control. It runs offline with NumPy and Open Weight Harness.
 
 **The original CSV stays intact. The private output directory keeps a complete `source.csv` copy, including every ID and every text selected for removal, and a `source.npz` feature bundle.** These files support replay. Choose a protected local directory. Keep it separate from any Open Weight Harness display you intend to share. This exercise covers one linear classifier. It makes no claim about privacy, erasure from storage or changes to a language model.
 
-## Try it in a new directory
+## Run the text example in a new directory
 
 ```sh
 work=$(mktemp -d)

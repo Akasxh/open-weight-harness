@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start by watching a **scripted rollback**. Four public examples are enough to show why an edit can improve accuracy and still deserve a veto. You need a [Open Weight Harness environment](../../README.md) on macOS or Linux. The tiny classifier is included. There are no downloads, API keys or agent calls.
+The script rolls back an edit that fixes the target but breaks a protected answer. It uses the four-row classifier included with [Open Weight Harness](../../README.md) on macOS or Linux. It needs no downloads, API keys or agent calls.
 
 ## Watch before sending a request
 
@@ -71,7 +71,7 @@ finally:
 '
 ```
 
-Select **Trial misses the gate** and filter **Paired outcomes** by **Lost**. Protected `p1` (`row-002` on screen) broke as `p2` improved. Protected hits stayed at 2/3. The script discards the proposal and abstains. Expect **verified abstained**, no export and an intact baseline. A valid receipt can also describe a held edit. Only `saved` plus matching replay evidence identifies a checked export.
+Select **Trial misses the gate** and filter **Paired outcomes** by **Lost**. The edit loses `p1` (`row-002` on screen) and fixes `p2`. Protected hits stay at 2/3. The script discards the proposal and abstains. Expect **verified abstained**, no export and an intact baseline. A valid receipt can also describe a held edit. Only `saved` plus matching replay evidence identifies a checked export.
 
 - **Count assignments once per score.** The same four IDs appear at several steps. Keep the same IDs across steps and never count those appearances as fresh examples. Five requests cost five turns and one try. The original and trial cost eight row evaluations. The separate checker spends another eight. Retaining or rolling back reuses scores. Reloading a saved export costs another full pass in each process.
 - **Keep the evidence.** Save the terminal ID and stream head separately under operator control. Keep `task.json` byte-for-byte, `operator/receipt.json` and `display/`. For a saved decision also keep `operator/head.npz` and `operator/patch.npz`. The separate `host-check` process replays the host rules and checks the files. A writer who controls all records could replace them. The viewer has no authentication. Point it only at a dedicated display folder.

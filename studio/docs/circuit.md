@@ -1,8 +1,8 @@
-# Which hidden channel changed the answer?
+# Trace a prediction error to a hidden channel
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Swapping two hidden channels leaves linear centered kernel alignment (CKA) at **1.0**. This fixture still changes three answers. Follow a single intervention from a clean activation to an editable weight, then check every prediction after applying and reversing the repair.
+Swapping two hidden channels changes three answers while linear centered kernel alignment (CKA) stays at **1.0**. Patch one activation to locate the fault, then check every prediction after applying and reversing the weight repair.
 
 ## Run the offline example
 

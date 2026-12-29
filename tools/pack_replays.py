@@ -132,15 +132,15 @@ def _start(streams: dict) -> bytes:
 
     examples = [
         ("host", 9, "Try sparse replacements", "Weight replacement",
-         "Inspect the proposed weight and follow the host as it restores the original."),
+         "Replace one weight and restore the original."),
         ("merge", 4, "Add both task vectors", "Merging",
-         "See why two useful edits conflict when added together."),
+         "Compare each patch with the sum of both patches."),
         ("compress", 4, "Four bits", "Quantization",
-         "Explore the signed changes after rounding weights to four bits."),
+         "Inspect signed changes from four-bit rounding."),
         ("circuit", 2, "Insert clean activations one channel at a time", "Activation patching",
-         "Compare hidden channels, then swap two weight columns back."),
+         "Isolate a swapped pair of hidden channels."),
         ("unlearn", 5, "Subtract the rows and solve again", "Unlearning",
-         "Check a row removal against a fresh fit on the retained examples."),
+         "Compare row removal with retraining on the remaining rows."),
     ]
     links = "\n".join(
         f'<a class="row" href="{link(task, step, event)}"><strong>{title}</strong>'
@@ -157,29 +157,28 @@ def _start(streams: dict) -> bytes:
 <main>
 <div class="hero">
 <section>
-<h1>Which edit would you keep?</h1>
-<p>Both trials fix the target. Both get two of three protected answers right. Only one keeps every answer the model got right before.</p>
+<h1>Classifier edits</h1>
+<p>Both trials fix the target. Trial 1 loses the correct answer on <strong>row-002</strong>. Trial 2 keeps it.</p>
 <nav aria-label="Inspect trial">
-<a href="{link('editor', 4, 'Trial 1 misses the gate')}">Replay trial 1 →</a>
-<a href="{link('editor', 7, 'Trial 2 qualifies')}">Replay trial 2 →</a>
+<a href="{link('editor', 4, 'Trial 1 failed checks')}">Replay trial 1 →</a>
+<a href="{link('editor', 7, 'Trial 2 passed checks')}">Replay trial 2 →</a>
 </nav></section>
 <article>
 <table aria-label="Each trial compared with the same original classifier">
 <thead><tr><th scope="col">Case</th><th scope="col">Original</th><th scope="col">Trial 1</th><th scope="col">Trial 2</th></tr></thead>
 <tbody>
-<tr><th scope="row">Target 001</th><td>Miss</td><td><span class="fixed">Fixed</span></td><td><span class="fixed">Fixed</span></td></tr>
-<tr><th scope="row">Protected 002</th><td>Hit</td><td><span class="lost">Lost</span></td><td>Kept</td></tr>
-<tr><th scope="row">Protected 003</th><td>Miss</td><td><span class="fixed">Fixed</span></td><td>Miss</td></tr>
-<tr><th scope="row">Protected 004</th><td>Hit</td><td>Kept</td><td>Kept</td></tr>
+<tr><th scope="row">row-001</th><td>Miss</td><td><span class="fixed">Fixed</span></td><td><span class="fixed">Fixed</span></td></tr>
+<tr><th scope="row">row-002</th><td>Hit</td><td><span class="lost">Lost</span></td><td>Kept</td></tr>
+<tr><th scope="row">row-003</th><td>Miss</td><td><span class="fixed">Fixed</span></td><td>Miss</td></tr>
+<tr><th scope="row">row-004</th><td>Hit</td><td>Kept</td><td>Kept</td></tr>
 </tbody></table>
-<p>Select <strong>row-002</strong> in the replay to trace the lost answer across both trials.</p>
+<p>Target <strong>row-001</strong> · Protected <strong>row-002</strong> to <strong>row-004</strong></p>
 </article>
 </div>
-<h2>Explore the weights</h2>
+<h2>Recorded steps</h2>
 {links}
 </main>
-<footer>These scripted examples use synthetic data and make no language model calls. Open the reports in a browser with JavaScript enabled.
-They work offline. Run the examples locally to verify a saved patch independently.</footer>
+<footer>Scripted runs on synthetic data. No language model calls. Offline playback requires JavaScript.</footer>
 </body></html>
 """.encode()
 

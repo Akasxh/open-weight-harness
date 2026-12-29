@@ -138,20 +138,48 @@ class SingleEdit(unittest.TestCase):
           loadDemo(1);
           const states=['2','1','3'].map(n=>{
             $('min-gain').value=n;changeThreshold();
-            return [$('status').textContent,$('total').textContent,$('verdict').textContent];
+            return [$('status').textContent,$('total').textContent,$('verdict').textContent,$('why').textContent];
           });
           const d=demos[0], j=compareJob(d.labels,d.before.replace('t1,1,2','t1,2,2'),d.after);
           return [states,j.rows[0].before.tie,j.edits.map(e=>e.ties)];
         """
         states, prior_tie, ties = _run(body, page._DEMOS)
         for state, count, minimum in zip(states, [2, 3, 0], [2, 1, 3]):
-            self.assertIn("Target and protection tradeoffs", state[0])
-            self.assertEqual(state[1], f"{count} of 4 qualify · Minimum +{minimum}")
-        self.assertIn("Trade, Careful, Backup", states[1][2])
-        self.assertEqual(states[2][2], "No single edit qualifies")
+            self.assertEqual(state[0], "Synthetic data · 5 cases")
+            self.assertEqual(state[1], f"Minimum net gain +{minimum}")
+            self.assertEqual(state[2], f"{count} of 4 qualify")
+        self.assertIn("Trade, Careful, Backup", states[1][3])
+        self.assertNotIn("Trade, Careful, Backup", states[2][3])
         self.assertTrue(prior_tie)
         self.assertEqual(ties, [0, 0, 1])
         self.assertIn("'After ties'", page._APP)
+
+    def test_files_and_examples_are_separate(self):
+        handlers = page._APP.split("function menu()")[0].replace("/*DEMOS*/", "input")
+        body = handlers + _ELEMENTS + """
+          function menu(){}
+          function resetFilter(){}
+          function snapshot(){
+            return [$('uploads').hidden,$('change').hidden,$('examples').hidden,!!job];
+          }
+          clearAll();
+          const states=[snapshot()];
+          stage('labels',[{size:40}]);
+          loadDemo(0);
+          states.push(snapshot());
+          clearAll();
+          loadDemo(0);
+          states.push(snapshot());
+          clearAll();
+          states.push(snapshot());
+          return states;
+        """
+        self.assertEqual(_run(body, page._DEMOS), [
+            [False, True, False, False],
+            [False, True, True, False],
+            [True, False, False, True],
+            [False, True, False, False],
+        ])
 
     def test_clear_and_replacement_cancel_pending_reads(self):
         handlers = page._APP.split("function loadDemo(i)")[0].replace("/*DEMOS*/","[]")

@@ -163,7 +163,7 @@ _PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-/*HASH*/'; base-uri 'none'; form-action 'none'">
-<title>What survives a deletion? · Open Weight Harness</title>
+<title>Refit after deletion · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -172,7 +172,7 @@ _PAGE = """<!doctype html>
   <a id="link">Link to this view</a>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to inspect these stored results offline.</noscript>
+  <noscript>Enable JavaScript to view the refit results.</noscript>
   <div class="intro">
     <h1 id="title"></h1>
     <p id="overview"></p>
@@ -198,16 +198,16 @@ _PAGE = """<!doctype html>
       <section><h2>Predicted classes</h2><div id="predictions"></div><button class="text" id="to-probe"></button></section>
     </div>
     <p id="verdict" role="status" aria-atomic="true"></p>
-    <p class="hint">Each check compares with a complete refit on retained rows. A numerical difference
-      must exceed 10⁻⁸ in absolute value. Sample counts and class decisions use exact comparisons.</p>
+    <p class="hint">The reference is a complete refit on retained rows. Only absolute differences above 10⁻⁸ count.
+      Sample counts and predicted classes must match exactly.</p>
   </section>
   <section class="page" id="features" tabindex="-1" aria-labelledby="feature-title">
-    <div class="row"><h2 id="feature-title">From fitted features to raw scores</h2>
+    <div class="row"><h2 id="feature-title">Feature statistics and raw coefficients</h2>
       <label>Show <select id="feature-filter"><option value="all">All features</option>
         <option value="stats">Changed statistics</option><option value="map">Changed coefficients</option>
       </select></label>
     </div>
-    <p>Choose any feature to see its values and class coefficients. All differences are selected minus fresh.</p>
+    <p>Select a feature for its values and class coefficients. Differences are selected minus fresh.</p>
     <div class="columns features">
       <div>
         <div id="matrix" class="scroll" tabindex="0" role="region" aria-label="Feature differences"></div>
@@ -223,7 +223,7 @@ _PAGE = """<!doctype html>
       </section>
     </div>
     <details>
-      <summary>How can a different center give the same scores?</summary>
+      <summary>Centering and the intercept</summary>
       <p>A class score in raw coordinates is the sum of the feature values times their slopes, plus an
         intercept. To recover each raw slope, divide the standardized coefficient by that feature’s divisor.
         The raw intercept subtracts the center times the raw slopes from the fitted intercept.</p>
@@ -234,7 +234,7 @@ _PAGE = """<!doctype html>
   </section>
   <section class="page" id="samples" tabindex="-1" aria-labelledby="samples-title">
     <div class="row">
-      <h2 id="samples-title">Where did decisions change?</h2>
+      <h2 id="samples-title">Prediction changes</h2>
       <div class="nav">
         <button id="left" aria-label="Previous probe">‹</button>
         <select id="probe" aria-label="Select a probe ID"></select>
@@ -247,9 +247,9 @@ _PAGE = """<!doctype html>
       <section aria-label="Strict margins for the filtered probes">
         <svg id="chart" role="img" aria-labelledby="chart-description" viewBox="0 0 480 300"></svg>
         <div class="legend"><span>Kept class and status</span><span>Gain</span><span>Loss</span><span>Other flip</span></div>
-        <p class="hint" id="chart-description">Each symbol represents a probe. A ring marks the selection. The horizontal axis is the fresh true-class gap.
-          The vertical axis is the selected gap. Above zero means strictly correct. The diagonal marks equal gaps.
-          Use the ID list to separate overlapping probes.</p>
+        <p class="hint" id="chart-description">Each symbol represents a probe. A ring marks the selection. The horizontal axis shows the fresh true-class gap
+          and the vertical axis shows the selected gap. Positive gaps are strict hits. Gaps match on the diagonal.
+          Use the ID list for overlapping probes.</p>
       </section>
       <section class="paper" aria-label="Selected probe">
         <div class="row"><h3 id="row-id"></h3><span id="outcome"></span></div>
@@ -263,16 +263,15 @@ _PAGE = """<!doctype html>
       <summary id="list-title">All probe IDs</summary>
       <div class="scroll" id="list" tabindex="0" role="region" aria-label="Matching probes"></div>
     </details>
-    <p class="hint">A strict hit requires the true class to beat every rival. The true gap subtracts the best rival
-      from the true score. A first-place tie is a miss even when the first class in order wins the tie.
-      A label can change between two wrong answers.</p>
+    <p class="hint">The true gap is the true class score minus its strongest rival’s score. Only positive gaps count as hits.
+      A tie for first counts as a miss regardless of class order. Two different predictions can both be wrong.</p>
   </section>
   <section class="page" id="audit" tabindex="-1" aria-labelledby="audit-title">
     <h2 id="audit-title">All five pipelines</h2>
     <p id="audit-note"></p>
     <div id="pipelines" class="compact"></div>
-    <p class="hint">Losses and gains count strict hits relative to the named comparison. A count of zero flips
-      only covers the supplied probes. The old-center and old-divisor variants are simulated faults.</p>
+    <p class="hint">Losses and gains use strict hits relative to each baseline. Flip counts cover only the supplied probes.
+      Old center and Old divisors are simulated faults.</p>
     <div id="catalog">
       <h3 id="catalog-title"></h3>
       <div id="cases" class="compact"></div>
@@ -283,8 +282,8 @@ _PAGE = """<!doctype html>
   <footer>
     <h3>Source and scope</h3>
     <p id="source"></p>
-    <p class="hint">This offline report compares the supplied fitted values and scores.
-      It contains no raw feature rows. Numeric cells are rounded for display. Select a value for full precision.</p>
+    <p class="hint">The report includes fitted values and scores and omits raw feature rows.
+      Select a rounded value for full precision.</p>
   </footer>
 </main>
 <dialog id="exact" aria-labelledby="exact-label">
@@ -503,11 +502,11 @@ const $=id=>document.getElementById(id);
 const data=JSON.parse($('evidence').textContent);
 const {cases,tolerance:tol}=data;
 const arms={
-  stale:['Cached scaler','Retained rows train a new head. The entire original scaler stays in place.'],
+  stale:['Cached scaler','The head is refit on retained rows using the original scaler.'],
   center:['Old center','Simulated fault. Keep the original means, update the divisors and refit the head.'],
   scale:['Old divisors','Simulated fault. Keep the original variance and divisors, update the center and refit the head.'],
   parent:['Original model','The original scaler and classifier were fit before removal.'],
-  fresh:['Fresh refit','Reference control. Both stages use the retained rows.']
+  fresh:['Fresh refit','Reference model. Both stages are refit on retained rows.']
 };
 const stats={mean:'Mean',variance:'Variance',scale:'Divisor'};
 const filters={all:'All',flips:'Class flips',losses:'Losses',gains:'Gains',ties:'Ties',drift:'Score drift'};
@@ -603,13 +602,13 @@ function settings(){
   $('to-probe').textContent=s.flips.length?'First flip · '+c.probes[s.flips[0]].id:
     s.drift.length?'First score drift · '+c.probes[s.drift[0]].id:'Inspect probe scores';
   const message=s.flips.length?'The selected pipeline changed the predicted class on '+qty(s.flips.length,'probe')+'.':
-    s.coefficients?'Every predicted class matches. Checking labels alone would miss a different raw score function.':
-    s.stats?'The fitted statistics differ. The raw coefficients match within tolerance, and every predicted class matches.':
-    s.count_diff?'Only the fitted count flags a scaler difference. The numerical statistics and class decisions match.':
-    'The fitted count, statistics, raw coefficients and predicted classes all match the reference checks.';
+    s.coefficients?'Predicted classes match, but the raw score function differs.':
+    s.stats?'Fitted statistics differ. Raw coefficients match within tolerance and predicted classes match exactly.':
+    s.count_diff?'The scaler used a different row count. Fitted statistics and predicted classes match.':
+    'Row counts, fitted statistics, raw coefficients and predicted classes match the reference.';
   $('verdict').textContent=message+(s.flips.length===0&&(s.losses.length||s.gains.length)?
-    ' A top tie still changes strict correctness.':'')+
-    (!s.coefficients&&s.drift.length?' Measured scores still differ on the probes.':'');
+    ' A tie for first still changed which probes counted as hits.':'')+
+    (!s.coefficients&&s.drift.length?' Some probe scores still differ.':'');
 }
 function featureRows(){
   const c=current(), v=selected(), f=fresh();
@@ -733,12 +732,12 @@ function probeList(){
     b.textContent=filters[k]+' '+n;b.disabled=!n;
     b.setAttribute('aria-pressed',filter===k);
   }
-  $('score-summary').textContent=s.correct+' of '+c.probes.length+' strictly correct, compared with '+
-    c.checks.fresh.correct+' for fresh. Largest absolute score difference '+num(s.max_score[0])+
+  $('score-summary').textContent=s.correct+' of '+c.probes.length+' strict hits, compared with '+
+    c.checks.fresh.correct+' for the fresh refit. Largest absolute score difference '+num(s.max_score[0])+
     ' on '+c.probes[s.max_score[1]].id+' for '+c.classes[s.max_score[2]]+'.';
   $('probe').replaceChildren();
   subset.forEach(i=>$('probe').add(new Option(c.probes[i].id,c.probes[i].id)));
-  $('list-title').textContent='Review all '+subset.length+' matching probe IDs';
+  $('list-title').textContent='Matching probe IDs · '+subset.length;
   ledger();rowDetail();
 }
 function rowDetail(){
@@ -764,7 +763,7 @@ function rowDetail(){
       value(b[key]-a[key],name+' change',true)],'summary');
   }
   $('row-read').textContent=a.lead===0||b.lead===0?
-    'A top tie is present. Class order resolves the winner, but the tied side gets no strict hit.':
+    'Class order breaks a tie for first. A tie counts as a miss.':
     'The highlighted class is the true label. The top-two gap is the winning score minus the runner-up.';
   $('score-table').scrollTop=0;
   if($('ledger').open)selectRow('list',probe);
@@ -822,8 +821,8 @@ function init(){
   document.title=data.title+' · Open Weight Harness';
   $('title').textContent=data.title;$('source').textContent=data.attribution;
   const controls=cases.filter(c=>!c.removed).length;
-  $('overview').textContent='In '+data.hidden+' of '+cases.length+' cases, the cached scaler gave the same predicted classes '+
-    'as the fresh refit despite a different raw score function.'+(controls?' The panel includes '+controls+
+  $('overview').textContent='Cases where the cached scaler and fresh refit gave identical predictions but different raw score functions · '+
+    data.hidden+' of '+cases.length+'.'+(controls?' Includes '+controls+
       (controls===1?' empty control.':' empty controls.'):'');
   cases.forEach(c=>$('case').add(new Option(c.id+' · '+c.dataset,c.id)));
   $('case').onchange=()=>load($('case').selectedIndex,arm);

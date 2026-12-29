@@ -1,10 +1,10 @@
-# Can any single edit satisfy the test?
+# Edit comparison format
 
-This operator tool checks a finite menu of actual outcomes. Use it on **development** results. It does not execute a model or measure what an agent can discover. Keep the reports away from future actors. A menu outcome is only as trustworthy as its source.
+`owh-panel` checks a fixed set of development results. It reads the submitted scores without running the model. Keep the reports separate from future agent inputs.
 
-## One job, one checkpoint
+## Example job
 
-The example has two missed targets and one correct protected answer. Two different changes fix one target each. The only scored change that fixes both also loses the protected answer. A fourth attempt failed. A fifth result is pending.
+All cases in a job use the same checkpoint. In this example, `a` and `b` each fix one target. Edit `c` fixes both but loses protected case `p`. The job also records a failed attempt and a pending result.
 
 ```json
 {

@@ -61,7 +61,7 @@
       panel.hidden = !runs.length && !missing;
       if (runs.length) $('workspace').hidden = missing;
       warning.hidden = !missing;
-      if (missing) warning.textContent = 'Pinned run ' + lock + ' left the display. Waiting for it to return. Choose Auto follow to switch.';
+      if (missing) warning.textContent = 'Pinned run ' + lock + ' is unavailable. Choose Auto follow to switch.';
       const automaticLabel = runs.some(run => run.status === 'running') ? 'Most recent active run' : 'Latest activity';
       const message = missing ? 'Run unavailable' :
         !follow ? (lock ? 'Paused · pinned' : 'Paused') : lock ? 'Pinned · ' + lock : automaticLabel;

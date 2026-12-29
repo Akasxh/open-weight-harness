@@ -48,6 +48,35 @@ class Editor(unittest.TestCase):
     def records(self):
         return [json.loads(line) for line in (self.out / "ledger.jsonl").read_bytes().splitlines()]
 
+    def test_trial_note_distinguishes_losses_from_net_change(self):
+        from wsp_studio.record import tally
+        # One target gain and two protected flips. Total protected hits are unchanged.
+        pairs = [
+            dict(id="t", group="target", before=False, after=True),
+            dict(id="p1", group="protected", before=True, after=False),
+            dict(id="p2", group="protected", before=False, after=True),
+        ]
+        self.assertIn("One protected answer became incorrect", editor._trial_note(tally(pairs)))
+        pairs[1]["after"] = None
+        note = editor._trial_note(tally(pairs))
+        self.assertIn("could not be scored", note)
+        self.assertNotIn("stayed correct", note)
+        pairs[1]["after"] = True
+        self.assertIn("stayed correct", editor._trial_note(tally(pairs)))
+        pairs[1]["before"] = False
+        self.assertIn("No original protected hits", editor._trial_note(tally(pairs)))
+
+    def test_trial_note_tracks_net_hits_and_each_protected_loss(self):
+        from wsp_studio.record import tally
+        pairs = [
+            dict(id="t1", group="target", before=True, after=False),
+            dict(id="t2", group="target", before=False, after=True),
+            dict(id="p1", group="protected", before=True, after=False),
+            dict(id="p2", group="protected", before=True, after=False),
+        ]
+        self.assertEqual(editor._trial_note(tally(pairs)),
+                         "Target hits 1 → 1. 2 protected answers became incorrect.")
+
     def test_two_trials_restore_parent_and_verify_saved_branch(self):
         original = self.task.read_bytes()
         actor = Script(BAD, GOOD, SAVE)

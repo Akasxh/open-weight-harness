@@ -97,9 +97,9 @@ _PAGE = """<!doctype html>
   <span>Handwritten digit lab</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to explore these recorded scores offline.</noscript>
+  <noscript>Enable JavaScript to view digit scores.</noscript>
   <div class="intro">
-    <h1 id="headline">Can a steady score hide a loss?</h1>
+    <h1 id="headline">Digit removal results</h1>
     <p id="summary"></p>
   </div>
   <section class="paper" id="inspect" aria-label="Selected removal" tabindex="-1">
@@ -121,7 +121,7 @@ _PAGE = """<!doctype html>
       <section class="removed" aria-labelledby="trained">
         <h3 id="trained"></h3>
         <div id="training"></div>
-        <p class="hint">Train ID · true digit. Open a grid to see the 64 counts. Each removal starts from the same parent.</p>
+        <p class="hint">Training ID · true digit. Select a grid for all 64 counts. Each removal starts from the same model.</p>
       </section>
       <section class="sample" aria-labelledby="example">
         <div class="row"><h3 id="example"></h3><span id="outcome"></span></div>
@@ -137,7 +137,7 @@ _PAGE = """<!doctype html>
           <summary>All ten scores and exact gaps</summary>
           <div id="raw"></div>
         </details>
-        <button class="text" id="inspect-weight">Explore the weight change</button>
+        <button class="text" id="inspect-weight">View weight changes</button>
       </section>
     </div>
     <section class="strip" aria-labelledby="inspect-title">
@@ -154,13 +154,13 @@ _PAGE = """<!doctype html>
         </div>
       </div>
       <div id="tiles"></div>
-      <p class="hint">Each tile shows a test ID and its true digit. Other changes keep the same correctness
-        but change the winner or tie status. Stable results can still have different scores.</p>
+      <p class="hint">Each tile shows a test ID and its true digit. Other changes affect the winner or tie status but preserve correctness.
+        Stable predictions can still have different scores.</p>
     </section>
   </section>
   <section id="weights" tabindex="-1" aria-labelledby="weight-title">
     <div class="row">
-      <h2 id="weight-title">Which weights moved?</h2>
+      <h2 id="weight-title">Weight changes</h2>
       <label>Score for <select id="digit"></select></label>
     </div>
     <p id="weight-caption"></p>
@@ -174,24 +174,24 @@ _PAGE = """<!doctype html>
         </div>
         <div class="scale"><span>− Negative</span><i></i><span>· Zero</span><i></i><span>+ Positive</span></div>
         <p class="hint" id="bounds"></p>
-        <p class="hint">Darker cells mean larger magnitudes. Select a square on the change map or use arrow keys, then compare that location
-          on all four maps. The initial square contributes the largest absolute change to this test score.</p>
+        <p class="hint">Darker cells show larger absolute values. Select a cell or use arrow keys to compare the same position across maps.
+          The initial cell has the largest absolute contribution to the score change.</p>
       </div>
       <section class="paper detail" aria-label="Weight at the selected location">
         <div class="row"><h3 id="position"></h3><button id="bias">Inspect intercept</button></div>
         <div id="calculation" role="status" aria-atomic="true"></div>
       </section>
     </div>
-    <p class="hint">Weight change is after minus before. For a group removal the measured difference
-      belongs to the whole set. It cannot assign responsibility to an individual training record.</p>
+    <p class="hint">Weight change is after minus before. For a group removal, the change applies to the whole group.
+      It cannot isolate the effect of one training record.</p>
   </section>
   <section id="all" tabindex="-1" aria-labelledby="board-title">
     <div class="row">
       <h2 id="board-title">All 48 requests</h2>
       <button id="first"></button>
     </div>
-    <p>Select a request to inspect it. Gains rise above the line and losses fall below it.
-      Every bar uses the same scale and the same 160 test examples.</p>
+    <p>Select a request for details. Gains appear above the line and losses below it.
+      All bars use the same scale and 160 test examples.</p>
     <div class="key"><span class="loss">− Lost</span><span class="gain">+ Gained</span><span class="masked">Masked loss</span></div>
     <div id="board"></div>
     <div id="rates"></div>
@@ -202,12 +202,12 @@ _PAGE = """<!doctype html>
       The 48 requests share one parent and one test panel. These counts cannot isolate a size effect.</p>
   </section>
   <section class="methods">
-    <h2>Reading the evidence</h2>
+    <h2>Scoring and verification</h2>
     <p>A strict hit needs the true digit to outscore every other digit. Its signed gap is its score minus
       the best rival score. Zero means a tie for first and counts as a miss. The displayed winner breaks
       ties toward the smaller digit. Raw classifier scores are not probabilities.</p>
-    <p>Every displayed candidate was checked against a separate fit using only the retained rows.
-      The report covers complete checks only. It makes no claim about individual writers or data erasure.</p>
+    <p>Each displayed candidate was checked against an independent fit on the retained rows.
+      Only complete checks are shown. These results do not establish data erasure or support claims about individual writers.</p>
     <details>
       <summary>Selected patch and verification differences</summary>
       <p id="errors"></p><code id="hash"></code>
@@ -578,9 +578,9 @@ function report(){
   $('next').disabled=index===47;
   $('totals').replaceChildren(el('strong',correct+' → '+(correct+net)+' / 160 correct'),
     el('span',(l?'−'+l:'0')+' lost','loss'),el('span',delta(g)+' gained','gain'));
-  $('change').textContent=masks(req)?(net?'The total rose despite '+plural(l,'loss','es'):
-    'Equal totals hide '+plural(l,'loss','es')):net<0?'The total fell by '+Math.abs(net):
-    g?'The total rose by '+g:'No strict hits gained or lost';
+  $('change').textContent=masks(req)?(net?'More correct predictions overall despite '+plural(l,'loss','es'):
+    'Unchanged total with '+plural(l,'loss','es')):net<0?'Net decrease in correct predictions · '+Math.abs(net):
+    g?'Net increase in correct predictions · '+g:'No strict hits gained or lost';
   $('badge').className=masks(req)?'masked':l?'loss':g?'gain':'stable';
   $('badge').textContent=req.id+' · '+(masks(req)?'Masked loss':l?'Net loss':g?'Net gain':'No net change');
   $('errors').textContent=req.id+' · Maximum absolute difference from the independent fit. Weights '+
@@ -605,7 +605,7 @@ function scores(){
   };
   table('scores','Top scores and strict true-class gap',['Rank','Before','After'],[
     ['First',leader(a,'winner'),leader(b,'winner')],['Second',leader(a,'second'),leader(b,'second')],
-    ['First tied?',a.tie?'Yes':'No',b.tie?'Yes':'No'],['True gap',signed(a.gap),signed(b.gap)]
+    ['Top-score tie',a.tie?'Yes':'No',b.tie?'Yes':'No'],['True gap',signed(a.gap),signed(b.gap)]
   ]);
   const limit=Math.max(Math.abs(a.gap),Math.abs(b.gap));
   $('gap').replaceChildren();
@@ -624,11 +624,11 @@ function scores(){
   if(limit)ticks.append(el('span',signed(-limit)),el('span',signed(limit)));
   ticks.append(el('span','0','center'));
   $('gap').append(ticks);
-  const message=kind==='loss'?(b.gap===0?'A new tie at the top costs a strict hit.':
+  const message=kind==='loss'?(b.gap===0?'A tie for first replaced a strict hit.':
       'Digit '+b.winner+' now outscores the true '+item.label+'.'):
     kind==='gain'?'The true '+item.label+' now beats every rival.':
-    kind==='other'?'The result changed without changing strict correctness.':
-    b.hit?'The correct digit stays ahead.':'The true digit still lacks a strict lead.';
+    kind==='other'?'The winner or tie status changed. Correctness stayed the same.':
+    b.hit?'The correct digit stays ahead.':'The true digit still has no outright lead.';
   $('explain').textContent=message+' '+(a.winner===b.winner&&(a.tie||b.tie)?
     'The displayed winner stayed the same. ':'')+'The gap is the true score minus the best rival. Zero is a tie.';
   table('raw','Exact scores for test '+item.id,['Digit','Before','After'],
@@ -773,12 +773,11 @@ function rates(title,items){
 }
 function board(){
   const flat=hidden.filter(r=>r.gains.length===r.losses.length).length;
-  $('headline').textContent=hidden.length?hidden.length+' of 48 removals masked prediction losses':
-    'No masked losses across 48 removals';
-  $('summary').textContent=hidden.length?flat+' kept the same score while losing a correct answer and '+
-    (hidden.length-flat)+' improved despite a loss. The first masked loss is '+first.id+'.':
+  $('headline').textContent=hidden.length?hidden.length+' of 48 removals caused new errors without lowering accuracy':
+    'No hidden losses across 48 removals';
+  $('summary').textContent=hidden.length?'Accuracy was unchanged in '+flat+' and higher in '+(hidden.length-flat)+'.':
     first.losses.length?'Every request with losses lowered the total. The first loss is '+first.id+'.':
-    'No request lost a previously correct answer on this test panel.';
+    'Every request retained all previously correct test predictions.';
   $('first').textContent=hidden.length?'First masked loss · '+first.id:first.losses.length?'First loss · '+first.id:'Return to D01';
   $('first').onclick=()=>navigate(first,undefined,undefined,true);
   const totals=[], peak=Math.max(1,...requests.flatMap(r=>[r.losses.length,r.gains.length]));

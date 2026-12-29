@@ -102,6 +102,24 @@ def _metadata(actor, key, default):
     return default
 
 
+def _trial_note(counts):
+    """Describe the same paired counts in the controller without exposing private IDs."""
+    target, protected = (counts["groups"][k] for k in ("target", "protected"))
+    before, after = target["before_correct"], target["after_correct"]
+    parts = [f"Target hits {before} → {after}."]
+    lost = protected["lost"]
+    if lost:
+        parts.append("One protected answer became incorrect." if lost == 1 else
+                     f"{lost} protected answers became incorrect.")
+    elif not protected["before_correct"]:
+        parts.append("No original protected hits to check.")
+    elif not protected["invalid"]:
+        parts.append("All previously correct protected answers stayed correct.")
+    if counts["total"]["invalid"]:
+        parts.append("Some rows could not be scored.")
+    return " ".join(parts)
+
+
 class _Driver:
     def __init__(self, actor, source, ledger, view):
         self.actor, self.source, self.ledger, self.view = actor, source, ledger, view
@@ -208,8 +226,8 @@ class _Driver:
                       for i, b, a in pairs]
             counts = result["counts"]["groups"]
             self.view.emit(
-                "score", f"Trial {len(self.trials)} " + ("qualifies" if result["eligible"] else "misses the gate"),
-                "The host scores every row against the untouched original. Only this trial is pending.",
+                "score", f"Trial {len(self.trials)} " + ("passed checks" if result["eligible"] else "failed checks"),
+                _trial_note(result["counts"]),
                 tags={"comparison": "Original → pending", "Host": state["id"]},
                 metrics={"Target gains": counts["target"]["fixed"], "Target losses": counts["target"]["lost"],
                          "Protected losses": counts["protected"]["lost"]},
@@ -224,9 +242,9 @@ def _execute(out, actor, source, task):
     turns = (len(task.weight) + 31) // 32 + (len(task.x) + 31) // 32 + 5
     session = EditorSession(file, root=root, out=operator, tries=2, turns=turns, cells=2,
                             scripted=source == "scripted")
-    view = Run(root, task="editor", kind="Controller", title="Follow the editing decisions",
+    view = Run(root, task="editor", kind="Controller", title="Classifier edits",
                actor=_SOURCES[source], model="Public linear head",
-               goal="At most two distinct trials and three actor calls. The scoring host decides whether to save.")
+               goal="Up to two trials and three calls. The host verifies the edit before saving.")
     with _private(out / "ledger.jsonl") as ledger:
         driver = _Driver(actor, source, ledger, view)
         identity = _metadata(actor, "identity", {})
@@ -238,8 +256,8 @@ def _execute(out, actor, source, task):
                 host_id = session.state["id"]
                 driver.log("host", id=host_id, head=session.state["head"])
                 view.emit("open", "Read the original head and public rows",
-                          "All trials start from this parent. A new trial discards the pending one. "
-                          "Token totals exclude calls explicitly marked unknown.",
+                          "Each trial starts from the original weights and replaces the pending trial. "
+                          "Token totals exclude unknown counts.",
                           tags={"Host": host_id, "Source": _SOURCES[source]})
                 final = driver.drive(session)
             verified = host.check(file, operator, root)
@@ -269,7 +287,7 @@ def _execute(out, actor, source, task):
             costs.update(event["cost"])
         messages = {
             "saved": "Host verified the saved head and inverse patch.",
-            "held": "The pending candidate failed the host gate. No export.",
+            "held": "The pending edit failed the host checks. Nothing was exported.",
             "abstained": "The actor explicitly ended without saving.",
             "failed": "The session stopped without a verified decision. Withhold any artifacts.",
         }

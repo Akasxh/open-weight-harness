@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `mcp` extra
 
-Use one local process per session. The operator chooses a **review**, **edit** or **scope** profile. The client can see only that profile's tools. The server reads and writes MCP over stdio and needs no API key. Bring a compatible client and manage its provider cost and permissions separately.
+Run one local stdio server per session. Choose a [profile](../README.md#python-and-mcp) to limit the tools a client can call. The server needs no API key. Manage client permissions and provider costs separately.
 
 ## Install and start
 
@@ -10,7 +10,7 @@ Start beside the Open Weight Harness wheel. Use a fresh Python 3.12 environment 
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python './open_weight_harness-1.1.0-py3-none-any.whl[mcp]'
+uv pip install --python .venv/bin/python './open_weight_harness-1.1.1-py3-none-any.whl[mcp]'
 . .venv/bin/activate
 umask 077
 owh host-sample classifier.json
@@ -33,9 +33,9 @@ For a client that accepts an `mcpServers` object, substitute absolute paths. The
 
 Choose a **new** output folder per attempt. Disable client reconnect for edit and scope. Losing the connection may leave a spent attempt. Never retry an uncertain write. Close the client once the terminal decision is recorded. `--watch` on edit and scope opens a read-only observer while the process is alive. Use a trusted computer. A loopback port is visible to other local processes. Selecting tools does not restrict any shell or filesystem access granted to the client elsewhere.
 
-## One edit
+## Edit a classifier
 
-Give an editor the following task. The MCP tools retain their `owh_` names.
+Give the editor a task with an explicit stopping rule.
 
 > Improve the target without losing any previously correct protected example. Use owh_status, then inspect rows and weights. Keep the latest parent token after every operation, including charged failures. Test a replacement. Check every changed row. Retain only an eligible candidate. If needed, roll back. Finish explicitly before running out of turns. Report the actual final decision and verification.
 

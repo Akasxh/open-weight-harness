@@ -222,7 +222,7 @@ code{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
 <main class="wrap">
 <div class="intro">
 <div><h1>Attention head sensitivity</h1>
-<p>How does removing one head change the probability of a token on its first and repeated appearances?</p></div>
+<p>Compare token probabilities on first and repeated appearances with one attention head disabled.</p></div>
 <div id="coverage"></div>
 </div>
 <div class="surface duo">
@@ -232,17 +232,17 @@ code{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
 <div class="axis">Query head</div>
 <div class="grid-scroll"><div id="matrix" aria-label="Layers by query heads"></div></div>
 <div class="scale"><span id="low"></span><span id="bar"></span><span id="high"></span></div>
-<p class="hint">Darker cells indicate larger magnitudes. + and − show the sign. A centered dot means zero.</p>
-<div class="legend"><i class="marker"></i>Corner dot = physically tested. Select a cell to inspect it.</div>
+<p class="hint">Darker cells show larger absolute values. + and − show the sign. A centered dot means zero.</p>
+<div class="legend"><i class="marker"></i>A corner dot marks a tested head. Select a cell for details.</div>
 <div id="inspect" aria-live="polite"><div class="line"><strong id="cell-title"></strong><span id="cell-score"></span></div>
 <p id="cell-description"></p></div>
 </section>
 <section aria-labelledby="physical-heading">
-<div class="line"><h2 id="physical-heading">Physical ablation</h2><select id="policy" aria-label="Nominating policy"></select></div>
+<div class="line"><h2 id="physical-heading">Head ablation results</h2><select id="policy" aria-label="Head selection rule"></select></div>
 <p class="hint" id="nomination"></p>
-<div class="filters" id="families" aria-label="Filter physical measurements"></div>
-<div id="unmeasured" hidden>This head has a calibration score only. No physical effect was measured.
-<button id="return">Show gradient nominee</button></div>
+<div class="filters" id="families" aria-label="Filter measured results"></div>
+<div id="unmeasured" hidden>Only the calibration score is available. This head was not tested.
+<button id="return">Show head selected by gradient</button></div>
 <div id="measured">
 <figure><div class="small">Repeat drop (nats)</div>
 <div id="chart"><canvas aria-hidden="true"></canvas><div id="points"></div></div>
@@ -255,10 +255,10 @@ code{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
 </section>
 </div>
 <section class="surface" aria-labelledby="compare-heading">
-<div class="line"><h2 id="compare-heading">Six nominations</h2><span class="small family-label"></span></div>
-<p class="hint">Contrast is repeat drop minus absolute first-use change. Predictions use the gradient estimate on all calibration pairs, regardless of which rule selected the head. Measurements use the selected test pairs. All changes are in nats.</p>
+<div class="line"><h2 id="compare-heading">Six head selection rules</h2><span class="small family-label"></span></div>
+<p class="hint">Contrast is the repeat drop minus the absolute change on first use. All rules use gradient estimates from the full calibration set for predictions. Measurements use the selected test pairs. Units are nats.</p>
 <table id="policies"><thead><tr><th>Rule</th><th>Layer / head</th><th>Predicted contrast</th><th>Measured contrast</th><th>Mean repeat</th><th>Max |first|</th><th>Above line</th><th>Top-1 flips <br>first / repeat</th></tr></thead><tbody></tbody></table>
-<p class="hint">Two rules selecting the same head share a measurement. A flip means the highest-scoring token changed. It can occur in either direction.</p>
+<p class="hint">Rules that select the same head share a measurement. A flip means the highest-scoring token changed in either direction.</p>
 </section>
 <section class="surface" id="pair-section" aria-labelledby="pairs-heading">
 <div class="line"><h2 id="pairs-heading">Matched pairs</h2><div id="pair-filter" class="filters"></div></div>
@@ -266,12 +266,12 @@ code{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
 <table id="pairs"><thead><tr><th>Pair</th><th>Family</th><th>First drop</th><th>Repeat drop</th><th>Contrast</th><th>Top-1 changed</th></tr></thead><tbody></tbody></table>
 </section>
 <footer>
-<p>Each drop is the original target log probability minus its value with one head’s output columns zeroed at every position. A positive drop means a lower target probability. Negative values mean a higher probability.</p>
+<p>Each drop is the original target log probability minus the value after zeroing one head’s output columns at every position. Positive values mean the probability fell. Negative values mean it rose.</p>
 <p>These measurements describe the supplied pairs. They do not establish a copying mechanism or predict behavior on other inputs.</p>
 <p id="dimensions"></p><p>Model state SHA-256 <code id="digest"></code></p>
 </footer>
 </main>
-<noscript>This local report needs JavaScript to draw its charts.</noscript>
+<noscript>Enable JavaScript to view the charts.</noscript>
 <script>__SCRIPT__</script>
 </body></html>
 """
@@ -325,7 +325,7 @@ for(const rule of rules){
 $('#policy').add(new Option('Untested head',''));
 $('#policy').lastChild.disabled=true;
 $('#model').textContent=(data.architecture==='gpt_neox'?'GPT-NeoX':'Qwen2')+' · '+data.layers+' layers · '+data.query_heads+' heads per layer';
-$('#coverage').append(make('strong',sites.size+' of '+(data.query_heads*data.layers)+' heads tested '),make('span','Six policies · '+data.effects.gradient.length+' matched pairs'));
+$('#coverage').append(make('strong',sites.size+' of '+(data.query_heads*data.layers)+' heads tested '),make('span','Six rules · '+data.effects.gradient.length+' matched pairs'));
 $('#dimensions').textContent='Query head width '+data.head_dim+' · Vocabulary '+data.vocab.toLocaleString('en-US')+' · Layer and head indices start at zero.';
 $('#digest').textContent=data.state_sha256;
 
@@ -334,7 +334,7 @@ function describe(k){
   const choices=sites.get(k);
   $('#cell-title').textContent=loc(l,h);
   $('#cell-score').textContent=names[metric]+' '+signed(data.maps[metric][l][h]);
-  $('#cell-description').textContent=choices?'Nominated by '+ruleList(choices)+'.':'Calibration only. No physical test.';
+  $('#cell-description').textContent=choices?'Selected by '+ruleList(choices)+'.':'Calibration only. Head untested.';
 }
 function heatmap(){
   const matrix=$('#matrix'), values=data.maps[metric].flat();
@@ -399,7 +399,7 @@ function filters(id){
 }
 function pairRead(row){
   const target=$('#pair-read');
-  const formatted=row?'First '+signed(row.first_drop)+' · Repeat '+signed(row.repeat_drop)+' · Contrast '+signed(row.selective)+' · Top-1 changed on '+flips(row).toLowerCase()+'.':'Choose a point to read both changes and top-1 flips.';
+  const formatted=row?'First '+signed(row.first_drop)+' · Repeat '+signed(row.repeat_drop)+' · Contrast '+signed(row.selective)+' · Top-1 changed on '+flips(row).toLowerCase()+'.':'Select a point for both changes and top-1 flips.';
   target.replaceChildren();
   if(row)target.append(make('strong',labels[row.family]+' '+row.pair+' · '));
   target.append(formatted);
@@ -519,9 +519,9 @@ function details(){
   }
   const stats=$('#stats');stats.replaceChildren();
   const firstAbs=rows.reduce((sum,r)=>sum+Math.abs(r.first_drop)/rows.length,0);
-  $('#estimates').textContent='Calibration estimated a mean absolute first-use change of '+number(p.calibration.first_abs)
-    +' and mean repeat drop of '+signed(p.calibration.repeat)+'. The selected test pairs measured '
-    +number(firstAbs)+' and '+signed(average(rows,'repeat_drop'))+' nats, respectively.';
+  $('#estimates').textContent='Mean absolute change on first use and mean repeat drop (nats). Calibration '+number(p.calibration.first_abs)
+    +' and '+signed(p.calibration.repeat)+'. Test pairs '
+    +number(firstAbs)+' and '+signed(average(rows,'repeat_drop'))+'.';
   for(const [name,value] of [
     ['Predicted contrast',signed(p.calibration.selective)],['Measured contrast',signed(average(rows,'selective'))],
     ['Above diagonal',above(rows)],['Top-1 flips',changes(rows).reduce((a,b)=>a+b,0)+' / '+(2*rows.length)]]){

@@ -84,10 +84,10 @@ def run(source, out, *, watch=False):
     with _watch(display, watch) as thread:
         with Run(display,task="pipeline",run_id="pipeline",title="Refit the complete classifier",
                  model="Standardizer + ridge",actor="Controlled diagnostic",kind="Diagnostic",
-                 goal="Which training statistics, score functions and predictions differ after deletion?") as trace:
+                 goal="Compare preprocessing, scores and predictions after row removal.") as trace:
             result = model.evaluate(data,data["requests"][0],data["features"],out/"heads.json",trace)
             model.write(out/"audit.json",canonical(_observations(result))+b"\n")
-            page = render(dict(title="What survives a deletion?",cases=[result["case"]],
+            page = render(dict(title="Refit after deletion",cases=[result["case"]],
                                attribution="Local CSV. Scripted diagnostic. No authorization to deploy."))
             model.write(out/"report.html",page.encode("utf-8"))
         export(display,out/"timeline.html")

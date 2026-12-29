@@ -309,7 +309,7 @@ def run_lab(model, tokenizer, *, tokens, prompts, root, run_id=None, show_tokens
     root = _outputs(root, run_id, report)
     with _dedicated(model), torch.no_grad(), torch.autocast(device_type="cpu", enabled=False):
         a, b, batch = _prepare(torch, model, tokenizer, tokens, prompts)
-        with Run(root, task="swap-lab", title="Does the input embedding change the winner?",
+        with Run(root, task="swap-lab", title="Token predictions after an embedding swap",
                  model="Local causal LM", actor="Script", kind="Local",
                  goal="Compare a two-column forecast with output-only and shared vocabulary swaps.",
                  run_id=run_id) as run:

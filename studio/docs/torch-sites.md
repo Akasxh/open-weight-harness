@@ -34,7 +34,7 @@ recipient = Branch(2).eval()
 source = Branch(3).eval()
 suffix = torch.arange(4)[None, :] >= torch.tensor([2, 3])[:, None]
 
-with Run(Path("owh-demo"), task="sites", title="Which positions changed?",
+with Run(Path("owh-demo"), task="sites", title="Activation changes by position",
          model="Two-feature branch", actor="Script", kind="Fixture",
          goal="Check a per-row suffix intervention.") as run:
     args = dict(inputs=inputs, sites=sites, row_ids=rows, run=run)

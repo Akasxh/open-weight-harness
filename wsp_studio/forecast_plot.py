@@ -108,24 +108,24 @@ _PAGE = """<!doctype html>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to explore the recorded measurements.</noscript>
+  <noscript>Enable JavaScript to view the recorded measurements.</noscript>
   <div class="intro">
     <div id="scope"></div>
-    <h1 id="headline">Did the forecast hold up?</h1>
+    <h1 id="headline">Forecast and replay</h1>
     <p id="summary"></p>
-    <p>A pass requires at least two net target gains, every previous target hit retained and all five protected winners unchanged.</p>
+    <p>To pass, an edit must gain at least two target hits, keep all prior target hits and preserve all five protected winners.</p>
   </div>
   <div id="kinds" role="group" aria-label="Jump to the next edit in a category"></div>
   <div class="columns">
     <section id="overview" aria-labelledby="overview-title">
       <div class="row"><h2 id="overview-title">All edits</h2><span id="total"></span></div>
-      <p>Cells show forecast → measured net target gain. Choose a cell or use the counts above to cycle through a group.</p>
+      <p>Each cell shows net target gains, forecast → measured. Select a cell or a count to inspect an edit.</p>
       <div id="matrix"></div>
-      <p class="hint">T1–T3 choose the target anchor. R uses its raw activation. O removes the component along the mean of the protected activations when possible.</p>
+      <p class="hint">T1–T3 identify the target anchor. R uses its raw activation. O removes the component along the mean protected activation when possible.</p>
       <details>
-        <summary>Compare the two recipes</summary>
+        <summary>Compare edit methods</summary>
         <div id="recipes"></div>
-        <p class="hint">Each job contributes three anchors per recipe. O can fall back to R. Matching edits still count as separate menu entries.</p>
+        <p class="hint">Each method uses three anchors per job. O can fall back to R. Identical edits count separately.</p>
       </details>
     </section>
     <section class="paper" id="inspect" tabindex="-1" aria-labelledby="selection">
@@ -163,16 +163,15 @@ _PAGE = """<!doctype html>
     </section>
   </div>
   <details class="method">
-    <summary>How to read the replay</summary>
-    <p>The viewer opens on the first disagreement when there is one. Margin plots share a scale within each job.
-      Each candidate starts from the same original weights for its job. The forecast estimates the final token scores
-      while holding later computation and the final normalization denominator fixed. Physical replay measures a new
-      forward pass after the down-projection edit. Only the recorded physical result decides eligibility.</p>
+    <summary>Forecast assumptions and pass criteria</summary>
+    <p>Each job uses one set of starting weights and a common margin scale. The forecast holds later computation
+      and the final normalization denominator fixed. Replay measures a new forward pass after the down-projection edit.
+      Only the recorded replay determines eligibility.</p>
     <p>A margin is the reference logit minus its strongest alternative across the vocabulary. At zero, the
       recorded winner resolves the tie. A protected flip means the original winner changed, regardless of the
       alternative’s quality. These checks cover only the eight supplied rows per job.</p>
-    <p>Counts describe candidate edits, including any duplicates. A pass establishes eligibility for this check.
-      It does not certify a saved checkpoint, other model behavior or an editor’s ability to choose a candidate.</p>
+    <p>Counts include duplicate edits. A pass applies only to these rows. It does not certify a saved checkpoint,
+      behavior on other inputs or an editor’s ability to select an edit.</p>
   </details>
   <footer class="row"><span>Open Weight Harness · Forecast check</span><span>Numeric results only</span></footer>
 </main>
@@ -365,10 +364,10 @@ const $=id=>document.getElementById(id);
 const {jobs,counts}=JSON.parse($('evidence').textContent);
 const names=['T1R','T1O','T2R','T2O','T3R','T3O'];
 const kinds={
-  held:['✓','Held up','Pass → pass'],
-  false:['!','False safe','Pass → fail'],
-  missed:['◇','Missed','Fail → pass'],
-  neither:['·','Neither','Fail → fail']
+  held:['✓','Both pass','Pass → pass'],
+  false:['!','False pass','Pass → fail'],
+  missed:['◇','Missed pass','Fail → pass'],
+  neither:['·','Both fail','Fail → fail']
 };
 const all=jobs.flatMap(job=>job.candidates);
 const el=(tag,cls='',text)=>{
@@ -396,9 +395,8 @@ function overview(){
   const forecast=counts.held+counts.false, passed=counts.held+counts.missed;
   const n=jobs.filter(j=>j.candidates.some(c=>c.actual.eligible)).length;
   $('scope').textContent='Forecast check · '+word(jobs.length,'job')+' · 6 edits each';
-  $('headline').textContent=forecast===0?'No edit was forecast to pass':
-    forecast===1?(counts.held?'The single projected pass held up':'The single projected pass fell short'):
-    counts.held+' of '+forecast+' forecast passes held up';
+  $('headline').textContent=forecast===0?'No edits were predicted to pass':
+    'Replay confirmed '+counts.held+' of '+forecast+' predicted '+(forecast===1?'pass':'passes');
   const scope=jobs.length===1?' in this job':(passed?' in '+n+' of ':' across ')+jobs.length+' jobs';
   const exact=all.filter(c=>c.predicted.gain===c.actual.gain).length;
   $('summary').textContent='Replay found '+(passed?word(passed,'qualifying edit'):'no qualifying edits')+scope+
@@ -410,7 +408,7 @@ function overview(){
     label.append(el('small','',desc));
     b.append(el('b','',counts[k]),label);
     b.disabled=!counts[k];
-    b.title=counts[k]?'Jump to next '+name.toLowerCase()+' edit':name;
+    b.title=counts[k]?'Next edit · '+name:name;
     b.setAttribute('aria-label',name+', '+counts[k]+'. '+desc+'. '+(b.disabled?'':'Jump to next.'));
     b.onclick=()=>{
       for(let j=1;j<=all.length;j++){
@@ -448,7 +446,7 @@ function overview(){
     $('choices').append(b);
   });
   const table=el('table'), top=el('thead'), tr=el('tr'), body=el('tbody');
-  for(const label of ['Key','Edits','Held','False safe','Missed','Neither'])tr.append(el('th','',label));
+  for(const label of ['Key','Edits','Both pass','False pass','Missed pass','Both fail'])tr.append(el('th','',label));
   top.append(tr);
   for(const [i,label] of ['Raw','O'].entries()){
     const items=all.filter((_,j)=>j%2===i);
@@ -481,7 +479,7 @@ function select(n,focus=false){
     return m;
   };
   $('change').replaceChildren(metric('Cells changed',c.changed.toLocaleString('en-US')),
-    metric('L2 of change',norm(c.l2)),metric('L2 / original L2',norm(c.relative)));
+    metric('L2 norm of change',norm(c.l2)),metric('L2 / original L2',norm(c.relative)));
   const compare=c.actual.hits;
   row=compare.findIndex((h,k)=>h!==c.predicted.hits[k]);
   if(row<0)row=Math.max(0,compare.findIndex((h,k)=>h!==job.baseline.hits[k]));
@@ -531,7 +529,7 @@ function chart(job,c){
     for(const b of $('margins').children)b.setAttribute('aria-pressed',+b.dataset.row===row);
     const [orig,pred,actual]=series.map(s=>s.hits[i]);
     const status=orig?(actual?'Kept':'Lost'):actual?'Gained':'Still missed';
-    const verdict=pred===actual?'Forecast agreed':'Forecast disagreed';
+    const verdict=pred===actual?'Hit status matched forecast':'Hit status differed from forecast';
     const exact=series.map(s=>net(s.margins[i]));
     $('detail').replaceChildren(el('strong','',rowName(i)+' · '+status+' · '+verdict),
       el('p','','Original '+exact[0]+' · Forecast '+exact[1]+' · Edited '+exact[2]+'.'+

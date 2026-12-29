@@ -2,9 +2,9 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use a local NumPy bundle of fixed features and one-hot class targets. Open Weight Harness fits a full head, removes the contributions of selected training rows, then checks that result against an independent fit using the retained rows alone. The original bundle stays intact.
+Supply a local NumPy bundle of fixed features and one-hot class targets. Open Weight Harness fits a ridge classifier, subtracts selected rows’ contributions and compares the result with an independent fit on retained rows. The original bundle stays intact.
 
-For a saved head you can check again in a separate process, use [verified removal](removal.md) with the same bundle. This guide compares the methods that produce the candidate.
+To save the classifier and check it in a separate process, pass the same bundle to [verified removal](removal.md).
 
 ## Try the example
 

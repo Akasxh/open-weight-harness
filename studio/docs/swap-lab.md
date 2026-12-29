@@ -4,7 +4,7 @@
 
 Compare two temporary edits to a pair of token rows. **Output-only** exchanges the scores that a fixed hidden state would produce. **Shared** preserves any existing tie between input and output weights. On a tied model it can change the hidden state as well, so a third token can win.
 
-The lab uses a model and tokenizer you already have. It writes a live Open Weight Harness stream, two small [swap recipes](vocabulary.md) and, if requested, a self-contained report. It saves no modified checkpoint.
+Use your local model and tokenizer. The lab writes a live stream and two small [swap recipes](vocabulary.md), with an optional self-contained report. It saves no modified checkpoint.
 
 ## Run from the command line
 
@@ -16,7 +16,7 @@ To follow the experiment in a browser, start the existing viewer in a second ter
 mkdir swap-display && owh view --root swap-display --port 0
 ```
 
-Open the loopback address it prints. In the first terminal, run the following example with your local snapshot.
+Open the printed loopback address. In the first terminal, run the example with your local snapshot.
 
 ```sh
 OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 owh swap-lab \

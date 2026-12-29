@@ -2,9 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use `owh solve` to search a linear classifier on your own labeled rows.
-The solver is a deterministic Python script. It runs locally, requires NumPy
-and makes no model calls.
+`owh solve` searches for a one- or two-cell edit to a linear classifier on your labeled rows. The deterministic Python solver runs locally with NumPy and makes no model calls.
 
 ## Try the four-row example
 

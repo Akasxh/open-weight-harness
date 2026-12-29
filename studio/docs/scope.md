@@ -1,14 +1,14 @@
-# Decide exactly which training examples to remove
+# Check which training IDs a request covers
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-In the fictional greenhouse case, two vendors supplied the same cactus question. Grove also supplied an unrelated care instruction. A request for Grove’s inventory question and clay pot question should remove C and E. Removing a text match from the other vendor or every message from Grove would change the wrong records.
+The sample request covers records `C` and `E`. Matching by text also selects `B`, a copy of `E` from another source. Matching by source also selects `H`, an unrelated record.
 
-The tool separates **permission**, **a reproducible classifier refit** and **what happens to protected predictions**. All three matter. An ID can be removed from this fit while an identical example remains active. A request can be fulfilled correctly while some unrelated decisions get worse.
+Check the operator’s permission, reproduce the classifier refit and review protected predictions separately. Removing an ID can leave a copy in the fit, and an authorized refit can still introduce errors.
 
 ## Run the example
 
-In a private, empty working directory with Open Weight Harness installed, issue an operator approval for the example. In real use, check the exact case and establish authority independently of the editor. The preview shows only eligible records. Review the full input privately, including its four retained records and eight additional checks.
+Use a private, empty working directory with Open Weight Harness installed. Before granting approval, verify the case and your authority independently of the editor. The preview shows only eligible records. Review the full input privately, including four retained records and eight additional checks.
 
 ```sh
 set -e

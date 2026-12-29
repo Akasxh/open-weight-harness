@@ -70,9 +70,9 @@ def run(source, out, model_dir, *, watch=False):
     import torch
     torch.set_num_threads(1)
     with _watch(display,watch) as observer:
-        with Run(display, task="forecast", title="Which weight edit keeps the other answers?",
+        with Run(display, task="forecast", title="Rank-one edit forecasts",
                  model="Local Qwen2 · CPU FP32", actor="Deterministic rank-one diagnostics",
-                 kind="Diagnostic",goal="Compare frozen forecasts with physical edits and cold replay.") as view:
+                 kind="Diagnostic",goal="Compare predicted effects with applied edits and a fresh replay.") as view:
             report = forecast.run(lambda:swap_lab.load_local(model_dir),jobs,out/"private",view)
             totals = forecast.check_report(report)
         report_hash = save(out/"report.json",report)

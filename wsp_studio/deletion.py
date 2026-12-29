@@ -183,7 +183,7 @@ def evaluate(file, *, output, root=None, penalty=1.0):
         raise ValueError("penalty must be positive and finite") from exc
     x, y, ids, probes, groups, truth, sizes = _prepare(_load(file))
     manager = nullcontext() if root is None else Run(
-        root, task="unlearn", title="Does row subtraction reproduce retraining?",
+        root, task="unlearn", title="Row subtraction and retraining",
         model="Fixed-feature ridge classifier", actor="NumPy", kind="Local data",
         goal="Check weights, scores and predicted classes against a retain-only refit.")
     arms = {}

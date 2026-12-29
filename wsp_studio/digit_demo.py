@@ -203,9 +203,9 @@ def produce(archive, out, *, observer=None):
             observer.charge(key,stage,**cost)
         work.update(cost)
 
-    with Run(folder/"display", run_id="digits", title="What changed after removing training rows?",
+    with Run(folder/"display", run_id="digits", title="Digit classifier after row removal",
              task="removal", model="65 × 10 ridge classifier", actor="Row subtraction",
-             kind="Scripted", goal="Check the saved classifier and expose every new error.") as trace:
+             kind="Scripted", goal="Check the saved classifier for new errors.") as trace:
         bill("source", "read", source_rows=5620)
         inputs = digit_data.load(archive)
         groups = digit_data.groups(inputs[0])

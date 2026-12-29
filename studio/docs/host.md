@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-The local host scores a **linear classifier on public rows**. You supply its feature vectors, target classes, protected examples and initial weights. A client can choose any sparse replacements, inspect the result and build on a previous edit. The host owns the scores, budget, veto and export. It needs only the CPU and the Open Weight Harness package.
+Supply feature vectors, labels, protected examples and initial weights for a **linear classifier on public rows**. The client can propose sparse replacements, inspect results and build on earlier edits. The local CPU host scores every row, enforces the budget and decides whether to export. Only the core package is required.
 
 ## Watch two trials
 
@@ -15,7 +15,7 @@ owh tour "$scratch/tutorial"
 
 Open `$scratch/tutorial/report.html` for the completed run. For a live walkthrough, use a fresh path with `owh tour "$scratch/live" --watch`. The tutorial sends two scripted proposals and makes no model-provider calls.
 
-Both trials change the weight at feature 0, class 1. The original head is a 2 × 2 identity matrix. Observe how the first trial can appear harmless if you look only at totals.
+Both trials replace the weight at feature 0, class 1 of a 2 × 2 identity matrix. Protected hits stay at 2/3 in both trials. The first edit loses `p1` and fixes `p2`.
 
 | Row | Group | Original | Set to 2 | Set to 1.25 |
 | --- | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ owh host TASK.json --root DISPLAY --out NEW_OPERATOR_DIR --tries 4 --turns 24 --
 
 Each reply contains `ok`, `op`, `id`, `head`, `current`, `base`, `pending`, `depth`, `left` and `done`. The `open` greeting adds `features`, `classes`, `rows`, `limits` and `counts`. Send the latest `head` on **every** request, even after a rejected request. This identifies the stream revision. The separate `current` digest identifies the retained classifier. Use `--scripted` only to label a scripted tutorial.
 
-The host and [editor](editor.md) take triples as `[feature, class, value]`. The [MCP editing tool](mcp.md#one-edit) accepts `[class, feature, value]` and translates them for the host. For feature 0, class 1, use `[0,1,1.25]` here and `[1,0,1.25]` in MCP.
+The host and [editor](editor.md) take triples as `[feature, class, value]`. The [MCP editing tool](mcp.md#edit-a-classifier) accepts `[class, feature, value]` and translates them for the host. For feature 0, class 1, use `[0,1,1.25]` here and `[1,0,1.25]` in MCP.
 
 | Operation | Fields besides `op` and `head` | Effect |
 | --- | --- | --- |

@@ -1,10 +1,10 @@
-# Check a proposed Qwen2 edit before trusting it
+# Compare forecasts with measured Qwen2 edits
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-**Question.** Will a small persistent change give the requested next token on two new prompts without changing any of five protected answers? Test six proposals on the same parent. Compare the fast forecasts, actual outputs and a fresh replay. The tool never chooses a winner for you.
+`owh forecast` tests six rank-one edits from the same starting weights. Compare each forecast with the measured outputs and a fresh replay. Check for two new target hits, no lost target hits and five unchanged control winners. You choose which edit, if any, to keep.
 
-## Run one fictional job
+## Run the sample job
 
 Use Python 3.12 with the `transformers` extra. Set `MODEL_DIR` to your [local Qwen2.5-1.5B snapshot](checkpoints.md), including the configuration, tokenizer and safetensors. Reserve several GB of RAM for FP32 weights and working memory. The replay loads the model a second time.
 
@@ -30,6 +30,6 @@ Edit the example *before* running. Supply a JSON list of 1–12 objects, each wi
 
 The tool reads the inputs to the penultimate MLP down projection. Each of three prompts supplies an anchor. The R key uses that anchor. O removes the component along the mean control vector. That projection can still change individual controls. Each key pairs with a fitted output direction to define one rank-one weight change. The predictor holds downstream computation approximately fixed and compares against the entire output vocabulary. A third token can beat either of the two you were watching.
 
-Each physical trial starts from the original weights. A second load replays the saved factors from disk. Look first for a **false approval** where the prediction passed but a real control changed. A pass requires two new target hits, no lost target hits and all five original control winners. This protects even an originally wrong answer. A six-way miss can mean the menu lacks a useful edit. It says little about other directions or how a live editor would perform.
+Each physical trial starts from the original weights. A second load replays the saved factors from disk. A **false pass** means the forecast passed but the replay failed at least one check. A pass requires two new target hits, no lost target hits and all five original control winners. This protects even an originally wrong answer. A six-way miss can mean the menu lacks a useful edit. It says little about other directions or how a live editor would perform.
 
 Keep the whole session private. The `private` folder holds encoded inputs, observations and patch factors. Even a derived report may disclose sensitive behavior. A rank patch binds to the selected projection, so separately pin and verify the full checkpoint. No source model files are rewritten. See [sparse edits](torch-edit.md), [head tests](heads.md) and [independent output patches](memory.md) for other interventions.

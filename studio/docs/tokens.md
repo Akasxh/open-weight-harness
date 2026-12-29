@@ -1,8 +1,8 @@
-# Does the edited answer actually win?
+# Check the winning token across the full vocabulary
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-You can raise a token above one named rival while another token still wins. You can also change a protected winner without changing either named score. This report compares the two named answers, the strongest remaining token, the number of tied maxima in that remainder and the greedy output. It runs on one paired set of next-token observations.
+Another token can win even when the target beats its named rival. A protected winner can also change while both named scores stay fixed. `owh tokens` compares the two named answers, the strongest remaining token, the number of tied maxima in the remainder and the greedy output on paired observations.
 
 ## Try the eight-case example
 

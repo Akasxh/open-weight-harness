@@ -1,10 +1,10 @@
-# Which attention head should I test?
+# Rank and test attention heads
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Run a real weight intervention after inspecting an activation map. Open Weight Harness ranks query heads, temporarily removes the output of each nominated head, saves six reversible patches and checks them on a second local load. No editor is required.
+`owh heads` ranks query heads, temporarily zeros each nominated head’s output and saves six reversible patches. It checks every patch on a second local load. No editor is required.
 
-## Try the interface
+## Run the sample pairs
 
 Install the Open Weight Harness wheel with the `transformers` extra. Use a trusted local GPT-NeoX or Qwen2 causal LM in Hugging Face safetensors format. This workflow uses eager attention and CPU float32. A 1.5B model needs over 6 GB in parameters alone plus the graph and loader overhead. Use a dedicated Python process and a new output directory.
 

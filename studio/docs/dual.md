@@ -2,9 +2,9 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Run one [routing case](tags.md) on two different local GPT-NeoX or Qwen2 snapshots. Each process fits its own seven-row output adapter and checks every revision again after reloading. Open Weight Harness shows whether the **same request** preserves the checked behaviors on both. Do not transfer the patch bytes or compare raw token numbers across checkpoints.
+Run one [routing case](tags.md) on two different local GPT-NeoX or Qwen2 snapshots. Each process fits a separate seven-row output adapter and checks every revision after reloading. Compare the answers each model preserves. Do not transfer patches or compare raw token IDs across checkpoints.
 
-## Try it locally
+## Run a paired comparison
 
 Install the `transformers` extra. Set `LEFT` and `RIGHT` to your two [local snapshot directories](checkpoints.md). The example verifies Pythia-70m and Qwen2.5-1.5B before launching the comparison. To use other compatible snapshots, supply their paths directly and update both labels. These commands never download models.
 

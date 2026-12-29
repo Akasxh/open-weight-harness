@@ -2,18 +2,18 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Choose who can attest to the numbers before connecting the model.
+The classifier host scores edits directly. External tools can log their own grades as **Self-reported**.
 
 | Source | What you provide | What Open Weight Harness establishes |
 |---|---|---|
-| [Classifier host](host.md) | Public task, fixed budget and a client that chooses actions | The local host scores and replays real edits on all assigned rows. It owns the veto and saved files. |
+| [Classifier host](host.md) | Public task, fixed budget and a client that chooses actions | The host scores and replays edits on every row and decides whether to save. |
 | [PyTorch](torch-edit.md) or [interventions](torch-sites.md) | Trusted Python driver with an existing in-memory model | The adapter measures the specified operation. You design the grader and comparison. |
 | `ObservedSession` | Open Weight Harness’s `sdk` extra and a pinned Pythia-70m snapshot | SDK trace, adjacent swap, cache accounting and restoration. |
 | `agent` JSON logging | External experiment with its own execution and scoring | The client describes its activity. The UI labels those events **Self-reported**. |
 
-## First live integration
+## Watch a scripted callback
 
-After installing Open Weight Harness, use a new directory for each session. If your environment is in `.venv`, you can replace `owh` with `.venv/bin/python -B -m wsp_studio.entry`.
+Use a new directory for each session. If your environment is in `.venv`, you can replace `owh` with `.venv/bin/python -B -m wsp_studio.entry`.
 
 ```sh
 owh example first-edit --watch

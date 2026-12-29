@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Compare edits and Inspect scores now open with empty file inputs. Loading a file hides the examples until you clear the page.
+- Reports use task names, measured outcomes and case IDs. The [command index](studio/README.md#command-index) lists the CLI commands, Python exports and MCP permissions.
+- Updated the offline downloads, walkthroughs and screenshots. Scoring and edit rules are unchanged. Use the generating release for exact report and event verification, including [v1.1.0](https://github.com/Akasxh/open-weight-harness/releases/tag/v1.1.0).
+
 ## 1.1.0
 
 - Explore an edit before installing Python with the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-desk-1.1.0.zip) or the [scripted replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip). Unzip either download and open **Start.html**.

@@ -122,7 +122,7 @@ _PAGE = """<!doctype html>
   <span>Next-token comparison</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to inspect these saved scores offline.</noscript>
+  <noscript>Enable JavaScript to view token scores.</noscript>
   <h1 id="headline"></h1>
   <p id="summary"></p>
   <div id="filters" role="group" aria-label="Filter cases">
@@ -143,7 +143,7 @@ _PAGE = """<!doctype html>
     </div>
     <div class="columns">
       <section aria-labelledby="axis-title">
-        <h3 id="axis-title">Did the new token pull ahead?</h3>
+        <h3 id="axis-title">New token margins</h3>
         <div id="margins">
           <div class="axis">
             <span class="before">○ Before</span>
@@ -155,7 +155,7 @@ _PAGE = """<!doctype html>
         <p class="hint" id="scale"></p>
       </section>
       <section aria-labelledby="score-title">
-        <h3 id="score-title">Which token won?</h3>
+        <h3 id="score-title">Token scores and winner</h3>
         <table id="scores" aria-labelledby="score-title">
           <thead><tr><th scope="col">Logits</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
           <tbody></tbody>
@@ -183,17 +183,15 @@ _PAGE = """<!doctype html>
     </div>
   </section>
   <details>
-    <summary>How to read these checks</summary>
-    <p>For the pair, subtract the old token’s logit from the new one.
-      For the vocabulary, subtract the strongest rival’s logit from the new one.
-      Only a positive margin counts as a strict win. A gain moves from a tie or loss to a strict win.
-      A loss includes dropping from a win to a tie.</p>
-    <p>For targets, pair-only gains are new strict wins against the old token that fail to beat every rival.
-      Greedy gains and losses follow the winner ID. For protected cases, old losses count prior strict
-      old-over-new preferences that became ties or reversed.</p>
-    <p>The other token is the strongest choice outside the pair in each pass. It can change.
-      The winner is the highest scoring token, with ties resolved by lowest numeric token ID.
-      A new winner on a protected case deserves inspection. Its correctness is unknown.</p>
+    <summary>Margins and tie rules</summary>
+    <p>Subtract the old token’s logit from the new token’s logit for the pair margin. For the vocabulary margin,
+      subtract the strongest rival’s logit instead. Only positive margins count as strict wins. A tie becoming a win
+      counts as a gain. A win becoming a tie counts as a loss.</p>
+    <p>A pair-only gain means the new token overtook the old one but did not beat every rival.
+      Greedy gains and losses use the winner ID. An old loss means the old token’s lead over the new one
+      on a protected case became a tie or a deficit.</p>
+    <p>The strongest token outside the pair can change between passes. Ties for first go to the lowest numeric ID.
+      The correctness of a new protected winner is unknown.</p>
     <p>This report relies on matching tokenizers, prompt boundaries and complete, unfiltered vocabulary searches
       in the supplied exports. It cannot check how the scores were produced or predict a whole answer.
       Keep this file private if the IDs or scores are sensitive.</p>
@@ -409,16 +407,16 @@ function intro() {
   const pair=count('pair_gains'), only=count('pair_gains_without_top');
   const t=count('target'), p=count('protect'), changes=count('winner_changes');
   $('headline').textContent = pair ?
-    only+' of '+pair+' pair '+(pair===1?'gain':'gains')+' fell short of a strict vocabulary win' :
-    t ? 'No target gained a new pairwise win' : changes+' of '+p+' protected '+(p===1?'winner':'winners')+' changed';
+    only+' of '+pair+' pairwise '+(pair===1?'gain':'gains')+' fell short of a unique top score' :
+    t ? 'No new pairwise wins on targets' : changes+' of '+p+' protected '+(p===1?'winner':'winners')+' changed';
   const summary=[];
   if(t) summary.push('Across '+t+' '+(t===1?'target':'targets')+', the new token gained '+count('top_gains')+
     ' strict vocabulary '+(count('top_gains')===1?'win':'wins')+' and lost '+count('top_losses')+'.');
   if(p) {
     if(t) summary.push(changes+' of '+p+' protected '+(p===1?'winner':'winners')+' changed.');
-    summary.push(count('old_supported') ? count('old_losses')+' of '+count('old_supported')+' prior old '+
-      (count('old_supported')===1?'preference':'preferences')+' disappeared.' :
-      'No protected case initially preferred old to new.');
+    summary.push(count('old_supported') ? 'The old token lost '+count('old_losses')+' of '+count('old_supported')+' initial '+
+      (count('old_supported')===1?'lead':'leads')+' over the new token.' :
+      'The old token never led the new one on a protected case before the edit.');
   }
   $('summary').textContent=summary.join(' ');
   $('source').textContent='Vocabulary '+vocabulary+' · '+width.toLocaleString('en-US')+' tokens';
@@ -441,22 +439,22 @@ function intro() {
 function explain(r) {
   const a=r.before,b=r.after;
   if(r.role==='protect') {
-    const old = a.pair_gap<0 ? (b.pair_gap<0 ? 'Old still beats new.' :
-      b.pair_gap===0 ? 'Old lost its lead to a tie.' : 'New now beats old.') :
-      'There was no strict old preference to preserve.';
+    const old = a.pair_gap<0 ? (b.pair_gap<0 ? 'The old token still leads the new one.' :
+      b.pair_gap===0 ? 'The old token lost its lead to a tie.' : 'The new token now leads the old one.') :
+      'The old token had no initial lead over the new one.';
     const win = a.winner===b.winner ? 'Token '+b.winner+' still wins.' :
-      'The winner changed from '+a.winner+' to '+b.winner+'. Check whether that change matters.';
+      'The winner changed from '+a.winner+' to '+b.winner+'. Its correctness is unknown.';
     return old+' '+win;
   }
   if(has('pair_gains_without_top',index)) {
-    return 'New now beats old. '+(b.top_gap===0 ?
-      'It ties for first with token '+b.other_id+', so it has no strict win.' :
-      'Token '+b.other_id+' outranks new by '+fixed(-b.top_gap).slice(1)+'.');
+    return 'The new token overtook the old one. '+(b.top_gap===0 ?
+      'It shares first place with token '+b.other_id+', so it has no strict win.' :
+      'Token '+b.other_id+' leads the new token by '+fixed(-b.top_gap).slice(1)+'.');
   }
-  if(has('top_gains',index)) return (a.pair_gap>0?'New already beat old. ':'')+'New now beats every rival.';
-  if(b.top_gap===0) return 'New ties for first. The smallest tied ID wins the greedy choice.';
-  if(b.top_gap>0) return 'New beats every rival in both passes.';
-  return (b.pair_gap>0?'New beats old. ':b.pair_gap===0?'New and old tie. ':'Old beats new. ')+
+  if(has('top_gains',index)) return (a.pair_gap>0?'The new token already led the old one. ':'')+'The new token now beats every rival.';
+  if(b.top_gap===0) return 'The new token ties for first. The lowest tied ID wins.';
+  if(b.top_gap>0) return 'The new token ranked first outright in both passes.';
+  return (b.pair_gap>0?'The new token leads the old one. ':b.pair_gap===0?'The two tokens tie. ':'The old token leads the new one. ')+
     'Token '+b.winner+' wins after the change.';
 }
 function margins(r) {
@@ -480,8 +478,8 @@ function margins(r) {
   }
   plot('pair','Pair · new minus old',a.pair_gap,b.pair_gap);
   plot('vocab','Vocabulary · new minus strongest rival',a.top_gap,b.top_gap);
-  $('scale').textContent=limit ? 'Both lines share a scale of ±'+fixed(limit).slice(1)+
-    ' logits. Positive means new wins. Displayed margins are rounded.' : 'All four margins are zero. New ties in both comparisons.';
+  $('scale').textContent=limit ? 'Shared scale ±'+fixed(limit).slice(1)+
+    ' logits. Positive margins favor the new token. Values are rounded.' : 'All four margins are zero. Both comparisons are ties.';
 }
 function scores(r) {
   const body=$('scores').tBodies[0];
@@ -500,8 +498,8 @@ function scores(r) {
   });
   add('Winner ID',s=>String(s.winner)+(s.tie?' · tie':''));
   $('winner-note').textContent=r.before.tie||r.after.tie ?
-    'The lowest tied ID wins greedily. A tie never earns a strict win.' :
-    'Best other excludes new and old. Its ID can differ between passes.';
+    'The lowest tied ID wins. A tie does not count as a strict win.' :
+    'Best other is the highest-scoring token outside the pair. Its ID can change.';
 }
 function inspect() {
   const r=rows[index], [label,cls]=outcome(index);
@@ -518,7 +516,7 @@ function list() {
   const body=$('cases').tBodies[0], start=page*PAGE, end=Math.min(start+PAGE,subset.length);
   body.replaceChildren();
   $('range').textContent=subset.length ? labels[filter]+' · '+(start+1)+'–'+end+' of '+subset.length+
-    '. Values read before → after. Select an ID to inspect it.' : 'No ID matches this search. Clear the search or choose another filter.';
+    '. Before → after. Select an ID for details.' : 'No ID matches this search. Clear the search or choose another filter.';
   $('cases').hidden=!subset.length;
   for(const i of subset.slice(start,end)) {
     const tr=body.insertRow(), r=rows[i], th=heading(''), b=el('button',r.id);

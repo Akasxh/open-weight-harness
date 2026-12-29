@@ -162,10 +162,10 @@ _PAGE = """<!doctype html>
 <style>/*CSS*/</style>
 </head>
 <body>
-<header><div class="wrap line">
+<header id="example-3"><div class="wrap line">
   <a class="brand" href="Start.html">Open Weight Harness</a>
   <nav aria-label="Score tools">
-    <h1 aria-current="page">Compare edits</h1>
+    <span aria-current="page">Compare edits</span>
     <a href="Inspect-scores.html">Inspect scores</a>
   </nav>
 </div></header>
@@ -173,10 +173,7 @@ _PAGE = """<!doctype html>
   <noscript>Enable JavaScript to compare these local files offline.</noscript>
   <section class="upload" aria-label="Comparison controls">
     <div class="toolbar">
-      <div class="options" role="group" aria-label="Synthetic examples">
-        <button id="example">Split fixes example</button>
-        <button id="positive">Passing example</button>
-      </div>
+      <h1>Compare edits</h1>
       <div class="minimum">
         <label for="min-gain">Minimum net gain</label>
         <div class="stepper">
@@ -192,8 +189,7 @@ _PAGE = """<!doctype html>
       </div>
     </div>
     <div id="uploads" hidden>
-      <p>Use labels and a single original file for every edit. Choose the minimum net gain before comparing.
-        Files stay in your browser. Selecting a file replaces the example.</p>
+      <p>Use the same cases and classes in every CSV. Select all edited files together.</p>
       <div class="slots">
       <label class="slot" id="labels-slot">
         <input id="labels" type="file" aria-label="Labels CSV" aria-describedby="labels-state"
@@ -214,10 +210,10 @@ _PAGE = """<!doctype html>
       </div>
       <div class="line">
         <details id="format">
-          <summary>CSV format, input limits and the split fixes example</summary>
+          <summary>CSV format, limits and sample files</summary>
       <div class="paper instructions">
         <div>
-          <p>Prepare one complete job. Use independent labels with exactly three columns,
+          <p>Use independent labels in three columns,
             <code>id,group,label</code>. Each ID belongs to either <code>target</code> or <code>protected</code>.
             Include both groups. Every label must name a score column.</p>
           <p>Use <code>id</code> and the same 2–128 class columns in each score file. Include every ID exactly once.
@@ -230,8 +226,8 @@ _PAGE = """<!doctype html>
           <p>IDs and class names are case sensitive, 1–96 characters. Start with an ASCII letter, digit or
             underscore. Later characters can also include <code>. : / -</code>. The class name <code>id</code>
             is reserved. Keep <code>01</code> distinct from <code>1</code>.</p>
-          <p id="gain-help">Use a whole-number threshold from 1 to 4,096. Set it before testing.
-            Changing the threshold asks a different question. Keep each after file tied to one complete edit.</p>
+          <p id="gain-help">Set a minimum net gain of 1–4,096 before testing. Use a whole number.
+            Each After file must contain one complete edit.</p>
         </div>
         <div class="sample-files" id="samples"></div>
       </div>
@@ -240,7 +236,13 @@ _PAGE = """<!doctype html>
       </div>
       <div id="filenames" hidden></div>
     </div>
-    <p id="status" role="status" aria-atomic="true"></p>
+    <div class="line sources">
+      <p id="status" role="status" aria-atomic="true"></p>
+      <div class="options" id="examples" role="group" aria-label="Synthetic examples">
+        <button id="example">Example · 3 edits</button>
+        <button id="positive">Example · 4 edits</button>
+      </div>
+    </div>
     <p id="error" role="alert" hidden></p>
   </section>
 
@@ -248,11 +250,10 @@ _PAGE = """<!doctype html>
     <div class="overview">
       <section class="reading">
         <div id="decision" role="status" aria-atomic="true">
-          <p id="total"></p>
+          <p id="total" class="sr"></p>
           <h2 id="verdict"></h2>
           <p id="why"></p>
-          <p id="vacuous" hidden>No protected answer was a strict hit before editing.
-            The protection check has nothing to preserve. Passing gives no evidence of preserving a correct answer.</p>
+          <p id="vacuous" hidden>The original had no protected hits. This check cannot measure whether the edit preserves them.</p>
         </div>
         <button id="see-edit"></button>
       </section>
@@ -266,13 +267,12 @@ _PAGE = """<!doctype html>
     </div>
     <div class="line heading"><h2>Edit outcomes</h2><p class="hint" id="counts"></p></div>
     <div id="edits"></div>
-    <p class="hint">Net gain is target fixes minus lost target hits. Each edit must keep every protected hit.
-      Select an edit to inspect its cases.</p>
+    <p class="hint">Net gain counts target fixes minus target losses. Any protected loss disqualifies the edit.</p>
 
     <div class="columns">
       <section class="paper" aria-labelledby="case-title">
         <div class="line">
-          <h2 id="case-title">Case by case</h2>
+          <h2 id="case-title">Cases</h2>
           <label>Find ID <input type="search" id="search" maxlength="96" autocomplete="off"
             autocorrect="off" autocapitalize="none" spellcheck="false"></label>
         </div>
@@ -286,8 +286,7 @@ _PAGE = """<!doctype html>
         <div id="pages" class="buttons">
           <button id="earlier">Previous page</button><button id="later">Next page</button>
         </div>
-        <p class="hint">Select an ID for all its scores. Each column stands alone.
-          Reading the best answer across a row would mix edits.</p>
+        <p class="hint">Select an ID to see its scores. Each edit is scored separately.</p>
       </section>
       <section class="paper" id="inspect" aria-labelledby="selected" tabindex="-1">
         <div class="line">
@@ -309,21 +308,17 @@ _PAGE = """<!doctype html>
 
     <div class="save line">
       <div>
-        <h2>Check the same job with the CLI</h2>
-        <p id="save-note">Private <code>owh-panel-1</code> JSON contains IDs and hit flags for this one job.
-          Actions are numbered in after-file order. It omits scores, class names and file names.
-          Hold is the only rival, with zero hits and a margin of one. The sign test is off.</p>
+        <h2>Export for the CLI</h2>
+        <p id="save-note">The <code>owh-panel-1</code> file includes IDs and hit flags. It omits scores, class names and file names.
+          Edit numbers follow the After file order. The only rival is Hold (zero hits, margin 1). The sign test is off.</p>
         <p id="save-status" class="hint" role="status"></p>
       </div>
       <button id="save" aria-describedby="save-note">Save private JSON</button>
     </div>
   </section>
   <footer>
-    <p>This check covers only the supplied scored files. It cannot verify their origin, that all edits share a
-      parent, or that the menu is complete. Keep failed and pending attempts in your separate records.
-      An unscored option could change the answer.</p>
-    <p>Use trusted development files and anonymous IDs. Keep scores and exports away from future editors.
-      Choose Clear when finished. Clearing the page does not remove downloaded files.</p>
+    <p>Results cover the supplied edits. Check that they share a baseline. Record failed and pending edits separately.</p>
+    <p>Files stay in your browser. Use anonymous IDs. Keep JSON exports private. Clear leaves downloads on disk.</p>
   </footer>
 </main>
 <script>/*JS*/</script>
@@ -341,7 +336,6 @@ _CSS = """
 * {box-sizing:border-box}
 [hidden] {display:none!important}
 body,h1,h2,p,figure {margin:0}
-.visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap {width:min(1240px,100% - 48px);margin:auto}
 .line,nav,.buttons,.minimum,.options,.stepper,#filters,.slot {display:flex;align-items:center;gap:8px}
 .line,.buttons,#filters {flex-wrap:wrap}
@@ -352,7 +346,8 @@ nav {gap:24px}
 a {color:var(--muted);text-decoration:none}
 a:hover,summary:hover {text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 .brand {font-size:19px;color:var(--ink);letter-spacing:-.03em;font-weight:550}
-nav,h1 {font-size:14px;font-weight:500}
+nav {font-size:14px;font-weight:500}
+h1 {font-size:clamp(32px,4vw,50px);font-weight:500;letter-spacing:-.04em;line-height:1.16}
 h2 {font-size:24px;letter-spacing:-.025em;font-weight:500;line-height:1.2}
 p {color:var(--muted);margin-top:6px}
 .hint,small,#range,footer,figcaption,#status {font-size:13px;color:var(--muted)}
@@ -384,7 +379,7 @@ button:hover:enabled {background:var(--wash);border-color:var(--muted)}
 #uploads p {margin-top:0;font-size:14px}
 .slots,.instructions,.sample-files {display:grid;gap:12px}
 .slots {grid-template-columns:repeat(3,minmax(0,1fr)) auto;margin:16px 0;align-items:center}
-.slot {position:relative;flex-direction:column;justify-content:center;border:1px dashed var(--muted);
+.slot {position:relative;overflow:hidden;flex-direction:column;justify-content:center;border:1px dashed var(--muted);
   border-radius:12px;padding:12px;text-align:center;gap:0}
 .slot b {font-weight:550}
 .slot span {font-size:13px;color:var(--muted)}
@@ -392,7 +387,8 @@ button:hover:enabled {background:var(--wash);border-color:var(--muted)}
 .slot input::file-selector-button {cursor:pointer}
 .slot:hover,.slot.hover,.slot.ready {background:var(--wash);border-color:var(--ink)}
 .slot.ready {border-style:solid}
-#status:not(.visually-hidden),#error {margin:0 0 18px}
+.sources,#error {margin:0 0 18px}
+#status {margin:0}
 #filenames {margin-top:12px}
 #filenames bdi {font-weight:550;color:var(--ink)}
 #error,#vacuous {padding:12px 16px;border-left:3px solid var(--ink);color:var(--ink);background:var(--wash)}
@@ -404,10 +400,8 @@ summary {color:var(--text);font-size:14px;font-weight:500}
 pre {white-space:pre-wrap;font-size:13px;padding:12px;background:var(--wash);border-radius:12px;user-select:all;margin:5px 0}
 .overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:5%;
   border-block:1px solid var(--line);padding:32px 0}
-#total {color:var(--muted);font-size:14px;margin:0}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #verdict {font-size:clamp(32px,4vw,50px);line-height:1.05;letter-spacing:-.024em;text-wrap:balance;margin:14px 0}
-#verdict.long {white-space:pre-line;font-size:18px;letter-spacing:-.015em;line-height:1.45}
-#verdict.long::first-line {font-size:clamp(32px,4vw,50px);letter-spacing:-.024em;line-height:1.3}
 #why {font-size:17px;color:var(--text);letter-spacing:-.012em;max-width:48ch}
 #vacuous {font-size:14px;margin-top:12px}
 #see-edit {margin-top:22px}
@@ -510,7 +504,6 @@ footer {padding-bottom:34px;margin-top:20px}
 @media(max-width:790px) {
   .overview {grid-template-columns:minmax(0,1fr);gap:22px;padding-block:25px}
   .toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto}
-  .options {justify-self:start}
   .minimum {grid-column:1/-1;grid-row:2;margin-left:0}
   .slots {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   #compare {grid-column:1/-1}
@@ -524,9 +517,10 @@ footer {padding-bottom:34px;margin-top:20px}
   .wrap {width:calc(100% - 32px)}
   header .line {min-height:58px;gap:12px}
   nav {gap:14px}
-  nav,h1 {font-size:13px}
+  nav {font-size:13px}
   .toolbar {padding:15px 0;gap:10px;grid-template-columns:1fr auto;align-items:end}
-  .options {grid-column:1/-1;justify-self:stretch}
+  .toolbar h1 {grid-column:1/-1}
+  .options {width:100%}
   .options button {flex:1}
   .minimum {grid-column:1;align-items:flex-start;flex-direction:column;gap:4px}
   .actions {grid-column:2;grid-row:2;justify-content:flex-end}
@@ -561,7 +555,6 @@ footer {padding-bottom:34px;margin-top:20px}
   .overview {padding-block:20px}
   #grid text,#grid .title {font-size:12px}
   #grid .name,#grid .current {font-size:13px}
-  #total {font-size:13px}
   #verdict {margin-block:10px}
   #why {font-size:15px}
   h2 {font-size:22px}
@@ -673,7 +666,9 @@ function buttons() {
 }
 function refreshSlots() {
   showNames(false);
-  $('names').hidden=!slots.some(k=>files[k].length);
+  const hasFiles=slots.some(k=>files[k].length);
+  $('names').hidden=!hasFiles;
+  $('examples').hidden=hasFiles;
   for(const side of slots) {
     const n=files[side].length;
     $(side+'-slot').classList.toggle('ready',!!n);
@@ -685,13 +680,14 @@ function refreshSlots() {
 function fileTray(open) {
   $('uploads').hidden=!open;
   $('change').setAttribute('aria-expanded',open);
+  $('change').classList.toggle('primary',!open);
   $('change').textContent=open?'Hide files':'Change files';
   if(!open) showNames(false);
 }
 function sourceButtons() {
+  $('change').hidden=!job;
   pressed($('example'),example===demos[0]);
   pressed($('positive'),example===demos[1]);
-  $('status').classList.toggle('visually-hidden',!!example);
 }
 function clearAll() {
   forgetJob();
@@ -704,7 +700,7 @@ function clearAll() {
   $('min-gain').value='2';minimum=2;
   $('min-gain').removeAttribute('aria-invalid');
   fileTray(true);
-  $('status').textContent='Choose all three inputs or load an example.';
+  $('status').textContent='Net gain counts target fixes minus target losses.';
   refreshSlots();
 }
 function stage(side,list) {
@@ -719,8 +715,8 @@ function stage(side,list) {
   } else files[side]=chosen;
   refreshSlots();
   if(minimum===null) problem('Set a whole-number minimum net gain from 1 to 4,096.');
-  $('status').textContent=ready()?'Check file order and the threshold, then compare all files together.':
-    'Choose labels, one before file and all after files. A new selection replaces that slot.';
+  $('status').textContent=ready()?'Check the file order and minimum gain before comparing.':
+    'Select all After files together. A new selection replaces the previous one.';
 }
 async function read(file,side) {
   try {
@@ -736,7 +732,7 @@ async function compare() {
   forgetJob();showNames(false);
   const attempt=epoch, labels=files.labels[0], before=files.before[0], after=files.after.slice();
   busy=true;buttons();
-  $('status').textContent='Reading labels and the shared baseline locally…';
+  $('status').textContent='Reading labels and original scores…';
   try {
     const labelText=await read(labels,'labels');
     if(attempt!==epoch) return;
@@ -755,10 +751,11 @@ async function compare() {
     if(attempt!==epoch) return;
     forgetJob();buttons();
     problem(e instanceof InputError?e.message:'Could not compare the complete set. Check the CSV format.');
-    $('status').textContent='No result published. Check all files and compare again.';
+    $('status').textContent='Check the files and try again.';
   }
 }
 function loadDemo(i) {
+  if(slots.some(k=>files[k].length)) return;
   clearAll();
   const demo=demos[i];
   activate(compareJob(demo.labels,demo.before,demo.after),demo);
@@ -767,8 +764,8 @@ function activate(checked,demo) {
   job=checked;example=demo;
   sourceButtons();
   if(demo) fileTray(false);
-  $('status').textContent=demo?'Synthetic example · '+(demo===demos[0]?'Split fixes':'Target and protection tradeoffs')+
-    '. Selecting a file clears it.':'Your files · Matched every ID and class. Edit numbers follow after-file order.';
+  $('status').textContent=demo?'Synthetic data · '+job.rows.length+' cases':
+    'Files matched by ID and class. Edits follow the After file order.';
   display();
 }
 function changeThreshold() {
@@ -796,23 +793,20 @@ function display() {
   const {eligible,best,capacity,vacuous}=result;
   const passNames=eligible.map(e=>nameOf(job.edits.indexOf(e)));
   $('decision').className=eligible.length?'':'blocked';
-  $('verdict').textContent=!eligible.length?'No single edit qualifies':
-    eligible.length===1?passNames[0]+' qualifies':eligible.length===2?passNames.join(' and ')+' qualify':
-    eligible.length+' edits qualify\n'+passNames.join(', ');
-  $('verdict').classList.toggle('long',eligible.length>2);
-  $('total').textContent=eligible.length+' of '+job.edits.length+(eligible.length===1?' qualifies':' qualify')+' · Minimum +'+minimum;
+  $('verdict').textContent=eligible.length+' of '+job.edits.length+(eligible.length===1?' qualifies':' qualify');
+  $('total').textContent='Minimum net gain +'+minimum;
   let why;
   if(eligible.length) {
-    why='Each passing edit meets the target and keeps every protected hit.';
-    if(example===demos[1] && minimum===2) why+=' Trade fixes two targets but loses t3. Offset gains q but loses p.';
+    const names=passNames.length===2?passNames.join(' and '):passNames.join(', ');
+    why=names+(eligible.length===1?' meets the minimum and keeps':' meet the minimum and keep')+' every protected hit.';
   } else if(minimum>capacity) {
-    why='The original misses '+capacity+' target'+(capacity===1?'':'s')+'. This threshold exceeds that limit.';
+    why='The original misses '+capacity+' target'+(capacity===1?'':'s')+'. The minimum gain exceeds that limit.';
   } else if(example===demos[0] && minimum===2) {
-    why='Left fixes t1. Right fixes t2. The combined edit fixes both, but turns the protected answer p into a tie.';
+    why='Only the combined edit gains 2. It ties on protected case p.';
   } else if(best===null) {
     why='Every supplied edit loses at least one protected hit.';
   } else {
-    why='The best net gain among edits that keep every protected hit is '+signed(best)+'. ';
+    why='The best net gain with no protected losses is '+signed(best)+'. ';
     why+=job.edits.some(e=>e.net>=minimum)?'Every edit meeting the target loses a protected hit.':
       'No supplied edit reaches the target.';
   }
@@ -913,8 +907,8 @@ function effectPlot() {
     Math.abs(x(p.net)-x(q.net))<75 && Math.abs(y(p.broken)-y(q.broken))<54));
   const detail=nameOf(edit)+' · '+signed(chosen.net)+' net gain · '+chosen.broken+' protected '+
     (chosen.broken===1?'loss':'losses')+'. ';
-  $('plot-help').textContent=(crowded?detail:'')+(shared?'A numbered point groups edits with the same result. Select it again to switch.':
-    'Select a point or use the table to inspect each edit.');
+  $('plot-help').textContent=(crowded?detail:'')+(shared?'Select a numbered point to cycle through overlapping edits.':
+    'Select a point or an edit name to inspect cases.');
   $('see-edit').textContent=chosen.broken?'Inspect '+nameOf(edit)+' · '+chosen.broken+' protected '+(chosen.broken===1?'loss':'losses'):
     'Inspect cases for '+nameOf(edit);
   for(const {net,broken,indices,qualifies} of groups) {
@@ -1071,7 +1065,7 @@ function detail() {
   job.edits.forEach((e,i)=>scoreRow(e.after[selected],i));
   $('explain').textContent=(prior.hit&&candidate.tie?'A tie costs this hit even if the displayed winner stays the same. ':
     prior.tie||candidate.tie?'A top tie earns no hit. Before column order resolves the displayed winner. ':'')+
-    'Label gap is its score minus its strongest rival. Only a positive gap earns a hit.';
+    'The label gap is the correct class score minus the highest other score. A hit requires a positive gap.';
   const scores=createTable('scores','Class scores for this ID',['Class','Before',nameOf(edit)]);
   job.names.forEach((name,i)=>scores([name,prior.scores[i],candidate.scores[i]],i===row.gold?'label':''));
   $('scores').scrollTop=0;
@@ -1144,7 +1138,9 @@ function init() {
   else window.addEventListener('resize',effectPlot);
   window.addEventListener('pagehide',clearAll);
   window.addEventListener('pageshow',e=>{if(e.persisted) clearAll();});
-  loadDemo(0);
+  // Load a sample only for the explicit desk link. Ignore other fragments.
+  if(new URL(document.URL).hash==='#example-3') loadDemo(0);
+  else clearAll();
 }
 init();
 """

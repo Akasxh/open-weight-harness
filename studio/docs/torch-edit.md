@@ -2,9 +2,9 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
-Use `wsp_studio.torch_edit` with an isolated CPU model you have already loaded in a trusted environment. PyTorch is optional. Importing Open Weight Harness and reading a saved patch work without it. The adapter never loads a model or writes a checkpoint.
+`wsp_studio.torch_edit` edits a loaded, isolated CPU model in a trusted environment. The adapter never loads a model or writes a checkpoint. Importing Open Weight Harness and reading a saved patch work without PyTorch.
 
-## A complete local example
+## Save and replay a two-cell edit
 
 This creates a six-number parameter, saves a two-cell edit, applies it to a fresh copy and records the edit and restoration. Install the `torch` extra in a CPU-capable Python environment.
 

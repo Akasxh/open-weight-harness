@@ -1,8 +1,8 @@
-# Does row deletion match retraining?
+# Compare row subtraction with retraining
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-A model can predict a deleted row correctly after a successful deletion. This offline fixture shows why. Of nine synthetic training records, three are marked for removal. One has an identical retained copy. Two use a fourth feature that occurs nowhere in the retained rows. The model is a three-output ridge head on fixed features.
+A classifier can still predict a deleted example if an identical copy remains. In this offline example, a three-output ridge classifier uses nine synthetic records with fixed features. Of the three rows marked for removal, one has a retained copy and two use a fourth feature absent from the retained rows.
 
 To remove rows from a classifier you supply and check the saved weights, follow [verified removal](removal.md). Use the [pipeline audit](pipeline.md) when preprocessing also learned from training rows.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from wsp_studio.record import Run
 from wsp_studio.unlearn import demo
 
-with Run(Path("owh-demo"), task="unlearn", title="Does deletion match retraining?",
+with Run(Path("owh-demo"), task="unlearn", title="Row subtraction and retraining",
          model="NumPy ridge head", actor="Script", kind="Fixture",
          goal="Match a fresh fit on retained rows.") as run:
     demo(run)

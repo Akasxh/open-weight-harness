@@ -2,11 +2,11 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use this lab when you already have text, numeric features and class labels. It rebuilds six classifiers after removing selected additions by ID. It also scores the full pre-withdrawal classifier as a reference. You can inspect every changed answer. **The lab never chooses a winner or exports a model.**
+`owh withdrawal` compares six classifiers after removing selected additions by ID. Supply text, numeric features and class labels. Compare each answer with the full classifier and with rollback. **The lab never chooses a winner or exports a model.**
 
-## A museum routing desk
+## Compare six methods on two withdrawals
 
-Generate a fictional task. An item either goes into storage (class 0) or goes out for dispatch (class 1). The example uses four invented numeric features. No model download or inference is needed.
+The sample uses four numeric features and two classes, storage (0) and dispatch (1). It runs locally without a model download.
 
 ```sh
 work=$(mktemp -d)
@@ -16,10 +16,10 @@ owh withdrawal run "$work/museum.json" "$work/comparison"
 
 Open `comparison/report.html` under the temporary folder. Add `--watch` to the run command for a loopback viewer that stays up until **Ctrl-C**.
 
-- **Step 1** withdraws the old festival pass and a ticket. The new pass has a different ID and remains in the fit. In the report, withdrawn row `r005` has a retained copy at `r008`. The ticket, `r007`, has no copy.
-- **Step 3** compares the full fit with rollback. Rollback drops every addition, including those you wanted to keep.
-- **Step 4** compares rollback with the retained-only direct fit. Both get two of three protected rows right. Direct fixes target `r009` and ordinary row `r011` but loses nearby row `r010`. Select **Lost** and pin `r010` to see the trade-off across the alternatives. The full classifier got both withdrawn examples right. Direct gets only the pass right.
-- **Steps 5–8** compare the other four methods with rollback. Step 5 happens to match all rollback decisions. Equal decisions do not imply identical classifiers.
+- **Step 1** withdraws `r005` and `r007`. A copy of `r005` remains at `r008`. No copy of `r007` remains.
+- **Step 3** compares the full fit with rollback. Rollback drops all additions, including the three outside the request.
+- **Step 4** compares rollback with a direct fit on retained rows. Both classify 2 of 3 protected rows correctly. Direct fixes target `r009` and ordinary row `r011` but loses nearby row `r010`. Select **Lost** and pin `r010` to compare methods. The full fit gets both withdrawn rows right. Direct gets only `r005` right.
+- **Steps 5–8** compare the remaining methods with rollback. Step 5 matches all rollback predictions. The weights can still differ.
 - **Step 10** shows the verification results and hit counts. The six columns include training rows. Judge the evaluation groups separately.
 
 The paired table includes every input row, so its combined loss count can exceed the protected losses in a headline. Protected rows are the **nearby and ordinary** groups. Each change map shows gains and losses against both rollback and full. Negative values count losses. Each reference uses its own original set of correct answers.
@@ -49,7 +49,7 @@ Each row has exactly these fields.
 - Supply equal-width vectors of 1–16,384 finite numbers. Integer literals must fit within ±(2⁵³ − 1). Each `y` is a zero-based integer below `classes`. Freeze the class order and any feature extractor before comparing methods. For example, supply the mean of a fixed model's final-layer features over active tokens. This tool never opens the model.
 - Assign genuinely independent evaluation rows yourself. Different IDs can represent identical material. The receipt lists retained copies with equal text, vector and label, and separately lists retained rows with equal vectors but different labels. These diagnostics do not detect every possible overlap.
 
-## What each choice does
+## Classifier definitions
 
 | Choice | Rule |
 |---|---|

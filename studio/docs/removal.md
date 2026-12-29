@@ -2,11 +2,11 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-`owh-unlearn` checks whether a fixed-feature ridge classifier saved after row subtraction agrees with fitting the retained rows alone. It reads the exported weights from disk, builds a separate least-squares system and checks the entire supplied panel. **The original training file remains intact.** Agreement here cannot establish information erasure or privacy.
+`owh-unlearn` reloads a fixed-feature ridge classifier after row subtraction and checks it against an independent least-squares fit on retained rows. It evaluates the full supplied panel. **The original training file remains intact.** Agreement cannot establish erasure or privacy.
 
-## Try a complete local example
+## Run the removal example
 
-In a shell with Open Weight Harness installed, use `owh-unlearn` to run the example. `owh removal` provides the same workflow.
+With Open Weight Harness installed, use either `owh-unlearn` or `owh removal`.
 
 ```sh
 work=$(mktemp -d)

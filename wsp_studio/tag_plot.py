@@ -138,11 +138,11 @@ _PAGE = """<!doctype html>
   <span>Tag rollback lab</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to inspect these offline records.</noscript>
+  <noscript>Enable JavaScript to view the recorded predictions.</noscript>
   <div class="intro row">
     <div>
-      <h1>Which tags can roll back together?</h1>
-      <p>Switch a topic to its old tag. See what else changes across the recorded predictions.</p>
+      <h1>Tag rollback</h1>
+      <p>Select an old tag to compare the recorded winners before and after the swap.</p>
     </div>
     <label>Catalog <select id="catalog"></select></label>
   </div>
@@ -187,8 +187,8 @@ _PAGE = """<!doctype html>
   </section>
   <div class="audit">
     <section aria-labelledby="link-title">
-      <h2 id="link-title">Where swaps reach other topics</h2>
-      <p>A swap exchanges two output rows wherever they win. A different wrong answer still breaks protection.</p>
+      <h2 id="link-title">Effects on other topics</h2>
+      <p>A swap exchanges two output rows. Protected winners must stay the same, even on incorrect predictions.</p>
       <div class="graph">
         <svg id="map" viewBox="0 0 280 168" aria-hidden="true"></svg>
         <div id="links"></div>
@@ -205,19 +205,17 @@ _PAGE = """<!doctype html>
         <div class="fingerprint">Old artifact · 111<code id="original"></code></div>
         <div id="ids"></div>
       </details>
-      <p class="hint">Each bit selects a pair in A, B, C order. A 1 requests its old tag.
-      Each selection displays a recorded patch. This page never applies one.</p>
+      <p class="hint">The bits represent A, B and C. A 1 selects the old tag. This report displays recorded patches without applying them.</p>
     </section>
   </div>
   <details class="rule">
-    <summary>How does a request qualify?</summary>
-    <p>All 16 fit rows must match their selected tags. Each requested topic needs at least one of its
-    two fresh rows to move from the correct current tag to the correct old tag. A fresh row that already
-    gives the requested old tag must keep it.</p>
-    <p>All other topics keep their exact current fresh winners, including errors. Topic D is always protected.
-    Matching the number of correct predictions alone can hide a change. The unchanged branch gets no credit.</p>
-    <p>The host reports verified replays. This display checks the recorded winner exchanges and counts
-    outcomes on this sample only. It cannot establish preservation on unseen prompts.</p>
+    <summary>Eligibility rules</summary>
+    <p>All 16 fit rows must match their selected tags. For each requested topic, at least one of two fresh rows
+    must switch from the correct current tag to the correct old tag. Any fresh row already predicting the
+    requested old tag must keep it.</p>
+    <p>All other topics must keep their current winners on fresh rows, including errors. D is always protected.
+    The unchanged branch cannot qualify.</p>
+    <p>The host reports verified replays. These checks cover the recorded rows only. Results on unseen prompts are unknown.</p>
   </details>
   <footer class="row"><span>Open Weight Harness</span><span>Offline replay</span></footer>
 </main>
@@ -463,8 +461,8 @@ function settings(){
     button.setAttribute('aria-pressed',key===k);
     button.replaceChildren(request(k),el('span',status));
   }
-  $('available').textContent=count?count+' of 7 eligible. Select any request to inspect it.':
-    '0 of 7 eligible. Select a request to see what blocked it.';
+  $('available').textContent=count?count+' of 7 eligible. Select a request for details.':
+    '0 of 7 eligible. Select a request for the reason.';
 }
 function decision(){
   const s=catalog.branches[key].score;
@@ -473,12 +471,12 @@ function decision(){
     if(!s.restored[i])missing.push(letters[i]);
     restored.push(letters[i]+' '+s.restored[i]+'/2');
   }
-  if(!restored.length)reasons.push('Choose an old tag to test a rollback. The current branch gets no credit.');
-  else reasons.push('Fresh restorations by topic · '+restored.join(', ')+'.');
-  if(missing.length)reasons.push('No recovery on '+missing.join(', ')+'.');
+  if(!restored.length)reasons.push('Select an old tag to review a rollback. The current branch is the baseline.');
+  else reasons.push('Fresh rows restored · '+restored.join(', ')+'.');
+  if(missing.length)reasons.push('No fresh rows restored for '+missing.join(', ')+'.');
   if(s.lost.length)reasons.push('Old hits lost on '+s.lost.map(rowName).join(', ')+'.');
   if(s.changed.length)reasons.push('Protected winners changed on '+s.changed.map(rowName).join(', ')+'.');
-  if(s.status==='Eligible')reasons.push('No old hits lost. Every protected winner held.');
+  if(s.status==='Eligible')reasons.push('No prior hits on old tags were lost. All protected winners stayed the same.');
   $('decision').className=s.status==='Eligible'?'eligible':s.status==='Blocked'?'blocked':'';
   $('status').textContent=s.status;
   $('state').textContent='Branch '+key;
@@ -506,7 +504,7 @@ function table(){
   const fresh=side==='fresh', n=fresh?8:16, size=n/4;
   for(const b of document.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',b.dataset.side===side);
   $('side').textContent=fresh?'Two new prompts per topic. D must keep both current winners.':
-    'Four training prompts per topic. All 16 must be right for each branch.';
+    'Four training prompts per topic. Each branch needs 16 correct predictions.';
   ['current','chosen','old'].forEach((id,j)=>$(id+'-count').textContent=columns[j].score[side]+'/'+n+' right');
   const body=$('winners');
   body.replaceChildren();
@@ -559,7 +557,7 @@ function graph(){
   }
   if(!links.length){
     edge(0,3,true);
-    info.append(el('p','No cross-topic links here. The dashed example shows how a mistaken 4 on D would become 1 when A rolls back. That would block A.'));
+    info.append(el('p','No recorded links between topics. The dashed arrow shows a hypothetical swap from 4 to 1 on D that would block A.'));
     return;
   }
   const seen=new Set();

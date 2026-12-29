@@ -1,12 +1,12 @@
-# Withdraw examples from a language model edit
+# Withdraw examples from a decoder output patch
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Suppose a group adds routing rules to a frozen language model. Later it withdraws one rule while keeping newer rules. Does subtracting the contributions of those rows produce the same output weights as fitting again on the retained rows? Does the new patch change unrelated answers?
+`owh memory` subtracts selected examples from a supervised output patch and compares its weights with an independent fit on retained rows. Check separately for changes to unrelated answers.
 
-These are separate checks. **The operation applies only to a new supervised edit. It cannot remove a decoder’s pretraining data or certify privacy.** For an example without a language model, start with [two text records](text-lab.md). For a model trained on your own numeric features, see [fixed-feature removal](removal.md).
+**The operation applies only to a new supervised edit. It cannot remove a decoder’s pretraining data or certify privacy.** For an example without a language model, start with [two text records](text-lab.md). For a model trained on your own numeric features, see [fixed-feature removal](removal.md).
 
-## Run one example
+## Run the routing example
 
 Use the `transformers` extra and a fresh private directory. Set `MODEL_DIR` to your **local** GPT-NeoX or Qwen2 directory with matching tokenizer, configuration and safetensors. No API key, network download or model repository name is required. CPU memory for FP32 weights and a temporary independent output matrix can be substantial. A 1.5B model alone needs about 6 GB as FP32.
 
@@ -18,7 +18,7 @@ OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 owh memory run routes.json \
   --model-dir "$MODEL_DIR" --out private --root display --report result.html
 ```
 
-In another terminal you can [watch](parallel.md) the same `display` folder. An existing display may contain other sessions. Everything in it is included in the HTML export. Read the command’s JSON output and **save the original `receipt_sha256` separately**. Substitute it for `DIGEST` below. A nonzero return needs investigation. The example illustrates a decision, with no promise of an accepted edit.
+In another terminal you can [watch](parallel.md) the same `display` folder. An existing display may contain other sessions. Everything in it is included in the HTML export. Read the command’s JSON output and **save the original `receipt_sha256` separately**. Substitute it for `DIGEST` below. A nonzero return needs investigation. The run can end with a withheld patch.
 
 ```sh
 owh memory check --out private --root display --receipt-sha256 DIGEST

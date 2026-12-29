@@ -8,14 +8,14 @@ from .record import Run, tally
 
 
 RECIPES = {
-    "unlearn": ("Does deletion match retraining?", "Ridge head · 4 × 3",
-                "Remove three synthetic rows and compare with an independent fit on retained data."),
-    "compress": ("What survives compression?", "Linear readout · 6 × 8",
-                 "Compare pruning, low rank and rounded weights on the same eight class prototypes."),
-    "merge": ("Two useful edits, one conflict", "Linear classifier · 2 × 4",
-              "Test two specialist patches alone and together. Reject any branch that loses a protected case."),
-    "circuit": ("From activation patch to repair", "Two-layer ReLU",
-                "Test candidate causes of a prediction failure and verify a weight repair with controls."),
+    "unlearn": ("Row removal and retraining", "Ridge head · 4 × 3",
+                "Compare a three-row deletion with a fresh fit on the remaining six rows."),
+    "compress": ("Weight compression", "Linear readout · 6 × 8",
+                 "Compare pruning, low-rank approximation and quantization on eight class prototypes."),
+    "merge": ("Patch interference", "Linear classifier · 2 × 4",
+              "Compare each patch with their sum. Check for lost protected answers."),
+    "circuit": ("Activation patching", "Two-layer ReLU",
+                "Patch one hidden channel at a time, then test a column swap without activation patches."),
 }
 
 

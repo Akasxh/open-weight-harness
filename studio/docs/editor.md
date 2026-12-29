@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-An actor sees the [public linear-head task](host.md) and proposes sparse weight changes. The trusted host scores every row, restores the original between trials and decides whether to save. In Open Weight Harness, switch between **Follow the editing decisions** for calls and outcomes and **Edit a classifier head** for the actual weights, costs and host verdict. Comparing the two streams separates actor requests from classifier evaluations.
+The actor proposes sparse changes to a [public linear classifier](host.md). The host scores every row, restores the original between trials and decides whether to save. In the viewer, **Classifier edits** shows actor calls and outcomes. **Edit a classifier head** shows weights, evaluation costs and the host verdict.
 
 ## Try the protocol without a model
 
@@ -16,7 +16,7 @@ printf '%s\n' '{"op":"try","edits":[[0,1,2]]}' \
   owh editor "$work/task.json" "$work/example" --stdio
 ```
 
-Open `example/report.html` under the temporary folder. These three replies are scripted. The first change gains one protected hit and loses another. The aggregate stays flat, yet the edit fails. The second change fixes the target without that loss. The host checks the saved head, and a separate checker replays the session. This demonstrates the interface on a tiny public task. It measures no model's editing ability.
+Open `example/report.html` under the temporary folder. Select **Trial 1 failed checks**. The edit loses one protected hit and gains another, leaving the total unchanged. Select **Trial 2 passed checks** to see the target fixed with both original protected hits intact. The host checks the saved head and a separate checker replays the session. All three replies are scripted and measure no model’s editing ability.
 
 ## Use a local Qwen3 actor
 
@@ -38,7 +38,7 @@ Use `--stdio` instead of both model flags. Read one compact JSON observation fro
 
 There are at most three calls and two trials. Each observation includes the original `weight`, all `rows`, the current `allowed` operations, their `reply` shapes, the `pending` trial number and the remaining budgets. The call count includes the current request. Row IDs are one-based ordinals in input order. ID 2 corresponds to `row-002` in Open Weight Harness. Each prior trial includes edits, eligibility, veto reasons and `[ordinal, original_correct, trial_correct]` for every row.
 
-In both this editor and the [host protocol](host.md#json-lines-protocol), coordinates start with the feature. The [MCP tool](mcp.md#one-edit) accepts class first. An edit of feature 0, class 1 is `[0,1,1.25]` here and `[1,0,1.25]` in `owh_try_edit`.
+In both this editor and the [host protocol](host.md#json-lines-protocol), coordinates start with the feature. The [MCP tool](mcp.md#edit-a-classifier) accepts class first. An edit of feature 0, class 1 is `[0,1,1.25]` here and `[1,0,1.25]` in `owh_try_edit`.
 
 | Reply | Effect |
 |---|---|

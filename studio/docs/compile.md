@@ -1,8 +1,8 @@
-# Write a new answer and test it on new wording
+# Test a Qwen2 edit on new wording
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
-Start with a fictional mailbox assignment. Can a local model answer three questions differently while leaving nearby answers alone? The tool constructs eight alternative changes to the **last MLP** of each job’s original Qwen2 model. It freezes all of them before reading a second set of prompts, replays every stored patch on another load and restores the original parameters. This is a numerical workflow. No language model chooses the action.
+`owh compile` computes eight candidate edits to the **last MLP** of the original Qwen2 model for each job. It freezes the candidates before reading the transfer prompts, replays every saved patch on a fresh load and restores the original parameters. No language model selects an edit.
 
 ## One local job
 
@@ -44,7 +44,7 @@ Each key determines how much a given prompt moves the last residual stream in on
 - **Target** fits just the three requests. **Mean** also holds the average of the five control inputs still. **Span** holds all five control inputs still, to numerical tolerance.
 - **Sham** retains the target fit but adds a random direction to match the span key's norm. This checks whether simply changing size explains a difference.
 - **Free** searches the acceptable ranges for a small change. A tie may still lose. **Guarded** reserves some of each originally correct margin.
-- **Anchor** scales the first missed prompt’s input. **Average** scales the mean of all three. A cheap solution can be enough.
+- **Anchor** scales the first missed prompt’s input. **Average** scales the mean of all three.
 
 Absent and over-budget branches stay in the table. The size cap is 10% of the original projection’s Frobenius norm. These restrictions bound the action space. They do not say all weight changes fail. The [penultimate forecast](forecast.md) addresses a different question because a later block still processes its changes.
 

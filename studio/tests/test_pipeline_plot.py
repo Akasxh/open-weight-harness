@@ -38,7 +38,7 @@ def _case(number, removed, scores):
 
 
 def sample_data():
-    return dict(title="What survives a deletion?", attribution="Synthetic examples for layout checks.",
+    return dict(title="Refit after deletion", attribution="Synthetic examples for layout checks.",
                 cases=[_case("W00",0,[]), _case("W01",1,[[.57,.19,.24],[.31,.28,.41]]),
                        _case("W04",4,[[.45,.45,.1],[.18,.5,.32],[.55,.35,.1],[.28,.47,.25]])])
 

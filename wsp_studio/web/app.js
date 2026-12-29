@@ -225,7 +225,7 @@
       ledger.append(hint('No cost entries through this step.'));
       return;
     }
-    const [grid, body] = table(['Unit', 'Step', 'To date']);
+    const [grid, body] = table(['Unit', 'Step', 'Total']);
     const now = events.at(-1).cost;
     for (const [unit, total] of totals) {
       body.append(node('tr', '', node('th', '', unit),
@@ -372,7 +372,7 @@
     });
     const frame = scrollArea('All steps for case ' + pinned, grid);
     panel.append(node('div', 'section-title', title, unpin),
-      hint('All recorded steps. Compare before and after within each row. The reference can change.'),
+      hint('Compare each row separately. The reference may change between steps.'),
       frame);
     $('detail').querySelector('.intro').after(panel);
     if (active) {
@@ -596,8 +596,8 @@
           node('td', key, labels[key])));
       }
       message.textContent = shown.length ?
-        'Showing ' + number(shown.length) + ' of ' + counted(pairs.length, 'pair') + '. Select an ID to follow it through the run.' :
-        'No matching IDs. Clear the search or change the filters.';
+        'Showing ' + number(shown.length) + ' of ' + counted(pairs.length, 'pair') + '. Select an ID for its history.' :
+        'No matches. Clear the search or filters.';
       results.replaceChildren(scrollArea('Paired outcomes by case ID', grid));
     }
     function change(value, state) {
@@ -892,7 +892,7 @@
     focusPeak.title = 'Inspect the first cell at the largest absolute value';
     const tools = node('div', 'map-tools', focusPeak, expand);
     panel.replaceChildren(node('div', 'section-title', title, tools), legend, frame, readout,
-      hint('Cells round to three significant digits. Select a cell for its recorded value.'));
+      hint('Cells show three significant digits. Select one for its recorded value.'));
     return panel;
   }
 
@@ -967,8 +967,8 @@
     if (!event.pairs.length && measured) intro.append(hint('No paired outcomes reported at this step.'));
     evidence.delete(event);
     if (evidence.size) {
-      detail.append(node('div', 'earlier', node('h2', '', 'Earlier evidence'),
-        hint('The results below apply only to their linked steps.')));
+      detail.append(node('div', 'earlier', node('h2', '', 'Earlier results'),
+        hint('Each result applies to its linked step.')));
       for (const [source, kinds] of evidence) {
         section(source, kinds);
       }
@@ -989,8 +989,8 @@
       stop();
       $('empty-title').textContent = live ? 'Waiting for a run' : 'No runs in this replay';
       $('empty-message').textContent = live ?
-        'Start a recorded run. Its steps will appear here as they arrive.' :
-        'Open an export containing recorded steps to inspect the run.';
+        'Start recording a run to see its steps.' :
+        'Open a report with recorded steps.';
       return;
     }
     const picker = $('run');
@@ -1018,7 +1018,7 @@
     $('source').className = error ? 'danger' : live ? 'connected' : '';
     $('alert').hidden = !error;
     if (error) $('alert').textContent =
-      'Live updates stopped. Showing the last received data while reconnecting.';
+      'Reconnecting. Showing the last update.';
   }
   async function poll() {
     const controller = new AbortController();

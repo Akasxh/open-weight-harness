@@ -28,7 +28,7 @@ _DESCRIPTIONS = {
     "lexical": "Fit ridge on retained word and character features.",
     "neighbor": "Use the closest retained text at cosine ≥ 0.5. Otherwise use rollback.",
 }
-_META = dict(task="withdrawal", title="Which decisions survive withdrawal?",
+_META = dict(task="withdrawal", title="Predictions after withdrawal",
              model="Fixed features and lexical controls", actor="Local comparison",
              kind="Diagnostic", goal="Rebuild six choices without revoked records. Compare both references. "
              "No automatic selection and no claim of erasure.")

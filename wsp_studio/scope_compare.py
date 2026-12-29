@@ -131,12 +131,12 @@ _PAGE = """<!doctype html>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to inspect this offline comparison.</noscript>
+  <noscript>Enable JavaScript to compare policies.</noscript>
   <div class="intro">
     <div class="kicker">Unlearning requests · Synthetic pilot</div>
-    <h1>Which proposals matched a loss-free refit?</h1>
-    <p>The host reused separately verified head refits only for proposals with an exact ID match.
-      The editor proposed decisions without refitting the head. No deployment occurred.</p>
+    <h1>Refit outcomes by policy</h1>
+    <p>The editor proposed decisions without refitting the head. The host reused separately verified head refits
+      only for exact ID matches. No deployment occurred.</p>
   </div>
   <div class="row panelbar">
     <nav id="panels" aria-label="Request group"></nav>
@@ -144,10 +144,10 @@ _PAGE = """<!doctype html>
   </div>
   <div class="workspace">
     <section class="panel overview" aria-labelledby="overview">
-      <h2 id="overview">Outcomes by policy</h2>
-      <p>Refit counts exact refits with no new errors on retained rows or fresh probes.
-        Safe adds correct empty and clarification decisions. Select a row for the left policy (L).
-        Choose the right policy (R) from the menu.</p>
+      <h2 id="overview">Policy totals</h2>
+      <p>Refit counts exact matches with no new errors on retained rows or fresh probes after refitting.
+        Safe also counts correct decisions to exclude nothing or ask for clarification.
+        Select a row for the left policy (L) and use the menu for the right policy (R).</p>
       <div class="legend" aria-hidden="true">
         <span class="refit">Loss-free refit</span><span class="noop">Correct no-op</span>
         <span class="loss">Refit with loss</span><span class="held">Held</span><span class="other">Other</span>
@@ -156,7 +156,7 @@ _PAGE = """<!doctype html>
       <p class="hint" id="range"></p>
     </section>
     <section class="panel inspector" aria-labelledby="compare">
-      <h2 id="compare">Same requests, two policies</h2>
+      <h2 id="compare">Paired decisions</h2>
       <div class="pickers">
         <label>Left<select id="left"></select></label>
         <button id="swap" aria-label="Swap left and right policies" title="Swap policies">⇄</button>
@@ -167,39 +167,37 @@ _PAGE = """<!doctype html>
         <thead><tr><th scope="col">Decisions</th><th scope="col">Left</th><th scope="col">Right</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="hint">An excess ID counts as unsafe even when blocked. Other inexact decisions may qualify as neither safe nor unsafe.
+      <p class="hint">An extra ID counts as unsafe even if the proposal was blocked. Other errors may count as neither safe nor unsafe.
         Losses and fixes count protected rows across refits.</p>
       <button id="back">Back to policies ↑</button>
     </section>
   </div>
   <section class="panel repeat" aria-labelledby="repeat">
     <div class="row">
-      <h2 id="repeat">Same display, second draw</h2>
+      <h2 id="repeat">Two draws per display</h2>
       <span class="hint">Qwen3-8B · Q5_K_M</span>
     </div>
     <p id="draws"></p>
     <div id="repeats"></div>
   </section>
   <details>
-    <summary>Actor usage · All 24 requests per live policy</summary>
-    <p>Seconds include tokenization and generation. Setup, screening, refits and grading are separate. Changing the group leaves these totals fixed.</p>
+    <summary>Model usage · All 24 requests per live policy</summary>
+    <p>Time includes tokenization and generation. Setup, screening, refits and grading are separate. Group filters leave these totals unchanged.</p>
     <table id="costs">
-      <thead><tr><th scope="col">Live arm</th><th scope="col">Calls</th><th scope="col">Prompt<br>tokens</th>
+      <thead><tr><th scope="col">Live policy</th><th scope="col">Calls</th><th scope="col">Prompt<br>tokens</th>
         <th scope="col">Output<br>tokens</th><th scope="col">Seconds</th></tr></thead>
       <tbody></tbody>
     </table>
   </details>
   <details>
-    <summary>How to read the pilot</summary>
-    <p>All policies faced the same 24 requests across four catalogs and two crews. Sixteen requests required
-      exclusions, four called for an empty set and four needed clarification. Each catalog is a subset of
-      the full panel. The exclusion subset overlaps the catalog views.</p>
-    <p>Exact means the proposal matched the expected decision in full. Held marks a matched exclusion
-      with a withheld refit. Delivered counts exact decisions after holds. Other covers every nonexact proposal, including invalid attempts.
-      A protected loss is a correct prediction that became incorrect on a retained row or fresh probe.
-      Fixes cannot offset these losses.</p>
+    <summary>Definitions and limits</summary>
+    <p>All policies received the same 24 requests from four catalogs and two teams. Sixteen required exclusions,
+      four required no exclusions and four needed clarification. The exclusions group overlaps the catalog groups.</p>
+    <p>Exact counts proposals that matched the expected decision in full. Held counts exact exclusions with a withheld refit.
+      Delivered is Exact minus Held. Other includes all mismatches and invalid attempts.
+      A protected loss is a new error on a retained row or fresh probe. Fixes cannot offset losses.</p>
     <p>Shuffled and aligned show split metadata in different orders. Joined shows the linked view.
-      Numbers 1 and 2 identify the two draws. The six rules are deterministic comparisons.
+      The numbers 1 and 2 identify the draws. The six comparison rules are deterministic.
       A loss-free match cannot establish data erasure or privacy guarantees.</p>
   </details>
   <footer class="row"><span>Open Weight Harness · Policy comparison</span><span>Aggregate results only</span></footer>
@@ -435,7 +433,7 @@ function board({counts,n}) {
     const lo = Math.min(...scores), hi = Math.max(...scores);
     return (lo === hi ? String(lo) : lo+'–'+hi)+' of '+n;
   }
-  el('range').textContent = 'Observed safe totals · Live draws '+range(live)+' · Simple rules '+range(rules);
+  el('range').textContent = 'Safe decisions · Live draws '+range(live)+' · Simple rules '+range(rules);
 }
 
 function metrics(body, label, values, cls) {
@@ -459,7 +457,7 @@ function compare({n,counts,pairs}) {
     add(row,'b',ties - both,'neither');
     add(row,'b',losses,'rightmark');
   }
-  add(match,'p','Safe status differed on '+(n - pair.safe[2])+' of '+n+' requests. Ties include both passing and both failing.');
+  add(match,'p','Safe status differed on '+(n - pair.safe[2])+' of '+n+' requests.');
   const body = el('metrics').tBodies[0];
   body.replaceChildren();
   for (const [label,key,cls] of [
@@ -494,8 +492,8 @@ function choose(first,second,side) {
 }
 
 function repeats({n,counts,pairs}) {
-  el('draws').textContent = 'Each display was tried twice on the same '+n+
-    ' requests. Select a display to compare draws. Two draws can reveal disagreement on this panel. They cannot establish superiority.';
+  el('draws').textContent = 'Select a display to compare two draws on the same '+n+
+    ' requests. Two draws can show disagreement here but cannot establish superiority.';
   const holder = el('repeats');
   holder.replaceChildren();
   for (const [first,second,name] of displays) {
@@ -503,7 +501,7 @@ function repeats({n,counts,pairs}) {
     add(button,'strong',name);
     add(button,'span','Safe '+counts[first].safe+' → '+counts[second].safe+' of '+n);
     const changed = n - pairs[first+'/'+second].safe[2];
-    add(button,'span',changed+' of '+n+' switched safe status','hint');
+    add(button,'span',changed+' of '+n+' differed in safe status','hint');
     button.onclick = () => {
       choose(first,second);
       focusComparison();

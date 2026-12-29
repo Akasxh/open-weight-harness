@@ -1,37 +1,24 @@
 # Open Weight Harness score desk
 
-Use the score desk to answer two questions about a classifier. Which cases could have lost a correct answer? Does any **single** edit improve enough target cases while keeping every protected hit?
+Compare classifier scores before and after a weight edit. Files stay in the browser.
 
-## Start with the built-in example
+| Inputs | Tool |
+|---|---|
+| Labels, original scores and 1–16 edits | **Compare edits** measures target gains and protected losses. |
+| Original and edited scores | **Inspect scores** lists possible losses. Supply an independent label to check one. |
 
-With Open Weight Harness installed in a Python 3.12 environment, run
+Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-desk-1.1.1.zip) and open `Start.html`. With the Python package installed, generate the same tools in a new directory.
 
 ```sh
 owh desk scores-demo
 cd scores-demo
 ```
 
-Open `Start.html` in a browser. The folder must be new. You can also generate it with `python -B -m wsp_studio.desk scores-demo`. Both methods write the same two standalone tools, start page, CSV example, panel JSON, format guide and `SHA256SUMS`. No server, model, account or network connection is needed. The terminal commands below use the installed package.
-
-On the start page, switch between **Left**, **Right** and **Both**. The open circle marks the original margin. The filled diamond marks the edit. When they overlap, the margin stayed the same. A margin of zero is a tie.
-
-Choose **Compare edits** and try the split fixes example. The original misses both targets and gets the protected case right. Every column below represents one complete score file.
-
-| Case | Before | Left | Right | Both |
-|---|---|---|---|---|
-| Target `t1` | Miss | Fixed | Miss | Fixed |
-| Target `t2` | Miss | Miss | Fixed | Fixed |
-| Protected `p` | Hit | Kept | Kept | Lost on a tie |
-
-At a required gain of two, no candidate qualifies. At one, Left and Right each qualify on their own. The two partial fixes cannot be pooled. Select the protected loss to see the unchanged displayed winner and the zero label gap that costs the hit. Try **Passing example** to see two qualifying alternatives at a gain of two.
-
-[![Net gains against protected losses. The numbered point groups Left and Right.](../docs/assets/compare.png)](../README.md#try-it-without-python)
-
-The horizontal axis shows net target gain. The vertical axis counts protected losses. The heavy segment on the zero-loss line marks qualifying gains. Select a numbered point repeatedly to move through edits with the same result, or use the named rows in the table.
+The browser pages work offline with JavaScript. The commands below run from the directory containing `Start.html`.
 
 ## Compare your own edits
 
-Choose **Change files**. Use one original checkpoint. Give every edit the same cases and the same classes. Choose the minimum gain and the protected cases before examining outcomes.
+Open **Compare edits**. Use the same checkpoint, cases and classes for every candidate. Set the minimum gain and protected cases before reviewing results.
 
 | Input | First line | What to include |
 |---|---|---|
@@ -41,17 +28,29 @@ Choose **Change files**. Use one original checkpoint. Give every edit the same c
 
 Row order and class order may differ. IDs are case sensitive. `1` and `01` remain distinct. The browser accepts plain unquoted CSV with anonymous ASCII IDs, 2–4,096 labeled cases, 2–128 classes, at most 131,072 scores per table and 4 MiB per file. Use the on-page format guide for the exact decimal and input rules.
 
-A strict hit requires the correct class to score higher than every rival. **Net gain** equals targets fixed minus target hits lost. Any loss of a previously correct protected answer disqualifies the edit, even if a different protected answer improved. If the original had no protected hits, the protection check has nothing to preserve. **After ties** counts tied top scores in the candidate file. The **Ties** case filter includes ties on either side.
+A strict hit requires the correct class to score higher than every rival. The [classifier host](docs/host.md) uses a separate rule that breaks ties by lowest class index. **Net gain** equals targets fixed minus target hits lost. Any loss of a previously correct protected answer disqualifies the edit, even if a different protected answer improved. If the original had no protected hits, the protection check has nothing to preserve. **After ties** counts tied top scores in the candidate file. The **Ties** case filter includes ties on either side.
 
 Use **Show file names** to check which file corresponds to each numbered edit. **Save private JSON** writes the current threshold, case IDs and hit flags with one job, a hold rival and no sign test. Save the file order separately. The JSON omits source filenames, class names and raw scores.
 
-## Inspect a pair when labels are scarce
+### Example scores
 
-Open **Inspect scores** with `Data/example/before.csv` and `Data/example/both.csv`. Select strict scoring. The tool suggests `t2` because it has the largest original lead among possible losses. Its independent label is `blue`. This case improved, but two cases remain unresolved, including the protected loss on `p`.
+Choose **Compare example edits** from the start page or **Example · 3 edits** on the comparison page. The examples are available when no input files are selected. **Clear** resets the page.
 
-Select `p` and switch to **Margins**. The original correct class goes from +2 to 0. The same class can still win a tie-break after it loses its unique lead. For your own files, check an independent label or skip before reviewing the proposed case. Skipping leaves it unresolved.
+[![The combined edit gains two target hits but loses the protected case. The numbered point groups Left and Right.](../docs/assets/compare.png)](../README.md#try-it-without-python)
 
-The equivalent terminal check is
+The horizontal axis shows net target gain. The vertical axis counts protected losses. The heavy line marks qualifying gains at zero losses. Select a numbered point to cycle through overlapping edits.
+
+In this example, the combined edit brings case `p` from a margin of +2 to a tie. Neither single edit reaches the required gain of 2. Set the gain to 1 and **Left** and **Right** each qualify. Results are per edit. Gains from separate edits cannot be pooled.
+
+## Inspect scores without labels
+
+Open **Inspect scores**, choose the before and after files, and select **Compare files**. A possible loss is a case where a previously winning class could have been correct. Check a label from an independent source. Changing the scoring rule clears the check.
+
+For the bundled `Data/example/before.csv` and `Data/example/both.csv` files, use strict scoring. The tool suggests `t2` because it has the largest original lead among possible losses. Its independent label is `blue`. This case improved, but two cases remain unresolved, including the protected loss on `p`.
+
+Select `p` and switch to **Margins**. The original correct class goes from +2 to 0. The same class can still win a tie-break after it loses its unique lead. Skipping the label check leaves that case unresolved.
+
+To run the same check in the terminal, use the example files.
 
 ```sh
 owh-check-one --endpoint strict Data/example/before.csv Data/example/both.csv
@@ -91,6 +90,6 @@ Use `Data/FORMAT.md` in the generated folder for the complete `owh-panel-1` JSON
 
 A completed calculation returns exit 0. Add `--require-open` for exit 1 on `BLOCKED` or `UNKNOWN`. Invalid input returns exit 2. Use `--details` only in a private terminal. The shorter report omits individual job, case and action IDs but still includes rival names.
 
-## Keep the scope clear
+## Limits
 
 Use trusted local files and anonymous IDs. Clear the browser tools after use. Clearing a page leaves any downloaded files intact. The tools cannot authenticate a checkpoint, determine which attempts were omitted, predict what an editor will find, establish privacy or certify that a training record was erased.

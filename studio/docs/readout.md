@@ -1,18 +1,12 @@
-# Can one edit scale fix the target and preserve the controls?
+# Find edit scales that satisfy targets and controls
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use `wsp_studio.readout.analyze` on **your own rows with fixed features**.
-It finds the open interval of scales where a requested class beats every competitor
-and intersects those intervals across the mandatory IDs. It also reports the
-outcomes at one scale you supply. It makes no model calls and writes no weights.
+`wsp_studio.readout.analyze` finds the open interval of scales where the requested class beats every competitor on each fixed-feature row. It intersects the intervals for all mandatory IDs and reports outcomes at one scale you supply. It makes no model calls and writes no weights.
 
-## A repair that costs a control
+## Incompatible target and control constraints
 
-Take a two-class head with one input feature equal to 1 in both cases. Its base
-weights are `[[0], [1]]`. Add `alpha * [[2], [0]]`. The editor wants class 0 for
-the target and class 1 for the control. The rows share the same feature, so
-moving this weight helps one at the expense of the other.
+Both inputs have a single feature equal to 1. The output weights are `[[0], [1]]`, and the proposed update is `alpha * [[2], [0]]`. The target requires class 0 and the control requires class 1.
 
 ```python
 from fractions import Fraction
@@ -37,10 +31,7 @@ tie = analyze(rows, expected=expected, alpha=Fraction(1, 2))
 assert tie["counts"]["total"]["after_correct"] == 0
 ```
 
-The target needs `2 * alpha > 1`. The control needs `2 * alpha < 1`. At 1/2
-both tie. No scale can meet both requirements, even though the total number
-correct stays the same between 0 and 1. For this example the editor needs
-a feature that separates these two cases.
+The target needs `2 * alpha > 1`. The control needs `2 * alpha < 1`. At `alpha = 1/2` both tie. At 0 and 1 the total stays at one correct answer, but the correct row changes. Satisfying both requires a feature that distinguishes the inputs.
 
 ## From a weight change to rows
 

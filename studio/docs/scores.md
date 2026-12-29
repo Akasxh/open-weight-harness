@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Use `owh scores` with a label manifest and two local CSVs of class scores. Each row has one correct class. Higher scores win. The command reads saved numbers offline. It never runs a model or contacts a service.
+`owh scores` compares two local CSVs of class scores against a label manifest. Each row has one correct class. Higher scores win. It reads saved scores offline without running a model or contacting a service.
 
 ## Try a four-case review
 
@@ -22,7 +22,7 @@ Open `review/report.html` and filter the paired results to losses. The strict hi
 | `03` | green | red → blue | Both answers miss. |
 | `4` | green | green → green | The strict win survives. |
 
-To stop a pipeline on **any** lost strict win, use the following command. It prints the full JSON report and exits 1 on this example.
+Add `--fail-on-loss` to stop a pipeline on **any** lost strict win. This example prints the full JSON report and exits 1.
 
 ```sh
 owh scores example/labels.csv example/before.csv example/after.csv --fail-on-loss

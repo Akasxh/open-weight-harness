@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-`OperatorActor` presents the [classifier editing task](editor.md) in plain text. It names each original weight row by feature and each sample by its one-based row number. After a trial the actor sees every row’s original and trial correctness, the proposed replacements, the host’s eligibility decision and its reasons. The prompt ends with the legal continuations for this turn.
+`OperatorActor` renders the [classifier editing task](editor.md) as plain text, with weights grouped by feature and rows numbered from one. After each trial it shows the replacements, every row’s original and trial correctness, and the host’s eligibility decision and reasons. Each prompt ends with the legal replies.
 
 The actor reads the same controller packet as `StructuredActor`. The renderer preserves the supplied numbers and row order. It adds no candidate edits, ranks or scores.
 

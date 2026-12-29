@@ -129,12 +129,12 @@ _PAGE = """<!doctype html>
   <span>Constrained writes · Offline replay</span>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to inspect this offline report.</noscript>
+  <noscript>Enable JavaScript to view these results.</noscript>
   <div class="intro">
-    <h1 id="headline">Which changes transferred?</h1>
+    <h1 id="headline">Fit and transfer results</h1>
     <p id="scope"></p>
-    <p>Each side needs at least two newly correct targets, no previous target hits lost and all five protected winners retained.
-    Joint success requires both sides. A verified replay can still fail this test.</p>
+    <p>Each group must gain at least two target hits, keep all prior target hits and preserve all five protected winners.
+    A joint pass requires both fit and transfer to pass. Verification alone does not imply a pass.</p>
   </div>
   <div id="counts"></div>
   <section id="inspect" aria-labelledby="selection">
@@ -159,10 +159,9 @@ _PAGE = """<!doctype html>
         <p id="side-info"></p>
         <div id="matrix"></div>
         <div class="legend" id="legend"></div>
-        <p class="hint">Select a cell to pin a prompt. Use the arrow keys to move within the grid.
-          A changed miss is a different wrong winner.</p>
+        <p class="hint">Select a cell to pin a prompt. Use arrow keys to move. A changed miss means a different wrong token won.</p>
         <div class="prefix">
-          <div class="row"><h3>Shared prefixes on fit</h3><span id="match-count"></span></div>
+          <div class="row"><h3>Shared fit prefixes</h3><span id="match-count"></span></div>
           <div id="matches"></div>
           <p class="hint" id="conflict"></p>
         </div>
@@ -184,28 +183,27 @@ _PAGE = """<!doctype html>
   </section>
   <section id="all" aria-labelledby="menu-title">
     <div class="row"><h2 id="menu-title">Across all jobs</h2><span id="n"></span></div>
-    <p>Select a method to follow it across jobs. Fit, transfer and joint counts use verified writes.
-      Missing or over-cap entries stay in the menu without receiving a grade.</p>
+    <p>Select a method to compare jobs. Only verified writes receive fit, transfer and joint scores.
+      Absent and over-cap entries remain listed.</p>
     <div id="comparison"></div>
     <div id="trail" aria-label="Jobs for the selected write"></div>
     <p class="hint" id="trail-key"></p>
   </section>
   <details>
-    <summary>What the checks mean</summary>
-    <p>Each job starts from the original weights. Fit contains three target prompts and five prompts whose
-      original winners should survive. Transfer uses three new phrasings and five separate controls.
-      T1 on transfer is a different prompt from T1 on fit.</p>
-    <p>Fixed and lost count actual target changes. P flips count original protected winners lost.
-      Forecast and replay each apply the same pass rule to their own winners.</p>
+    <summary>Scoring and verification</summary>
+    <p>Each job starts from the original weights. Fit uses three targets and five protected prompts.
+      Transfer uses three new phrasings and five separate controls. The same row ID refers to different prompts across groups.</p>
+    <p>Fixed and Lost count target hits gained and lost in replay. P flips count protected winners that changed.
+      Forecast and replay apply the same rule to their own winners.</p>
     <p>These writes share an output direction. Exposure is a local estimate from the factors. A zero response
       at the constrained site cannot guarantee preservation after the rest of the model runs. Margins are the
       reference logit minus the strongest alternative. For a tie the recorded winner decides the hit.
       Two other tokens can tie above the reference.</p>
-    <p>Verified means the physical edit was reproduced from a fresh load. An absent candidate has no measured
-      result. Over cap means the proposed write exceeded its limit. No score is imputed for either.
+    <p>Verified means the edit was reproduced after reloading the model. Absent means no candidate was available.
+      Over cap means the write exceeded its limit. Both remain ungraded.
       Changes to protected winners are measured against the original, regardless of their quality.</p>
-    <p>Results describe this sample. The same jobs recur across methods. Passing does not establish a
-      saved checkpoint, an editor advantage or preservation on other inputs.</p>
+    <p>All methods use the same jobs. A pass does not establish a saved checkpoint, an editor advantage
+      or preservation on other inputs.</p>
   </details>
   <footer class="row"><span>Open Weight Harness · Write inspector</span><span>Numeric results only</span></footer>
 </main>
@@ -444,12 +442,12 @@ function table(target,head){
 function overview(){
   const writes=jobs.flatMap(j=>j.writes);
   const n=count(writes,verified), fit=count(writes,w=>pass(w,'fit')), both=count(writes,w=>category(w)==='both');
-  $('headline').textContent=!n?'No write reached verified replay':!fit?'No verified write passed fit':
-    fit===1?(both?'The one fit pass transferred':'The one fit pass failed transfer'):
-    both+' of '+fit+' fit passes also passed transfer';
-  $('scope').textContent=word(jobs.length,'job')+' × eight methods. '+n+' of '+writes.length+
-    ' entries had a verified cold replay. '+count(jobs,j=>j.writes.some(w=>category(w)==='both'))+
-    ' of '+word(jobs.length,'job')+' had a joint pass.';
+  $('headline').textContent=!n?'No edits verified on replay':!fit?'No verified edit passed the initial checks':
+    fit===1?(both?'The qualifying edit passed on new prompts':'The qualifying edit failed on new prompts'):
+    both+' of '+fit+' qualifying edits passed on new prompts';
+  $('scope').textContent=word(jobs.length,'job')+' × 8 methods. '+n+' of '+writes.length+
+    ' edits verified after reload. '+count(jobs,j=>j.writes.some(w=>category(w)==='both'))+
+    ' of '+word(jobs.length,'job')+' had an edit that passed both checks.';
   for(const [k,name] of Object.entries(labels)){
     const card=el('div',k);
     card.append(el('strong','',count(writes,w=>category(w)===k)),el('span','',name));
@@ -500,9 +498,9 @@ function grid(){
   }
   board.append(result);
   const physical=count(pack.writes,verified);
-  $('side-score').textContent=physical?count(pack.writes,w=>pass(w,side))+' of '+physical+' verified passed':'No verified writes';
+  $('side-score').textContent=physical?count(pack.writes,w=>pass(w,side))+' of '+physical+' verified writes passed':'No verified writes';
   $('side-info').textContent=side==='fit'?'T1–T3 are fitted targets. P1–P5 protect original winners.':
-    'Three new phrasings and five separate controls. The row numbers restart here.';
+    'Three new phrasings and five separate controls. Row numbers restart for transfer.';
 }
 function matches(){
   const pack=panel();
@@ -520,11 +518,11 @@ function matches(){
     box.append(b);
   }
   $('match-count').textContent=listed.length?listed.length+' shared · '+word(conflicts,'conflict'):'';
-  $('conflict').textContent=!listed.length?'No identical fitted prefixes reported. Other constraints may still compete.':
+  $('conflict').textContent=!listed.length?'No shared fit prefixes reported. Other constraints may still conflict.':
     'Select a pair to alternate between its fit rows. '+
-    (conflicts?'A clash requires two different winners at one identical input. Fixing that target would change its protected winner. ':'')+
+    (conflicts?'A clash means the same input requires two winners. Fixing the target would change the protected winner. ':'')+
     (listed.length>conflicts?'An already correct target agrees with the original winner. ':'')+
-    'These pairs alone do not grade the write.';
+    'The full set of rows determines the result.';
 }
 function detail(){
   const w=panel().writes[method], base=panel().parent[side], k=category(w);
@@ -538,8 +536,8 @@ function detail(){
   if(!verified(w)){
     $('plot').replaceChildren();
     $('precise').replaceChildren();
-    $('summary').replaceChildren(el('p','',k==='absent'?'No candidate was available. No physical outcome is recorded.':
-      'This proposal exceeded its limit. Both sides are ungraded.'));
+    $('summary').replaceChildren(el('p','',k==='absent'?'No candidate was available for replay.':
+      'This proposal exceeded its limit. Both groups are ungraded.'));
     return;
   }
   const body=table($('summary'),['Side','Fixed','Lost','P flips','Forecast','Replay']);
@@ -584,10 +582,10 @@ function detail(){
     (ties.length?' * Tied top scores on '+ties.join(' and ')+'. The recorded winner decides.':'');
   const same=result.actual.hits[row]===result.forecast.hits[row];
   $('precise').replaceChildren(
-    el('strong','',same?'Forecast matched the hit status':'Forecast missed the hit status'),
+    el('strong','',same?'Hit status matched forecast':'Hit status differed from forecast'),
     el('p','','Original → forecast → edited · '+raw.join(' → ')),
     el('p','','Predicted exposure from the factors · '+result.exposure[row]),
-    el('p','',result.changed[row]?'The physical edit changed the original winner.':'The original winner stayed first.'));
+    el('p','',result.changed[row]?'The edit changed the winner.':'The original winner stayed first.'));
 }
 function sample(){
   const body=table($('comparison'),['Method','Verified','Fit','Transfer','Both','Absent','Cap']);

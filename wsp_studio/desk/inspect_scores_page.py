@@ -128,7 +128,7 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/*HASH*/'; style-src 'sha256-/*STYLEHASH*/'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Inspect score changes · Open Weight Harness</title>
+<title>Inspect scores · Open Weight Harness</title>
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -140,7 +140,7 @@ _PAGE = """<!doctype html>
   </nav>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to compare local CSV files. No network connection is needed.</noscript>
+  <noscript>Enable JavaScript to compare local CSV files offline.</noscript>
   <div class="intro line">
     <div>
       <p id="panel"></p>
@@ -152,15 +152,15 @@ _PAGE = """<!doctype html>
     </div>
   </div>
   <section class="upload" id="upload" aria-label="Local CSV input">
-    <p>Compare two score tables for the same cases. Higher scores win. Use one independent label to check a possible loss.</p>
+    <p>Use the same IDs and classes in both files. Higher scores win.</p>
     <div class="slots">
       <label class="slot" id="before-slot">
         <input id="before" aria-label="Before CSV" type="file" accept=".csv,text/csv,text/plain" autocomplete="off">
-        <b>Before CSV · baseline</b><span id="before-state">Choose or drop one file</span>
+        <b>Before CSV</b><span id="before-state">Choose or drop one file</span>
       </label>
       <label class="slot" id="after-slot">
         <input id="after" aria-label="After CSV" type="file" accept=".csv,text/csv,text/plain" autocomplete="off">
-        <b>After CSV · update</b><span id="after-state">Choose or drop one file</span>
+        <b>After CSV</b><span id="after-state">Choose or drop one file</span>
       </label>
       <div class="file-actions">
         <button id="compare" class="primary" disabled>Compare files</button>
@@ -169,28 +169,28 @@ _PAGE = """<!doctype html>
     </div>
     <div id="orientation" hidden>
       <div class="line">
-        <p>Losses are measured from the baseline to the update. Before also sets the tie order.</p>
+        <p>Before sets the baseline and the order for breaking ties.</p>
         <button id="names" aria-expanded="false" aria-controls="filenames">Show file names</button>
       </div>
       <div id="filenames" hidden>
         <p>Before · <bdi id="before-name"></bdi></p>
         <p>After · <bdi id="after-name"></bdi></p>
-        <p id="same-name" hidden>The names match. Check which copy belongs in each slot.</p>
+        <p id="same-name" hidden>The file names match. Check the order.</p>
       </div>
     </div>
     <div class="line info">
       <p id="status" role="status" aria-atomic="true"></p>
-      <span>Local memory only. The page sends and saves nothing.</span>
+      <span>Files stay in your browser.</span>
     </div>
     <p id="error" role="alert" hidden></p>
     <details id="format">
-      <summary>CSV format, limits and an example</summary>
+      <summary>CSV format, limits and sample files</summary>
       <div class="instructions">
         <div>
           <p>Use exact text IDs, one row per ID and one score per class.
             Rows and classes may appear in a different order. <code>01</code> and <code>1</code> are distinct.
             Use comparable score units across rows and supply pseudonymous IDs.</p>
-          <p>This page accepts a subset of Open Weight Harness CSV. Start with lowercase <code>id</code>.
+          <p>Start the header with lowercase <code>id</code>.
             Class names and IDs are case sensitive and 1–96 characters long.
             Start with an ASCII letter, digit or underscore. Later characters may also include
             <code>.</code>, <code>:</code>, <code>/</code> and <code>-</code>.
@@ -224,11 +224,11 @@ _PAGE = """<!doctype html>
       </div>
       <div>
         <div id="answer">
-          <label for="label">Independent class for ID <b id="nominee"></b></label>
+          <label for="label">Independent label for ID <b id="nominee"></b></label>
           <div class="buttons">
             <select id="label" autocomplete="off"></select>
             <button id="check" class="primary" disabled>Check label</button>
-            <button id="explore">Explore without a label</button>
+            <button id="explore">Skip label check</button>
           </div>
         </div>
         <div id="verdict" role="status" aria-atomic="true"></div>
@@ -253,7 +253,7 @@ _PAGE = """<!doctype html>
               <button id="earlier">Previous page</button><button id="later">Next page</button>
             </div>
           </div>
-          <p class="hint">Winners use the original class order. “Possible” means a hit could have been lost under the selected rule.</p>
+          <p class="hint">Ties follow the class order in Before. “Possible” means a label could confirm a loss.</p>
         </section>
         <section class="paper inspect" id="inspect" aria-labelledby="selected" tabindex="-1">
           <div class="line">
@@ -289,9 +289,8 @@ _PAGE = """<!doctype html>
     </div>
   </section>
   <footer>
-    <p>A single check cannot establish overall accuracy or rule out losses on other unresolved cases.
-      This page compares supplied numbers. It cannot verify how the scores were produced or whether training data was removed.</p>
-    <p>Choose Clear when finished. Other people can see scores and labels on your screen.</p>
+    <p>A label verifies one case. Other losses may remain. Scores alone cannot prove data removal.</p>
+    <p>Keep scores and labels private. Select Clear when finished.</p>
   </footer>
 </main>
 <template id="track">
@@ -595,6 +594,7 @@ function showNames(show) {
 function slots() {
   showNames(false);
   $('orientation').hidden=!uploads.before&&!uploads.after;
+  $('example').hidden=!!(uploads.before||uploads.after);
   for(const side of sides) {
     const file=uploads[side];
     $(side+'-slot').classList.toggle('ready',!!file);
@@ -612,7 +612,7 @@ function clearAll() {
   }
   slots();
   $('compare').disabled=true;
-  $('status').textContent='Choose both CSVs or load the four-case example.';
+  $('status').textContent='Labels are optional.';
 }
 function stage(side,list) {
   epoch++;
@@ -625,7 +625,7 @@ function stage(side,list) {
   else uploads[side]=files[0];
   slots();
   $('compare').disabled=!ready();
-  $('status').textContent=ready()?'Confirm the file order, then compare.':
+  $('status').textContent=ready()?'Check the file order before comparing.':
     !uploads.before&&!uploads.after?'Choose both files.':
     uploads.before?'Add the after file.':'Add the before file.';
 }
@@ -653,7 +653,7 @@ async function compare() {
   } catch(e) {
     if(request!==epoch) return;
     forgetResults();
-    $('status').textContent='Files not compared. Replace either file and try again.';
+    $('status').textContent='Check the files and try again.';
     error(e instanceof InputError?e.message:'Unable to compare these files. Check the supported CSV format.');
     $('compare').disabled=!ready();
   }
@@ -661,9 +661,9 @@ async function compare() {
 function activate(data,demo) {
   pair=data;
   sample=demo;
-  $('status').textContent=demo?'Showing the four-case example. Choose your own files to replace it.':
-    'Both files matched by ID and class. Selecting a file clears these results.';
-  $('panel').textContent=(demo?'Example':'Your files')+' · '+pair.rows.length+' '+
+  $('status').textContent=demo?'Selecting a file clears the example.':
+    'All IDs and classes matched. Selecting a file clears the results.';
+  $('panel').textContent=(demo?'Synthetic example':'Your files')+' · '+pair.rows.length+' '+
     (pair.rows.length===1?'case':'cases')+' · '+pair.names.length+' classes';
   endpoint(mode);
   $('results').hidden=false;
@@ -672,6 +672,7 @@ function activate(data,demo) {
   if(returnFocus) $('change').focus();
 }
 function loadExample() {
+  if(uploads.before||uploads.after) return;
   clearAll();
   activate(align(...example),true);
 }
@@ -701,14 +702,14 @@ function endpoint(value) {
   $('explore').hidden=sample;
   $('nominee').textContent=chosen?chosen.id:'';
   $('tip').hidden=!sample;
-  $('tip').textContent=sample?'The example uses blue for ID 1 and red for ID 01.':'';
+  $('tip').textContent=sample?'Example labels are blue for ID 1 and red for ID 01.':'';
   pending(eligible);
   if(!chosen) {
-    $('question').textContent='No possible loss under this rule';
-    $('reason').textContent='With the same correct class per case, none could have lost a hit. This does not establish accuracy.';
+    $('question').textContent='No label check needed';
+    $('reason').textContent='With unchanged labels, no hit could have been lost. Overall accuracy remains unknown.';
   } else {
-    $('question').textContent='Check ID '+chosen.id+' first';
-    $('reason').textContent='It had the largest lead among possible losses. File order breaks ties. Check a label from a separate source.';
+    $('question').textContent='Check ID '+chosen.id;
+    $('reason').textContent='Largest original lead among possible losses. Ties follow row order. Use an independent label.';
     for(const name of pair.names) $('label').add(new Option(name,name));
   }
   if(!chosen || sample) reveal();
@@ -717,18 +718,18 @@ function answer(skip) {
   if(!pair || !nomination.chosen || $('answer').hidden || checked) return;
   const verdict=$('verdict');
   if(skip) {
-    verdict.replaceChildren(el('strong','Label check skipped.'),'The rows below show predictions only.');
+    verdict.replaceChildren(el('strong','Label check skipped.'),'Only predictions are shown.');
   } else {
     if(!pair.names.includes($('label').value)) return;
     checked=verify(pair,mode,$('label').value);
     const fact=x=>(x.hit?'hit':'miss')+' ('+signed(x.margin)+')';
     verdict.replaceChildren(el('strong',(checked.loss?'Lost hit confirmed':'No lost hit')+' on ID '+
-      checked.id+'.',checked.loss?'bad':''),'For '+checked.label+', before → after is '+
-      fact(checked.before)+' → '+fact(checked.after)+'. Parentheses show the class margin.');
+      checked.id+'.',checked.loss?'bad':''),checked.label+' · '+
+      fact(checked.before)+' → '+fact(checked.after)+'. Margins in parentheses.');
     pending(checked.unresolved);
   }
   $('question').textContent='Suggested ID '+nomination.chosen.id;
-  $('reason').textContent='The original lead over the runner-up was '+nomination.chosen.before.gap+'. A large lead does not guarantee a real loss.';
+  $('reason').textContent='The original gap between the top two scores was '+nomination.chosen.before.gap+'.';
   $('answer').hidden=true;
   $('check').disabled=true;
   $('label').value='';
@@ -842,10 +843,10 @@ function chart() {
   const old=pair.names[a.winner], now=pair.names[b.winner];
   const top=(name,x)=>name+(x.tie?' (top tie)':'');
   const rule=eligibleLabel(selected);
-  let detail=rule==='Loss'?'The supplied class confirms a loss.':
-    rule==='No loss'?'The supplied class confirms no loss here.':
-    selected[mode]?'A hit could have been lost.':'A hit could not have been lost under this rule.';
-  if(mode==='strict' && a.tie) detail='A top tie before the change cannot earn a strict hit.';
+  let detail=rule==='Loss'?'The supplied label confirms a loss.':
+    rule==='No loss'?'The supplied label rules out a loss here.':
+    selected[mode]?'Possible loss.':'No possible loss under this rule.';
+  if(mode==='strict' && a.tie) detail='The original tie earned no strict hit.';
   if(mode==='strict' && !a.tie && b.tie && a.winner===b.winner && rule==='Possible') {
     detail='The resolved winner lost its unique lead.';
   }
@@ -862,7 +863,7 @@ function chart() {
   $('high').textContent=high===low?'':format(high);
   $('axis-note').textContent=high===low?'All values equal':margins?'Zero at center':'Shared score scale';
   $('key').textContent=(margins?'Raw scores appear below each margin. ':'Signed margins appear below each score. ')+
-    'A margin is the score minus its best rival. Positive means a unique lead. Zero means a tie for first.';
+    'Margin is the class score minus the highest other score. Positive means a unique lead. Zero means a tie for first.';
   const body=$('scores').tBodies[0];
   body.replaceChildren();
   function cell(tr,s,i) {
@@ -941,5 +942,5 @@ $('return').onclick=()=>jump(nomination.chosen);
 $('tie-demo').onclick=()=>jump(pair.rows.find(r=>r.id==='01'));
 window.addEventListener('pagehide',clearAll);
 window.addEventListener('pageshow',e=>{if(e.persisted) clearAll();});
-loadExample();
+clearAll();
 """

@@ -95,10 +95,10 @@ _PAGE = """<!doctype html>
   </nav>
 </div></header>
 <main class="wrap">
-  <noscript>Enable JavaScript to compare the two offline reports.</noscript>
+  <noscript>Enable JavaScript to compare checkpoints.</noscript>
   <div class="intro">
-    <h1>Can both checkpoints restore the same tags?</h1>
-    <p>Choose the exact request to test. Each checkpoint needs its own patch. No patch is applied here.</p>
+    <h1>Rollback across two checkpoints</h1>
+    <p>Compare recorded results for the same request. Each checkpoint needs its own patch. This report applies no patches.</p>
   </div>
   <div class="workspace">
     <section aria-labelledby="catalog">
@@ -124,8 +124,7 @@ _PAGE = """<!doctype html>
           <th scope="col">Right</th><th scope="col">Both</th></tr></thead>
         <tbody id="menu"></tbody>
       </table>
-      <p class="hint">Select a row to replace the current request. Adding a topic changes what must
-      stay protected. It also changes the request.</p>
+      <p class="hint">Select a row to change the request. Only unrequested topics remain protected.</p>
     </section>
     <section aria-labelledby="fresh">
       <h2 id="fresh">Fresh winners</h2>
@@ -135,34 +134,32 @@ _PAGE = """<!doctype html>
           <th scope="col">Right</th><th scope="col">Selected tags</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="hint" id="legend">Each arrow shows current → selected. A dash means the winner is outside
-      the seven tags. Compare only the printed tags. An exclamation mark identifies the first block on each side.</p>
+      <p class="hint" id="legend">Arrows show current → selected. A dash means the winner falls outside the seven tags. These rows are excluded
+      from the agreement count. An exclamation mark identifies the first block on each side.</p>
     </section>
   </div>
   <div class="split notes">
     <section>
-      <h2>What counts as a pass?</h2>
-      <p>Each checkpoint must get all 16 fit rows right. For every requested topic, at least one of two
-      fresh winners must move from the correct current tag to the correct old tag. A winner that already
-      gives the requested old tag must keep it.</p>
-      <p>Every retained fresh winner must stay identical, including errors and both D rows.
-      The first block is shown in topic order. A pass requires both checkpoints to accept the same request.</p>
+      <h2>Pass criteria</h2>
+      <p>Each checkpoint needs 16 correct fit rows. For each requested topic, at least one of two fresh rows
+      must switch from the correct current tag to the correct old tag. Any row already predicting that old tag must keep it.</p>
+      <p>Unrequested topics must keep their fresh winners, including errors and both D rows. Blocks appear in topic order.
+      Both checkpoints must pass the same request.</p>
     </section>
     <section>
-      <h2>Why accuracy stays fixed</h2>
-      <p>Each swap exchanges two output rows and their expected tags. The same examples stay correct,
-      so routed category accuracy cannot improve. On these recorded examples, simply relabeling the
-      current top-1 tag produces the same winners.</p>
+      <h2>Category accuracy</h2>
+      <p>Each swap exchanges two output rows and their expected tags. The same examples stay correct.
+      Relabeling the current winning tag gives the same predictions on these rows.</p>
       <p>The same tag can have different token IDs on the two checkpoints. Never reuse output rows across
-      checkpoints. Passing here says nothing about unseen prompts.</p>
+      checkpoints. The checks cover only the supplied prompts.</p>
     </section>
   </div>
   <details>
     <summary>Checkpoint and selected artifact hashes</summary>
     <div class="split" id="hashes"></div>
   </details>
-  <footer>Offline comparison. This page contains operator labels, catalog names, tag outcomes and hashes.
-    It contains no prompt text or model weights. The links open companion files in this export.</footer>
+  <footer>This offline report includes operator labels, catalog names, tag outcomes and hashes. It omits prompts and model weights.
+    Links open files in this export.</footer>
 </main>
 <script type="application/json" id="evidence">/*DATA*/</script>
 <script>/*JS*/</script>
@@ -271,7 +268,7 @@ function init(){
   }
   $('stable').replaceChildren(topic(3));
   const n=order.filter(k=>choices[k].status==='Eligible').length;
-  $('count').textContent=n+' of 7 requests pass on both. Current is the no-op.';
+  $('count').textContent=n+' of 7 requests pass on both checkpoints. Current leaves all tags unchanged.';
   for(const k of order){
     const tr=el('tr'), heading=el('th'), button=el('button',requested(k));
     heading.scope='row';
@@ -303,8 +300,8 @@ function settings(){
 }
 function why(side){
   const local=choices[key][side], before=choices['000'][side].tags;
-  if(key==='000')return 'This is the current checkpoint. No old tags were requested.';
-  if(!local.witness)return 'Every requested topic recovers a fresh winner. No old hits or protected winners were lost.';
+  if(key==='000')return 'Current tags unchanged.';
+  if(!local.witness)return 'Each requested topic restored at least one fresh row. No prior hits on old tags or protected winners were lost.';
   const {kind,row}=local.witness, topic=Math.floor(row/2);
   const a=before[row], b=local.tags[row], expected=choices[key].goals[topic];
   if(kind==='missing')return rowName(row)+' and '+rowName(row+1)+' need at least one '+(topic+4)+
@@ -320,10 +317,10 @@ function verdict(){
   $('status').textContent=key==='000'?'No change':blocked.length===2?'Blocked on both':
     blocked.length?'Blocked on the '+blocked[0]:'Eligible on both';
   $('request').textContent=requested(key)+' · '+key;
-  $('rule').textContent=key==='000'?'Select an old tag to inspect the two independent replays.':
-    blocked.length&&key==='111'?'All three old tags were requested. D still needs protection.':
-    blocked.length?'Adding a topic would remove its protection and test a different request.':
-    'Both replays pass this exact request on the recorded rows.';
+  $('rule').textContent=key==='000'?'Select an old tag to compare replays.':
+    blocked.length&&key==='111'?'All three old tags selected. D remains protected.':
+    blocked.length?'Adding a topic changes the request and removes protection for that topic.':
+    'Both checkpoints passed this request on the recorded rows.';
   $('checks').replaceChildren();
   $('hashes').replaceChildren();
   for(const side of sides){
