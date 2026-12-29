@@ -2,6 +2,8 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `torch` extra
 
+[Run a classifier example](activation-pairs.md) with aligned donors and matched controls in a [patch study](study-patch.md).
+
 `wsp_studio.torch_sites` captures named inputs or outputs during one eager forward. A trusted host can replace one activation from an aligned donor or zero selected entries. It removes its hooks on return or exception. Model parameters stay untouched.
 
 Use the `torch` extra for this offline example. Open Weight Harness imports PyTorch inside `trace`. The example uses tiny CPU tensors, creates one display record and needs no checkpoint or tokenizer.

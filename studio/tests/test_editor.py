@@ -9,6 +9,8 @@ import unittest
 from unittest.mock import patch
 from urllib.request import urlopen
 
+from wsp_studio.agent import EditorSession
+from wsp_studio.edit_desk import EditDesk
 from wsp_studio import editor, host, inspect_run
 
 
@@ -181,6 +183,72 @@ class Editor(unittest.TestCase):
 
     def command(self):
         return [sys.executable, "-B", "-m", "wsp_studio.editor", str(self.task), str(self.out), "--stdio"]
+
+    def test_same_named_edit_across_stdio_host_and_mcp_desk(self):
+        edits = [{"value": 1.25, "class": 1, "feature": 0}]
+        cmd = json.dumps({"op": "try", "edits": edits})
+        proc = subprocess.run(self.command(), input=cmd + "\n" + SAVE + "\n",
+                              capture_output=True, text=True, timeout=8)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        first, last = map(json.loads, proc.stdout.splitlines())
+        self.assertIn("feature first", " ".join(first["rules"]))
+        trial, = last["trials"]
+        legacy = [[0, 1, 1.25]]
+        self.assertEqual(trial["edits"], legacy)
+        self.assertEqual(trial["pairs"], [[1, False, True], [2, True, True],
+                                         [3, False, False], [4, True, True]])
+
+        direct, remote = self.tmp / "host", self.tmp / "desk"
+        with EditorSession(self.task, root=direct / "display", out=direct / "operator") as client:
+            scored = client.send("try", edits=edits)
+            self.assertEqual(trial["pairs"], [[i, p["before"], p["after"]]
+                                              for i, p in enumerate(scored["pairs"], 1)])
+            client.send("retain")
+            self.assertEqual(client.send("inspect", what="weights")["items"], [[1, 1.25], [0, 1]])
+            self.assertEqual(client.send("finish")["decision"], "saved")
+
+        with EditDesk(self.task, remote) as desk:
+            # Copying a feature-first legacy triple to MCP changes another cell and loses p3.
+            wrong = desk.try_edit(desk.status()["parent"], legacy)
+            self.assertFalse(wrong["eligible"])
+            self.assertEqual(wrong["protected_losses"], ["row-004"])
+            self.assertEqual(wrong["target_gains"], [])
+            back = desk.rollback(wrong["parent"])
+            right = desk.try_edit(back["parent"], edits)
+            self.assertEqual(right["history"][-1]["edits"], [[1, 0, 1.25]])
+            self.assertEqual(right["target_gains"], ["row-001"])
+            self.assertEqual(right["protected_losses"], [])
+            self.assertEqual(right["current"], right["base"])
+            self.assertEqual(right["candidate"], scored["candidate"])
+            kept = desk.retain(right["parent"])
+            self.assertTrue(desk.finish(kept["parent"])["inverse_verified"])
+
+        for run in (direct, remote, self.out):
+            checked = host.check(self.task, run / "operator", run / "display")
+            self.assertEqual(checked["current"], scored["candidate"])
+            self.assertEqual(checked["counts"], scored["counts"])
+            receipt = run / "operator/receipt.json"
+            self.assertFalse(receipt.stat().st_mode & 0o077)
+            actions = json.loads(receipt.read_bytes())["actions"]
+            self.assertEqual([a["edits"] for a in actions if a["op"] == "try"][-1], legacy)
+            events = inspect_run(run / "display", checked["id"])["events"]
+            final = [e["pairs"] for e in events if e["pairs"]][-1]
+            self.assertEqual([[p["id"], p["before"], p["after"]] for p in final],
+                             [[f"row-{i:03d}", b, a] for i, b, a in trial["pairs"]])
+
+    def test_named_action_framing_and_duplicate_detection(self):
+        raw = '{"op":"try","edits":[{"feature":0,"class":1,"value":1.25}]}'
+        weight, seen = [[1, 0], [0, 1]], set()
+        line = raw.ljust(65535) + "\n"
+        self.assertEqual(editor._action(line, ["try"], weight, seen), json.loads(GOOD))
+        with self.assertRaisesRegex(editor._Stop, "invalid_frame"):
+            editor._action(" " + line, ["try"], weight, set())
+        with self.assertRaisesRegex(editor._Stop, "duplicate_trial"):
+            editor._action(GOOD, ["try"], weight, seen)
+        for bad in (raw.replace('"class"', '"class":0,"class"'),
+                    raw.replace("}]", "},[1,0,1.25]]"), raw.replace("1.25", "1e999")):
+            with self.assertRaises(editor._Stop):
+                editor._action(bad, ["try"], weight, set())
 
     def test_stdio_is_only_compact_observations(self):
         result = subprocess.run(self.command(), input=GOOD + "\n" + SAVE + "\n", capture_output=True,

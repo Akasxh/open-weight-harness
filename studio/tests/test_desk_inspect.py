@@ -89,6 +89,22 @@ class BrowserScoring(unittest.TestCase):
         self.assertEqual(results, [[[1,"01"],[0,None]], [[0,None],[1,"01"]],
                                    [[2,"z"],[2,"z"]], [[0,None],[0,None]]])
 
+    def test_ties_list_exact_top_scores_and_keep_resolution_separate(self):
+        body = page._TOP_SCORES + """
+            const {names,rows}=align(...input);
+            return rows.map(({after})=>[topText(names,after,false),topText(names,after,true)]);
+        """
+        result = _run(body, [
+            "id,red,blue,green,01\n1,1,0,0,0\n2,1,0,0,0\n3,1,0,0,0\n4,1,0,0,0",
+            "id,01,green,blue,red\n1,0,1,2,2\n2,-1,-1,-1,-2\n3,0,-0,0,0\n4,0,1,1.0000000000000002,1",
+        ])
+        self.assertEqual(result, [
+            ["Tie · red 2, blue 2", "Tie · red 2, blue 2 (resolved to red)"],
+            ["Tie · blue -1, green -1, 01 -1", "Tie · blue -1, green -1, 01 -1 (resolved to blue)"],
+            ["Tie · red 0, blue 0, green 0 (+1 more)", "Tie · red 0, blue 0, green 0 (+1 more) (resolved to red)"],
+            ["blue 1.0000000000000002"]*2,
+        ])
+
     def test_numbers_follow_decimal_round_trip(self):
         values = ["0","-0","+.25","-2.","01.20e+2","5e-324","1.0000000000000002","1.7976931348623157e308",
                   "9007199254740993","1.00000000000000001","1e309","1e-999","-1e-324","NaN","-Infinity",

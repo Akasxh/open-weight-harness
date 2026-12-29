@@ -11,6 +11,7 @@ from .record import canonical
 from .version import VERSION
 
 EXTRA={
+    "study":("study_cli","Run a controlled study with a script or agent and replay its decisions."),
     "desk":("desk","Create offline score comparison pages."),
     "tokens":("token_lab","Compare token ranks, scores and ties."),
     "pipeline":("pipeline_lab","Check how preprocessing changes a classifier after removing rows."),
@@ -19,7 +20,7 @@ EXTRA={
     "digits":("digit_demo","Inspect a verified classifier deletion on handwritten digits."),
     "dual":("dual","Run the same rollback task on two local checkpoints and compare decisions."),
     "tags":("tag_lab","Build eight verified routing versions and inspect selective rollbacks."),
-    "mcp":("mcp_bridge","Connect a stdio agent to one review, classifier or withdrawal session."),
+    "mcp":("mcp_bridge","Connect a stdio agent to a study, review, classifier or removal session."),
     "scope":("scope_lab","Check proposed unlearning IDs against a private operator grant before a refit."),
     "compile":("write_lab","Compile final MLP edits, test fresh paraphrases and check every saved patch."),
     "checkpoints":("checkpoints","Verify local model files and resolve a named checkpoint."),
@@ -30,6 +31,8 @@ EXTRA={
     **cli.EXTRA,
 }
 GUIDE=(
+    ("study","Run a study with an agent","owh study run repair first-run",
+     "Try repair, patch, heads, unlearn or pythia. Use owh study list for controls and owh study check to replay."),
     cli.GUIDE[0],
     ("desk","Compare edits against one baseline","owh desk score-desk",
      "Open score-desk/Start.html. No server required. Inspect protected losses or check one label."),
@@ -50,7 +53,7 @@ GUIDE=(
     ("scope","Review a model unlearning request","owh scope sample case.json",
      "Preview the records with scope preview case.json. Require a separate operator grant before a refit."),
     ("mcp","Connect an agent through MCP","owh mcp --help",
-     "Choose one stdio profile. Review frozen traces, edit a readout or propose one unlearning scope."),
+     "Choose one profile. Run a study, review traces, edit a classifier or propose a removal."),
     ("compile","Write a new answer and test transfer","owh compile sample cases",
      "Then compile run cases review --model-dir SNAPSHOT --watch. A local Qwen2, eight methods, disjoint transfer checks."),
     ("solve","Repair a tiny classifier without an editor","owh solve task.json solved",
@@ -72,6 +75,7 @@ GUIDE=(
 def search_text(key, title, command, scope):
     """The browser and CLI share one task catalog and vocabulary."""
     synonyms = {
+        "study": "experiment template agent harness mechanistic interpretability activation patching unlearning",
         "pipeline": "csv scaler standardizer fitted features",
         "text": "csv rows document classifier", "removal": "numpy npz fixed features rows",
         "scores": "csv paired regression labels", "tokens": "logits argmax greedy top token vocabulary",
@@ -147,14 +151,16 @@ def tasks():
     core=cli.core
     listing=core.execute(core.parser().parse_args(["tasks"]))
     listing.update(version=VERSION,desk=["offline"],example=["watch"],guide="guide --json",editor=["stdio","llama-bin","brief","schema"],
-                   mcp=["manifest","review","edit","scope"],scope=["sample","preview","authorize","run","check"],
+                   mcp=["manifest","review","edit","scope","study"],scope=["sample","preview","authorize","run","check"],
                    watch="watch --root display",solve=["cells","watch","check"],
                    withdrawal=["sample","run","check"],text=["sample","tour","run","check","predict"],
                    removal=["tour","run","check"],memory=["sample","run","check","predict"],
                    heads=["sample","run","watch"],forecast=["sample","run","check","watch"],
                    checkpoints=["verify","path","location"],compile=["sample","run","check","watch"],
                    tokens=["sample","compare","check"],pipeline=["sample","run","check","watch"],
-                   scores=["sample","fail-on-loss","out"],digits=["source","run","check"],
+                   study=["list","sample","plan","run","status","check","compare","stdio","watch"],
+                   scores=["sample","fail-on-loss","out","provenance","before-checkpoint",
+                           "after-checkpoint","evaluator-revision"],digits=["source","run","check"],
                    dual=["run","check","parallel","watch"],
                    tags=["sample","run","check","resolve","watch"],
                    language_model=["swap-lab","memory","heads","forecast","compile","tags","dual"])
@@ -167,10 +173,11 @@ def tasks():
                               "checkpoints","interference","forecast_plot","menu","menu_actor",
                               "ray_fit","ray_rivals","write_score","write_plot","snapshot","edit_desk",
                               "scope","scope_actor","scope_refit","scope_case","scope_desk","scope_lab",
-                              "scope_plot","scope_compare","mcp_bridge","tag_plot","tag_patch","tag_routes","tag_sample","dual_plot",
+                              "scope_plot","scope_compare","mcp_bridge","study_desk","tag_plot","tag_patch","tag_routes","tag_sample","dual_plot",
                               "impact","score_tables","digit_data","digit_demo","digit_plot",
                               "token_audit","token_lab","token_plot",
-                              "pipeline","pipeline_input","pipeline_lab","pipeline_plot","watch_example"])
+                              "pipeline","pipeline_input","pipeline_lab","pipeline_plot","watch_example",
+                              "study","study_view","study_repair","study_patch","matched_heads","study_unlearn","study_pythia"])
     print(canonical(listing).decode())
     return 0
 

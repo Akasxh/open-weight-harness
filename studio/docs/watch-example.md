@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Unzip the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-replays-1.1.1.zip) and choose **Replay trial 1** in `Start.html`. To verify a saved patch yourself, run the example in a fresh directory.
+Unzip the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.2.0/open-weight-harness-replays-1.2.0.zip) and choose **Replay trial 1** in `Start.html`. To verify a saved patch yourself, run the example in a fresh directory.
 
 ```sh
 owh example first-edit --watch

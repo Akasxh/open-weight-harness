@@ -7,7 +7,7 @@ Compare classifier scores before and after a weight edit. Files stay in the brow
 | Labels, original scores and 1–16 edits | **Compare edits** measures target gains and protected losses. |
 | Original and edited scores | **Inspect scores** lists possible losses. Supply an independent label to check one. |
 
-Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-desk-1.1.1.zip) and open `Start.html`. With the Python package installed, generate the same tools in a new directory.
+Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.2.0/open-weight-harness-desk-1.2.0.zip) and open `Start.html`. With the Python package installed, generate the same tools in a new directory.
 
 ```sh
 owh desk scores-demo
@@ -40,7 +40,7 @@ Choose **Compare example edits** from the start page or **Example · 3 edits** o
 
 The horizontal axis shows net target gain. The vertical axis counts protected losses. The heavy line marks qualifying gains at zero losses. Select a numbered point to cycle through overlapping edits.
 
-In this example, the combined edit brings case `p` from a margin of +2 to a tie. Neither single edit reaches the required gain of 2. Set the gain to 1 and **Left** and **Right** each qualify. Results are per edit. Gains from separate edits cannot be pooled.
+In this example, the combined edit brings case `p` from a margin of +2 to a tie. **Top scores** shows **Tie · red 2, blue 2**. The protected label `red` loses its strict hit. Neither single edit reaches the required gain of 2. Set the gain to 1 and **Left** and **Right** each qualify. Results are per edit. Gains from separate edits cannot be pooled.
 
 ## Inspect scores without labels
 
@@ -48,7 +48,7 @@ Open **Inspect scores**, choose the before and after files, and select **Compare
 
 For the bundled `Data/example/before.csv` and `Data/example/both.csv` files, use strict scoring. The tool suggests `t2` because it has the largest original lead among possible losses. Its independent label is `blue`. This case improved, but two cases remain unresolved, including the protected loss on `p`.
 
-Select `p` and switch to **Margins**. The original correct class goes from +2 to 0. The same class can still win a tie-break after it loses its unique lead. Skipping the label check leaves that case unresolved.
+Select `p` and switch to **Margins**. The original correct class goes from +2 to 0. Both pages list tied classes and their scores in Before column order. For more than three tied classes, expand the row to read the rest. **Resolved winner** shows the tie-break separately. It selects `red` on case `p`. Skipping the label check leaves that case unresolved.
 
 To run the same check in the terminal, use the example files.
 

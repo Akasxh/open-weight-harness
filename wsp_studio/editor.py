@@ -33,6 +33,8 @@ _RULES = [
     "Score x @ weight. Highest score wins, lowest class index wins ties. Margin is y minus best rival.",
     "Each try replaces 1 or 2 distinct cells of the ORIGINAL weight with new finite numbers. "
     "Use zero-based integer feature and class indices. Values are absolute, not deltas.",
+    "Prefer objects with exactly the fields feature, class and value. "
+    "Legacy triples here are feature first. MCP triples are class first. Never mix forms.",
     "A new try discards the pending trial. Repeating any replacement set ends the session as failed, "
     "even with reordered cells or +0 instead of -0. Unchanged cells are invalid.",
     "Save keeps only the pending trial, subject to the host gate. Abstain ends without saving.",
@@ -70,17 +72,13 @@ def _action(raw, allowed, weight, seen):
     if action.keys() != _ACTIONS[op].keys():
         raise _Stop("invalid_action")
     if op == "try":
-        edits = action["edits"]
-        if type(edits) is not list or not 1 <= len(edits) <= 2:
-            raise _Stop("invalid_edits")
+        try:
+            action["edits"] = host._edit_rows(action["edits"], 2, len(weight), len(weight[0]))
+        except host._Rejected:
+            raise _Stop("invalid_edits") from None
         cells = {}
-        for edit in edits:
-            if type(edit) is not list or len(edit) != 3:
-                raise _Stop("invalid_edits")
-            i, j, value = edit
-            if (type(i) is not int or type(j) is not int or not host._number(value)
-                    or not 0 <= i < len(weight) or not 0 <= j < len(weight[i])
-                    or (i, j) in cells or weight[i][j] == value):
+        for i, j, value in action["edits"]:
+            if (i, j) in cells or weight[i][j] == value:
                 raise _Stop("invalid_edits")
             cells[i, j] = float(value)
         # Match float64 replacement semantics, including signed zero.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Added [studies](studio/docs/studies.md) for classifier repair, activation patching, matched head ablation, removal audits and Pythia-70m readout edits. Use `owh study` or `Study` in Python. Plans fix inputs and limits. Receipts support exact replay, including rejected decisions.
+- Agents can use a Python callback, JSON lines or an [MCP study session](studio/docs/study-mcp.md). The local report follows decisions and compares the selected change with its controls. `owh study compare` pairs two repair runs with different feedback.
+- The classifier editor, host and MCP accept named `feature`, `class` and `value` fields. Legacy triple order is unchanged.
+- [Score provenance](studio/docs/scores.md) records input hashes and optional operator-supplied identifiers. The offline desk names tied classes with their scores.
+- [Text removal](studio/docs/text-lab.md) reports exact vector overlap with retained, withdrawn and other probe rows. Older receipts have no recorded overlap audit. Use the original release to reconstruct historical reports.
+
 ## 1.1.1
 
 - Compare edits and Inspect scores now open with empty file inputs. Loading a file hides the examples until you clear the page.

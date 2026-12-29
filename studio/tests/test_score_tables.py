@@ -5,10 +5,14 @@ import csv
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import random
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from wsp_studio import inspect_run, score_tables as scores
 
@@ -49,6 +53,109 @@ class ScoreTables(unittest.TestCase):
         self.assertEqual((code, json.loads(out), err), (1, result, ""))
         self.assertEqual(self.cli(*self.paths[:2], self.paths[1], "--fail-on-loss")[0], 0)
         self.assertEqual(before, [p.read_bytes() for p in self.paths])
+
+    def test_provenance_distinguishes_shifted_scores_without_changing_decisions(self):
+        plain = scores.compare(*self.paths)
+        self.assertEqual(set(plain), {"classes", "rows", "groups", "total"})
+        original = scores.compare(*self.paths, provenance=True)
+        first = original.pop("provenance")
+        self.assertEqual(original, plain)
+        self.assertEqual(first["operator_asserted"], {})
+        self.assertEqual(first["flags"], dict(fail_on_loss=False, export=False))
+        self.assertEqual(first["schema"], "owh.scores.provenance.v1")
+        self.assertEqual(first["limits"], dict(max_bytes_per_csv=16 << 20, max_rows=4096,
+                                              max_classes=128, max_name_chars=96, max_score_chars=64))
+
+        after = self.paths[2]
+        header, *rows = after.read_text().splitlines()
+        with after.open("w", newline="") as stream:
+            stream.write(header + "\n")
+            for key, *values in csv.reader(rows):
+                csv.writer(stream, lineterminator="\n").writerow([key, *(int(v) + 7 for v in values)])
+        self.assertEqual(scores.compare(*self.paths), plain)
+        shifted = scores.compare(*self.paths, provenance=True)
+        second = shifted.pop("provenance")
+        self.assertEqual(shifted, plain)
+        self.assertNotEqual(first["inputs"]["after"], second["inputs"]["after"])
+        for role in ("labels", "before"):
+            self.assertEqual(first["inputs"][role], second["inputs"][role])
+
+    def test_provenance_hashes_exact_bytes_once_per_table(self):
+        expected = {}
+        for role, path in zip(("labels", "before", "after"), self.paths):
+            raw = b"\xef\xbb\xbf" + path.read_bytes().replace(b"\n", b"\r\n")
+            path.write_bytes(raw)
+            expected[role] = dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+        with patch.object(os, "open", wraps=os.open) as opened:
+            data = scores.compare(*self.paths, provenance=True)["provenance"]
+        self.assertEqual([call.args[0] for call in opened.call_args_list], self.paths)
+        self.assertEqual(data["inputs"], expected)
+        for role, path in zip(("labels", "before", "after"), self.paths):
+            path.write_bytes(path.read_bytes()[3:])
+            current = scores.compare(*self.paths, provenance=True)["provenance"]["inputs"]
+            self.assertEqual([key for key in expected if current[key] != expected[key]], [role])
+            expected = current
+
+    def test_provenance_on_real_cli_loss_and_export(self):
+        proc = subprocess.run([sys.executable, "-B", "-m", "owh", "scores", *self.paths,
+                               "--provenance", "--before-checkpoint", "base-1", "--after-checkpoint",
+                               "child-2", "--evaluator-revision", "rev.3", "--fail-on-loss",
+                               "--out", self.out], capture_output=True, timeout=15)
+        self.assertEqual((proc.returncode, proc.stderr), (1, b""))
+        self.assertEqual(proc.stdout, (self.out / "report.json").read_bytes())
+        self.assertNotIn(os.fsencode(self.root), proc.stdout)
+        data = json.loads(proc.stdout)["provenance"]
+        self.assertEqual(data["flags"], dict(export=True, fail_on_loss=True))
+        self.assertEqual(data["operator_asserted"], dict(before_checkpoint="base-1",
+                         after_checkpoint="child-2", evaluator_revision="rev.3"))
+        self.assertNotIn(b"child-2", (self.out / "report.html").read_bytes())
+        code, result, err = self.cli(*self.paths[:2], self.paths[1], "--provenance", "--fail-on-loss")
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(json.loads(result)["provenance"]["flags"]["fail_on_loss"])
+
+    def test_provenance_rejects_bad_claims_and_changed_files_before_export(self):
+        for args in (("--before-checkpoint", "base"), ("--provenance", "--after-checkpoint", ""),
+                     ("--provenance", "--evaluator-revision", str(self.data)),
+                     ("--provenance", "--before-checkpoint", "v1", "--before-checkpoint", "v2"),
+                     ("--provenance", "--typo=" + str(self.data)),
+                     ("--provenance", "--before-checkpoint", "x" * 97),
+                     ("--provenance", "--after-checkpoint", "a\nb")):
+            code, stdout, stderr = self.cli(*self.paths, *args, "--out", self.out)
+            self.assertEqual((code, stdout), (2, ""))
+            self.assertNotIn(str(self.data), stderr)
+            self.assertFalse(self.out.exists())
+        with self.assertRaises(ValueError):
+            scores.compare(*self.paths, provenance=True, before_checkpoint=123)
+        with self.assertRaises(ValueError):
+            scores.compare(*self.paths, provenance="yes")
+        compare = scores.impact.compare
+
+        def change_before(*args, **kwargs):
+            self.paths[1].write_bytes(self.paths[1].read_bytes().replace(b"5,1,0", b"6,1,0"))
+            return compare(*args, **kwargs)
+
+        with patch.object(scores.impact, "compare", side_effect=change_before):
+            code, stdout, stderr = self.cli(*self.paths, "--provenance", "--out", self.out)
+        self.assertEqual((code, stdout), (2, ""))
+        self.assertIn("changed", stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_provenance_rejects_substitution_before_open(self):
+        original = os.open
+        target = self.paths[2]
+        replacement = self.root / "new.csv"
+        replacement.write_bytes(target.read_bytes())
+
+        def substitute(path, flags):
+            if path == target:
+                replacement.replace(target)
+            return original(path, flags)
+
+        with patch.object(os, "open", side_effect=substitute):
+            code, stdout, stderr = self.cli(*self.paths, "--provenance", "--out", self.out)
+        self.assertEqual((code, stdout), (2, ""))
+        self.assertIn("changed", stderr)
+        self.assertFalse(self.out.exists())
 
     def test_private_timeline_and_export_even_on_loss(self):
         code, out, err = self.cli(*self.paths, "--out", self.out, "--fail-on-loss")

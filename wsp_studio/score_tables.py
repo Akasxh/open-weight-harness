@@ -3,6 +3,7 @@
 import argparse
 import csv
 from decimal import Decimal, InvalidOperation
+from hashlib import sha256
 import io
 import math
 import os
@@ -17,15 +18,20 @@ from .record import Run, canonical
 
 _MAX_BYTES = 16 << 20
 _MAX_ROWS = 4096
+_MAX_CLASSES = 128
+_MAX_NAME = 96
+_MAX_SCORE = 64
+_ASSERTION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,95}")
+_CHANGED = "A CSV changed during comparison. Keep the inputs fixed."
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
 
 
 def _name(value):
-    return 1 <= len(value) <= 96 and value == value.strip() and value.isprintable()
+    return 1 <= len(value) <= _MAX_NAME and value == value.strip() and value.isprintable()
 
 
 def _score(text):
-    if len(text) > 64 or not _DECIMAL.fullmatch(text):
+    if len(text) > _MAX_SCORE or not _DECIMAL.fullmatch(text):
         raise ValueError("expected a finite decimal score")
     number = float(text)
     # Do not silently round distinct input scores into an artificial tie.
@@ -34,21 +40,36 @@ def _score(text):
     return number
 
 
-def _read(file, role):
-    path = Path(file)
-    if not stat.S_ISREG(path.lstat().st_mode):
+def _stamp(info, role):
+    if not stat.S_ISREG(info.st_mode):
         raise ValueError(f"{role} must be a regular file")
-    with path.open("rb") as stream:
-        raw = stream.read(_MAX_BYTES + 1)
-    if len(raw) > _MAX_BYTES:
+    if info.st_size > _MAX_BYTES:
         raise ValueError(f"{role} exceeds 16 MiB")
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _read(file, role, *, expected=None, inputs=None):
+    path = Path(file)
+    if expected is None:
+        expected = _stamp(path.lstat(), role)
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if _stamp(info, role) != expected:
+            raise ValueError(_CHANGED)
+        raw = stream.read(info.st_size + 1)
+        if len(raw) != info.st_size or _stamp(os.fstat(stream.fileno()), role) != expected:
+            raise ValueError(_CHANGED)
+    if inputs is not None:
+        # Hash the very bytes decoded below, including a BOM and original line endings.
+        inputs[role] = dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
     try:
         reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
         header = next(reader, [])
         if role == "labels":
             if header != ["id", "group", "label"]:
                 raise ValueError("labels must start with id,group,label")
-        elif (not 3 <= len(header) <= 129 or header[0] != "id"
+        elif (not 3 <= len(header) <= _MAX_CLASSES + 1 or header[0] != "id"
               or len(set(header)) != len(header) or not all(map(_name, header))):
             raise ValueError(f"{role} requires id followed by 2–128 distinct class names")
         records = {}
@@ -76,15 +97,32 @@ def _read(file, role):
     return header[1:], records
 
 
-def compare(labels, before, after, *, out=None):
+def compare(labels, before, after, *, out=None, provenance=False, before_checkpoint=None,
+            after_checkpoint=None, evaluator_revision=None):
     """Return strict transitions and true-class margins in manifest order.
 
     The before header fixes the tie-breaking order for both tables. A top tie
     always misses under strict scoring. Inputs are neither modified nor copied.
+    Enable provenance to record CSV hashes and optional unverified operator IDs.
     """
-    _, manifest = _read(labels, "labels")
-    classes, prior = _read(before, "before")
-    later, post = _read(after, "after")
+    return _compare(labels, before, after, out=out, provenance=provenance, fail_on_loss=False,
+                    before_checkpoint=before_checkpoint, after_checkpoint=after_checkpoint,
+                    evaluator_revision=evaluator_revision)
+
+
+def _compare(labels, before, after, *, out, provenance, fail_on_loss, **assertions):
+    asserted = {k: v for k, v in assertions.items() if v is not None}
+    if type(provenance) is not bool or (asserted and not provenance):
+        raise ValueError("Enable --provenance to include checkpoint or evaluator IDs.")
+    if any(type(v) is not str or not _ASSERTION.fullmatch(v) for v in asserted.values()):
+        raise ValueError("Use short checkpoint and evaluator IDs without paths or spaces.")
+
+    paths = dict(labels=Path(labels), before=Path(before), after=Path(after))
+    stamps = {role: _stamp(path.lstat(), role) for role, path in paths.items()}
+    inputs = {} if provenance else None
+    (_, manifest), (classes, prior), (later, post) = (
+        _read(path, role, expected=stamps[role], inputs=inputs) for role, path in paths.items()
+    )
     if manifest.keys() != prior.keys() or manifest.keys() != post.keys():
         raise ValueError("both score files must contain every manifest ID exactly once and no others")
     if set(classes) != set(later):
@@ -120,6 +158,14 @@ def compare(labels, before, after, *, out=None):
 
     report = dict(classes=classes, total=summary(range(len(ids))),
                   groups={k: summary(v) for k, v in groups.items()}, rows=rows)
+    if any(_stamp(path.lstat(), role) != stamps[role] for role, path in paths.items()):
+        raise ValueError(_CHANGED)
+    if provenance:
+        report["provenance"] = dict(
+            schema="owh.scores.provenance.v1", inputs=inputs, operator_asserted=asserted,
+            flags=dict(fail_on_loss=fail_on_loss, export=out is not None),
+            limits=dict(max_bytes_per_csv=_MAX_BYTES, max_rows=_MAX_ROWS, max_classes=_MAX_CLASSES,
+                        max_name_chars=_MAX_NAME, max_score_chars=_MAX_SCORE))
     if out is not None:
         _export(Path(out), report)
     return report
@@ -175,9 +221,22 @@ def sample(directory):
     return dict(files=list(tables), rows=4)
 
 
+class _Assertion(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            raise ValueError("Supply each checkpoint or evaluator ID only once.")
+        setattr(namespace, self.dest, values)
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        # Unexpected arguments can include private paths and operator-provided values.
+        raise ValueError("Check the scores arguments. Use --help for usage.")
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
-    parser = argparse.ArgumentParser(prog="owh scores",
+    parser = _Parser(prog="owh scores", allow_abbrev=False,
         description="Compare named score columns by ID. Create an example with 'scores sample NEW_DIR'.")
     create = args[:1] == ["sample"]
     if create:
@@ -188,9 +247,13 @@ def main(argv=None):
             parser.add_argument(name, type=Path)
         parser.add_argument("--fail-on-loss", action="store_true", help="exit 1 for any lost strict hit")
         parser.add_argument("--out", type=Path, help="new directory for private JSON, timeline and HTML")
-    opts = parser.parse_args(args[1:] if create else args)
+        parser.add_argument("--provenance", action="store_true", help="include CSV hashes, limits and flags in JSON")
+        for name in ("before-checkpoint", "after-checkpoint", "evaluator-revision"):
+            parser.add_argument("--" + name, metavar="ID", action=_Assertion,
+                                help="operator assertion only, requires --provenance")
     try:
-        result = sample(opts.directory) if create else compare(opts.labels, opts.before, opts.after, out=opts.out)
+        opts = parser.parse_args(args[1:] if create else args)
+        result = sample(opts.directory) if create else _compare(**vars(opts))
         print(canonical(result).decode())
         return int(not create and opts.fail_on_loss and bool(result["total"]["losses"]))
     except FileExistsError:

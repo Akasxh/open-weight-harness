@@ -11,8 +11,8 @@ Use the installed Open Weight Harness CLI and choose a fresh output folder.
 ```sh
 work=$(mktemp -d)
 owh host-sample "$work/task.json"
-printf '%s\n' '{"op":"try","edits":[[0,1,2]]}' \
-  '{"op":"try","edits":[[0,1,1.25]]}' '{"op":"save"}' |
+printf '%s\n' '{"op":"try","edits":[{"feature":0,"class":1,"value":2}]}' \
+  '{"op":"try","edits":[{"feature":0,"class":1,"value":1.25}]}' '{"op":"save"}' |
   owh editor "$work/task.json" "$work/example" --stdio
 ```
 
@@ -38,11 +38,11 @@ Use `--stdio` instead of both model flags. Read one compact JSON observation fro
 
 There are at most three calls and two trials. Each observation includes the original `weight`, all `rows`, the current `allowed` operations, their `reply` shapes, the `pending` trial number and the remaining budgets. The call count includes the current request. Row IDs are one-based ordinals in input order. ID 2 corresponds to `row-002` in Open Weight Harness. Each prior trial includes edits, eligibility, veto reasons and `[ordinal, original_correct, trial_correct]` for every row.
 
-In both this editor and the [host protocol](host.md#json-lines-protocol), coordinates start with the feature. The [MCP tool](mcp.md#edit-a-classifier) accepts class first. An edit of feature 0, class 1 is `[0,1,1.25]` here and `[1,0,1.25]` in `owh_try_edit`.
+Use named edits here, in the [host protocol](host.md#json-lines-protocol) and in [MCP](mcp.md#edit-a-classifier). Keep every edit in one request in the same form. **Legacy triples use opposite orders.** The editor and host take `[feature,class,value]` and MCP takes `[class,feature,value]`. The editor still uses feature-first triples in its reply templates and trial history.
 
 | Reply | Effect |
 |---|---|
-| `{"op":"try","edits":[[0,1,1.25]]}` | Replace one or two distinct cells of the original matrix. Each triple is a zero-based feature, a zero-based class and an absolute finite value. |
+| `{"op":"try","edits":[{"feature":0,"class":1,"value":1.25}]}` | Replace one or two distinct cells of the original matrix. Use zero-based integer indices and an absolute finite value. |
 | `{"op":"save"}` | Retain the pending trial and ask the host to finish. The veto still applies. |
 | `{"op":"abstain"}` | End without saving, including when a trial is pending. |
 

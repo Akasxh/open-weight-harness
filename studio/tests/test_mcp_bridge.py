@@ -107,6 +107,38 @@ class Transport(unittest.TestCase):
         asyncio.run(run())
         self.assertEqual(host.check(out/"task.json",out/"operator",out/"display")["replay_rows"],16)
 
+    def test_named_edits_preserve_dispatch_costs_parent_and_legacy_history(self):
+        task, out = self.folder / "task.json", self.folder / "out"
+        host.sample(task)
+        cell = {"feature": 0, "class": 1, "value": 1.25}
+
+        async def run():
+            async with self.client("edit", task, out, "--cells", "1") as invoke:
+                start = await invoke("owh_status")
+                for invalid in ([dict(cell, extra=0)], [dict(cell, feature=True)],
+                                [dict(cell, feature=256)], [cell, [1, 0, 2]], [cell] * 65):
+                    await invoke("owh_try_edit", dict(parent=start["parent"], edits=invalid), error=True)
+                self.assertEqual(await invoke("owh_status"), start)
+                # Dispatch spends a trial even for an over-budget edit or stale parent.
+                over = await invoke("owh_try_edit", dict(parent=start["parent"],
+                                    edits=[cell, dict(cell, feature=1)]), error=True)
+                self.assertEqual(over["left"]["tries"], 3)
+                stale = await invoke("owh_try_edit", dict(parent=start["parent"], edits=[cell]), error=True)
+                self.assertIn("Stale", stale["error"])
+                good = await invoke("owh_try_edit", dict(parent=stale["parent"], edits=[cell]))
+                self.assertEqual(good["history"][-1]["edits"], [[1, 0, 1.25]])
+                self.assertEqual(good["target_gains"], ["row-001"])
+                self.assertEqual(good["protected_losses"], [])
+                back = await invoke("owh_rollback", dict(parent=good["parent"]))
+                legacy = await invoke("owh_try_edit", dict(parent=back["parent"], edits=[[1, 0, 1.25]]))
+                self.assertEqual(legacy["candidate"], good["candidate"])
+                kept = await invoke("owh_retain", dict(parent=legacy["parent"]))
+                done = await invoke("owh_finish", dict(parent=kept["parent"]))
+                self.assertTrue(done["saved"] and done["verified"] and done["inverse_verified"])
+                self.assertEqual(done["verification"]["cost"]["tries"], 4)
+                self.assertEqual(done["verification"]["cost"]["invalid_turns"], 2)
+        asyncio.run(run())
+
     def test_one_authorized_refit_or_no_write(self):
         case,grant = self.folder/"case.json",self.folder/"grant.json"
         pin = scope_case.authorize(case,grant,expected=scope_case.sample(case),selection="CE")

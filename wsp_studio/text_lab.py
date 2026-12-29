@@ -19,7 +19,8 @@ from .record import canonical, parse
 from .removal import _read, _require, _sha, _write
 from .tensors import Weights
 
-FORMAT = "wsp.text.v1"
+FORMAT = "wsp.text.v2"
+_LEGACY = "wsp.text.v1"
 _MAX_CSV = 4 << 20
 _MAX_TEXT = 4096
 _PRIVATE = "Keeps a private source.csv copy of all text and IDs including forget rows, plus source.npz features."
@@ -115,16 +116,75 @@ def _arrays(raw, classes, width):
                 fresh_features=np.stack(fresh), fresh_targets=np.stack(labels))
 
 
+def _probe_vector_audit(arrays):
+    # Keys never leave memory. The transform emits finite, nonnegative float64
+    # counts with positive zeros, so byte equality is exact vector equality.
+    removed = set(arrays["forget_indices"].tolist())
+    forget, retain = set(), set()
+    for i, row in enumerate(arrays["features"]):
+        (forget if i in removed else retain).add(row.tobytes())
+    probes = [row.tobytes() for row in arrays["fresh_features"]]
+    unique = set(probes)
+    n = len(probes)
+    f = sum(row in forget for row in probes)
+    r = sum(row in retain for row in probes)
+    both = sum(row in forget and row in retain for row in probes)
+    matched = f + r - both
+    return dict(probe_rows=n, matching_forget_rows=f, matching_retain_rows=r,
+                matching_both_rows=both, matching_training_rows=matched,
+                duplicate_probe_rows=n - len(unique), distinct_unseen_vectors=len(unique - forget - retain),
+                has_training_overlap=matched > 0, has_duplicate_probes=n > len(unique),
+                all_probes_overlap=matched == n)
+
+
+def _validate_pinned_audit(record):
+    # Source-free prediction authenticates the counts via the external pin.
+    # Check their shape and arithmetic here. Only full replay can recount them.
+    audit = record["probe_vector_audit"]
+    n = record["removal"]["groups"]["fresh"]
+    counts = ("probe_rows", "matching_forget_rows", "matching_retain_rows", "matching_both_rows",
+              "matching_training_rows", "duplicate_probe_rows", "distinct_unseen_vectors")
+    flags = ("has_training_overlap", "has_duplicate_probes", "all_probes_overlap")
+    _require(type(audit) is dict and set(audit) == {*counts, *flags}
+             and type(n) is int and 1 <= n <= 4094
+             and all(type(audit[k]) is int and 0 <= audit[k] <= n for k in counts),
+             "invalid probe vector audit")
+    _, f, r, both, matched, duplicates, unseen = (audit[k] for k in counts)
+    distinct_matches = n - duplicates - unseen
+    _require(audit["probe_rows"] == n and both <= min(f, r) and matched == f + r - both
+             and sum((f > both, r > both, both > 0)) <= distinct_matches <= matched
+             and unseen <= n - matched and (unseen == 0) == (matched == n)
+             and audit["has_training_overlap"] is (matched > 0)
+             and audit["has_duplicate_probes"] is (duplicates > 0)
+             and audit["all_probes_overlap"] is (matched == n),
+             "inconsistent probe vector audit")
+
+
+def _probe_fields(record, *, pinned=False):
+    a = record.get("probe_vector_audit")
+    if a is None:
+        summary = "Legacy wsp.text.v1 receipt has no probe vector audit. Run in a new directory to audit."
+    else:
+        prefix = "Pinned receipt counts only. " if pinned else ""
+        summary = (f"{prefix}Training vectors match {a['matching_training_rows']}/{a['probe_rows']} "
+                   f"probe rows ({a['matching_forget_rows']} withdrawn, "
+                   f"{a['matching_retain_rows']} retained, {a['matching_both_rows']} both). "
+                   f"Duplicate probe rows total {a['duplicate_probe_rows']}. "
+                   f"Distinct vectors unseen in training total {a['distinct_unseen_vectors']}. "
+                   "These counts do not establish generalization.")
+    return dict(probe_vector_audit=a, probe_vector_summary=summary)
+
+
 def _receipt(record):
     return canonical(dict(record, checksum=_sha(canonical(record)))) + b"\n"
 
 
 def _summary(record):
     result = record["removal"]
-    return dict(result, format=FORMAT, receipt_sha256=_sha(_receipt(record)),
+    return dict(result, format=record["format"], receipt_sha256=_sha(_receipt(record)),
                 removal_receipt_sha256=result["receipt_sha256"], csv_sha256=record["csv_sha256"],
                 width=record["transform"]["width"], class_count=len(record["classes"]),
-                retention=_PRIVATE)
+                retention=_PRIVATE, **_probe_fields(record))
 
 
 def _verify_files(out, record):
@@ -147,14 +207,16 @@ def run(file, *, classes, out, width=128, penalty=1.0, root=None):
                  "keep the private directory separate from the display root")
     raw = _read(file, _MAX_CSV)
     data = io.BytesIO()
-    np.savez(data, **_arrays(raw, classes, width))
+    arrays = _arrays(raw, classes, width)
+    audit = _probe_vector_audit(arrays)
+    np.savez(data, **arrays)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
     try:
         _write(out / "source.csv", raw)
         _write(out / "source.npz", data.getvalue())
         result = removal.run(out / "source.npz", out=out / "removal", root=root, penalty=penalty)
         record = dict(format=FORMAT, transform=transform, classes=classes, csv_sha256=_sha(raw),
-                      removal=result)
+                      removal=result, probe_vector_audit=audit)
         _require(raw == _read(file, _MAX_CSV) and _sha(data.getvalue()) == result["source_sha256"],
                  "input changed during removal")
         _verify_files(out, record)
@@ -176,10 +238,13 @@ def _open(out, expected):
     raw = _read(out / "receipt.json")
     _require(expected is None or _sha(raw) == expected, "text receipt differs from trusted digest")
     record = parse(raw)
-    _require(type(record) is dict and set(record) ==
-             {"format", "transform", "classes", "csv_sha256", "removal", "checksum"}
-             and record["format"] == FORMAT and type(record["transform"]) is dict
-             and type(record["removal"]) is dict, "expected a text receipt")
+    _require(type(record) is dict and record.get("format") in (FORMAT, _LEGACY),
+             "expected a text receipt")
+    fields = {"format", "transform", "classes", "csv_sha256", "removal", "checksum"}
+    if record["format"] == FORMAT:
+        fields.add("probe_vector_audit")
+    _require(set(record) == fields and type(record["transform"]) is dict
+             and type(record["removal"]) is dict, "wrong fields for text receipt version")
     record.pop("checksum")
     _require(raw == _receipt(record), "invalid text receipt checksum")
     _inventory(record["classes"])
@@ -197,6 +262,9 @@ def _checked(out, root, expected):
     _require(actual.keys() == regenerated.keys() and all(
         v.shape == actual[k].shape and v.dtype == actual[k].dtype and v.tobytes() == actual[k].tobytes()
         for k, v in regenerated.items()), "CSV and feature bundle differ")
+    if record["format"] == FORMAT:
+        _require(canonical(_probe_vector_audit(regenerated)) == canonical(record["probe_vector_audit"]),
+                 "probe vector audit differs from regenerated features")
     result = removal.check(out / "source.npz", out=out / "removal", root=root,
                            expected=record["removal"]["receipt_sha256"])
     _require(canonical(result) == canonical(record["removal"]), "different removal result")
@@ -215,6 +283,8 @@ def predict(text, *, out, root=None, expected=None):
     out = Path(out)
     pinned = expected is not None and root is None
     record = _open(out, expected) if pinned else _checked(out, root, expected)
+    if pinned and record["format"] == FORMAT:
+        _validate_pinned_audit(record)
     result = record["removal"]
     _require(result["status"] == "exported" and result["verified"] is True
              and result["comparison"]["matches_reference"] is True, "no approved text head")
@@ -235,7 +305,8 @@ def predict(text, *, out, root=None, expected=None):
     return dict(status="predicted", label=classes[winner], index=winner, score=float(scores[winner]),
                 tie=bool((scores == scores[winner]).sum() > 1), receipt_sha256=_sha(_receipt(record)),
                 verification="pinned_head" if pinned else "full_check",
-                extra_check_cost=None if pinned else result["cost"]["verification"])
+                extra_check_cost=None if pinned else result["cost"]["verification"],
+                **_probe_fields(record, pinned=pinned))
 
 
 def tour(directory):
@@ -258,7 +329,7 @@ def main(argv=None):
     commands.add_parser("sample", help="Write a synthetic CSV.").add_argument("file")
     commands.add_parser("tour", help="Build a synthetic example and report.").add_argument("directory")
     for name, description in (("run", "Use a new private directory. " + _PRIVATE),
-                              ("check", "Rebuild features and check the saved classifier."),
+                              ("check", "Rebuild features, recount probe vector overlap and check the classifier."),
                               ("predict", "Score one local text without saving it.")):
         p = commands.add_parser(name, help=description, description=description)
         p.add_argument("--out", required=True, help="private operator directory")

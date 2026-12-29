@@ -1,8 +1,21 @@
 # Open Weight Harness
 
-> Open Weight Harness (OWH) is a local Python 3.12 toolkit for weight-space programming. AI agents can inspect model weights, test reversible edits and compare predictions by case ID.
+> Open Weight Harness (OWH) is a local Python 3.12 agent harness for weight-space programming, model editing, mechanistic interpretability and machine unlearning checks. Run a study with fixed inputs, bounded decisions, control cases and a replayable verdict.
 
 Use `owh guide --json` for starting commands and limits. Use `owh tasks` to check installed interfaces. The examples are scripted. Verify a saved decision separately from the integrity of its replay.
+
+## Study templates
+
+Run `owh study list --json` for methods and links. Use `owh study sample NAME` to prepare inputs. Start with `owh study run repair first-run > saved.json`. Replay with `owh study check first-run --receipt saved.json`. Read both `verified` and `verdict`.
+
+- [Plan a study, connect an actor, verify and compare decisions](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/studies.md)
+- [Run a study over MCP](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/study-mcp.md)
+- [Classifier repair, one-shot reference and direct search](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/study-repair.md)
+- [Paired activation patching with matched controls](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/study-patch.md)
+- [Attention head ablation with source substitution](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/matched-heads.md)
+- [Retained-only refit and utility after training row removal](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/study-unlearn.md)
+- [Pythia-70m output-row edit and transfer check](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/study-pythia.md)
+- [Papers and reference implementations](https://github.com/Akasxh/open-weight-harness/blob/main/studio/docs/methods.md)
 
 ## Setup and agent access
 

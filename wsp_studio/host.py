@@ -171,6 +171,28 @@ def _accept(ok, message):
         raise _Rejected(message)
 
 
+def _edit_rows(edits, cap, features, classes, *, class_first=False):
+    """Normalize one homogeneous request to the host's feature-first receipt format."""
+    _accept(type(edits) is list and 1 <= len(edits) <= cap, "bad edit count")
+    named = type(edits[0]) is dict
+    rows = []
+    for item in edits:
+        if named:
+            _accept(type(item) is dict and item.keys() == {"feature", "class", "value"},
+                    "expected only feature, class and value in every edit")
+            i, j, value = item["feature"], item["class"], item["value"]
+        else:
+            _accept(type(item) is list and len(item) == 3,
+                    "use only named edits or only legacy triples")
+            i, j, value = item
+            if class_first:
+                i, j = j, i
+        _accept(_integer(i, 0, features - 1) and _integer(j, 0, classes - 1) and _number(value),
+                "invalid coordinate or value")
+        rows.append([i, j, value])
+    return rows
+
+
 class _Session:
     def __init__(self, task, limits, run, out, *, scripted=False, replay=False):
         self.task, self.limits, self.run = task, limits, run
@@ -240,16 +262,11 @@ class _Session:
         _accept(self.pending is None, "retain or roll back the pending result")
         _accept(req.keys() == {"op", "parent", "edits"} and req["parent"] == self.work.digest,
                 "supply edits against the current parent")
-        edits, cap = req["edits"], self.limits["cells"]
-        _accept(type(edits) is list and 1 <= len(edits) <= cap, "bad edit count")
+        cap = self.limits["cells"]
+        req["edits"] = _edit_rows(req["edits"], cap, *self.task.weight.shape)
         proposed = self.work[_SITE].copy()
-        d, c = proposed.shape
         seen = set()
-        for row in edits:
-            _accept(type(row) is list and len(row) == 3, "expected [feature,class,value]")
-            i, j, value = row
-            _accept(_integer(i, 0, d-1) and _integer(j, 0, c-1) and _number(value),
-                    "invalid coordinate or value")
+        for i, j, value in req["edits"]:
             _accept((i, j) not in seen and proposed[i, j] != value, "duplicate or unchanged cell")
             seen.add((i, j))
             # Restoring an original zero must restore its sign bit as well.

@@ -52,7 +52,7 @@ with EditorSession(folder / "task.json", root=folder / "display",
     print(send("inspect", what="weights")["items"])
     print(send("inspect", what="rows")["items"])
     for value in (2.0, 1.25):
-        trial = send("try", edits=[[0, 1, value]])
+        trial = send("try", edits=[{"feature": 0, "class": 1, "value": value}])
         print(trial["counts"]["groups"]["protected"])
         if trial["eligible"]:
             send("retain")
@@ -100,12 +100,12 @@ owh host TASK.json --root DISPLAY --out NEW_OPERATOR_DIR --tries 4 --turns 24 --
 
 Each reply contains `ok`, `op`, `id`, `head`, `current`, `base`, `pending`, `depth`, `left` and `done`. The `open` greeting adds `features`, `classes`, `rows`, `limits` and `counts`. Send the latest `head` on **every** request, even after a rejected request. This identifies the stream revision. The separate `current` digest identifies the retained classifier. Use `--scripted` only to label a scripted tutorial.
 
-The host and [editor](editor.md) take triples as `[feature, class, value]`. The [MCP editing tool](mcp.md#edit-a-classifier) accepts `[class, feature, value]` and translates them for the host. For feature 0, class 1, use `[0,1,1.25]` here and `[1,0,1.25]` in MCP.
+Use `"edits":[{"feature":0,"class":1,"value":1.25}]` here, in the [editor](editor.md) and in [MCP](mcp.md#edit-a-classifier). Use exactly these three fields, zero-based integer indices and an absolute finite value. Do not mix objects and triples in one request. **Legacy triples use opposite orders.** Host requests, receipts and the editor use `[feature,class,value]`. MCP uses `[class,feature,value]`.
 
 | Operation | Fields besides `op` and `head` | Effect |
 | --- | --- | --- |
 | `inspect` | `what` = `weights` or `rows`, optional `start` and `limit` | Read retained state. Pages start at zero, default to eight entries and allow up to 32. Replies give `items`, `start`, `total`. Row entries include prediction and margin. |
-| `try` | `parent` = current digest, `edits` = list of `[feature, class, value]` | Set distinct cells to absolute new values. Score all rows and restore the parent before replying. `pending` identifies the scored patch and `candidate` its result. |
+| `try` | `parent` = current digest, `edits` = list of replacements | Set distinct cells to absolute new values. Score all rows and restore the parent before replying. `pending` identifies the scored patch and `candidate` its result. |
 | `retain` | `patch` = pending digest | Move to the scored child. Exploratory edits may be retained even when ineligible. |
 | `rollback` | None | Discard a pending proposal first. Otherwise undo the last retained edit. |
 | `finish` | None | With no pending proposal, check the retained state. A successful export returns `saved`. An ineligible state returns `held`. |

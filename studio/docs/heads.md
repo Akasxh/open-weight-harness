@@ -1,5 +1,7 @@
 # Rank and test attention heads
 
+After choosing a head, [measure its effect at fixed length and query position](matched-heads.md) on a separate panel with source and control substitutions.
+
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md) · `transformers` extra
 
 `owh heads` ranks query heads, temporarily zeros each nominated head’s output and saves six reversible patches. It checks every patch on a second local load. No editor is required.

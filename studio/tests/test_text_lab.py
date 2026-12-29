@@ -35,6 +35,11 @@ class TextTests(unittest.TestCase):
         result = self.cli("tour", root)
         self.assertEqual(result["status"], "exported")
         self.assertEqual(result["groups"], dict(retain=4, forget=2, fresh=2))
+        self.assertEqual(result["format"], "wsp.text.v2")
+        self.assertEqual(result["probe_vector_audit"], dict(
+            probe_rows=2, matching_forget_rows=0, matching_retain_rows=0, matching_both_rows=0,
+            matching_training_rows=0, duplicate_probe_rows=0, distinct_unseen_vectors=2,
+            has_training_overlap=False, has_duplicate_probes=False, all_probes_overlap=False))
         self.assertEqual(result["comparison"]["weights"], 256)
         self.assertEqual(result["comparison"]["scores"], 16)
         self.assertEqual(result["comparison"]["class_disagreements"], 0)
@@ -44,12 +49,16 @@ class TextTests(unittest.TestCase):
         args = ["--out", root / "operator", "--receipt-sha256", pin]
         check = self.cli("check", *args, "--root", root / "display")
         self.assertEqual(result["comparison"], check["comparison"])
+        self.assertEqual(result["probe_vector_audit"], check["probe_vector_audit"])
+        self.assertEqual(result["probe_vector_summary"], check["probe_vector_summary"])
         self.assertEqual(result["extra_check_cost"], check["cost"]["verification"])
         self.cli("check", *args, code=2)
         before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
         query = "reset login private_query"
         answer = self.cli("predict", *args, "--stdin", stdin=query)
         self.assertEqual(answer["verification"], "pinned_head")
+        self.assertEqual(answer["probe_vector_audit"], result["probe_vector_audit"])
+        self.assertIn("Pinned receipt counts only", answer["probe_vector_summary"])
         self.assertEqual(answer["label"], "access")
         self.assertNotIn(query, json.dumps(answer))
         self.assertEqual(answer, self.cli("predict", *args, "--text", query))
@@ -113,6 +122,99 @@ class TextTests(unittest.TestCase):
         self.assertEqual(result["digest"], changed["digest"])
         self.assertNotEqual(result["source_sha256"], changed["source_sha256"])
 
+    def test_exact_vectors_count_rows_across_groups_and_duplicate_probes(self):
+        # Reordering, repeated counts, both roles, different labels, unseen duplicates.
+        self.csv.write_bytes(b"""id,role,label,text
+d,forget,billing,blue sky
+p1,probe,access,sky blue
+r,train,access,rain cloud
+p2,probe,billing,cloud rain
+b,train,billing,green field
+c,forget,access,green field
+p3,probe,access,field green
+p4,probe,billing,field field green green
+p5,probe,billing,lake shore
+p6,probe,access,shore lake
+""")
+        result = self.cli("run", self.csv, "--classes", *self.classes, "--out", self.out)
+        audit = dict(probe_rows=6, matching_forget_rows=3, matching_retain_rows=3,
+                     matching_both_rows=2, matching_training_rows=4, duplicate_probe_rows=2,
+                     distinct_unseen_vectors=1, has_training_overlap=True, has_duplicate_probes=True,
+                     all_probes_overlap=False)
+        self.assertEqual(result["probe_vector_audit"], audit)
+        self.assertIn("4/6", result["probe_vector_summary"])
+        self.assertNotIn("blue", json.dumps(result))
+        self.assertEqual(result, text_lab.check(out=self.out, expected=result["receipt_sha256"]))
+        self.assertEqual(text_lab.predict("sky", out=self.out)["probe_vector_audit"], audit)
+        # Token sequence repeats remain invalid even when the class is different.
+        self.csv.write_bytes(self.csv.read_bytes().replace(b"sky blue", b"BLUE! sky"))
+        with self.assertRaisesRegex(ValueError, "training token sequence"):
+            text_lab.run(self.csv, classes=self.classes, out=self.tmp / "reject")
+
+    def test_hash_collisions_can_cover_every_probe_without_invalidating_refit(self):
+        result = text_lab.run(self.csv, classes=self.classes, out=self.out, width=1)
+        self.assertEqual(result["status"], "exported")
+        self.assertTrue(result["verified"])
+        self.assertTrue(result["comparison"]["matches_reference"])
+        self.assertEqual(result["probe_vector_audit"], dict(
+            probe_rows=2, matching_forget_rows=2, matching_retain_rows=2, matching_both_rows=2,
+            matching_training_rows=2, duplicate_probe_rows=1, distinct_unseen_vectors=0,
+            has_training_overlap=True, has_duplicate_probes=True, all_probes_overlap=True))
+        self.assertEqual(result, text_lab.check(out=self.out))
+        # The trusted pin relays the original audit without opening the source copies.
+        for name in ("source.csv", "source.npz"):
+            (self.out / name).rename(self.tmp / name)
+        answer = text_lab.predict("login", out=self.out, expected=result["receipt_sha256"])
+        self.assertEqual(answer["probe_vector_audit"], result["probe_vector_audit"])
+
+    def _replace_receipt(self, record):
+        record = dict(record)
+        record.pop("checksum")
+        raw = canonical(dict(record, checksum=sha256(canonical(record)).hexdigest())) + b"\n"
+        (self.out / "receipt.json").write_bytes(raw)
+        return sha256(raw).hexdigest()
+
+    def test_replay_recounts_vectors_and_pinned_prediction_checks_integrity(self):
+        result = text_lab.run(self.csv, classes=self.classes, out=self.out)
+        record = json.loads((self.out / "receipt.json").read_bytes())
+        audit = record["probe_vector_audit"]
+        # A plausible but false count must fail replay even with a new checksum.
+        audit.update(duplicate_probe_rows=1, has_duplicate_probes=True, distinct_unseen_vectors=1)
+        self._replace_receipt(record)
+        with self.assertRaisesRegex(ValueError, "probe vector audit"):
+            text_lab.check(out=self.out)
+        with self.assertRaisesRegex(ValueError, "trusted digest"):
+            text_lab.predict("login", out=self.out, expected=result["receipt_sha256"])
+        for change in (dict(duplicate_probe_rows=True), dict(probe_rows=3),
+                       dict(matching_both_rows=1), dict(has_training_overlap=0),
+                       dict(all_probes_overlap=True), dict(extra="private")):
+            changed = dict(record, probe_vector_audit=dict(audit, **change))
+            pin = self._replace_receipt(changed)
+            with self.assertRaisesRegex(ValueError, "probe vector audit"):
+                text_lab.predict("login", out=self.out, expected=pin)
+            with self.assertRaisesRegex(ValueError, "probe vector audit"):
+                text_lab.check(out=self.out)
+
+    def test_legacy_receipt_remains_unaudited_and_preserves_original_pin(self):
+        text_lab.run(self.csv, classes=self.classes, out=self.out)
+        record = json.loads((self.out / "receipt.json").read_bytes())
+        audit = record.pop("probe_vector_audit")
+        for invalid in (record, dict(record, format="wsp.text.v1", probe_vector_audit=audit)):
+            pin = self._replace_receipt(invalid)
+            with self.assertRaisesRegex(ValueError, "receipt version"):
+                text_lab.check(out=self.out)
+            with self.assertRaisesRegex(ValueError, "receipt version"):
+                text_lab.predict("login", out=self.out, expected=pin)
+        pin = self._replace_receipt(dict(record, format="wsp.text.v1"))
+        replay = text_lab.check(out=self.out, expected=pin)
+        self.assertEqual(replay["format"], "wsp.text.v1")
+        answer = text_lab.predict("login", out=self.out, expected=pin)
+        for result in (replay, answer):
+            self.assertEqual(result["receipt_sha256"], pin)
+            self.assertIsNone(result["probe_vector_audit"])
+            self.assertIn("no probe vector audit", result["probe_vector_summary"])
+        self.assertEqual(sha256((self.out / "receipt.json").read_bytes()).hexdigest(), pin)
+
     def test_pinned_readback_skips_refit_and_checks_both_receipts_and_head(self):
         result = text_lab.run(self.csv, classes=self.classes, out=self.out)
         pin = result["receipt_sha256"]
@@ -155,6 +257,7 @@ class TextTests(unittest.TestCase):
     def test_small_penalty_can_withhold_head(self):
         result = text_lab.run(self.csv, classes=self.classes, out=self.out, width=16, penalty=1e-10)
         self.assertEqual(result["status"], "held")
+        self.assertEqual(result["probe_vector_audit"]["probe_rows"], 2)
         self.assertFalse(self.head.exists())
         self.assertEqual(text_lab.check(out=self.out), result)
         for pin in (None, result["receipt_sha256"]):

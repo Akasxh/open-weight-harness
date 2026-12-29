@@ -245,7 +245,7 @@ _PAGE = """<!doctype html>
           </div>
           <p id="range" role="status"></p>
           <div id="case-list">
-            <table id="cases" aria-label="Resolved winners in original row order">
+            <table id="cases" aria-label="Top scores in original row order">
               <thead><tr><th scope="col">ID</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Loss</th></tr></thead>
               <tbody></tbody>
             </table>
@@ -253,7 +253,7 @@ _PAGE = """<!doctype html>
               <button id="earlier">Previous page</button><button id="later">Next page</button>
             </div>
           </div>
-          <p class="hint">Ties follow the class order in Before. “Possible” means a label could confirm a loss.</p>
+          <p class="hint">The “Changed winners” filter breaks ties in Before column order. “Possible” means a label could confirm a loss.</p>
         </section>
         <section class="paper inspect" id="inspect" aria-labelledby="selected" tabindex="-1">
           <div class="line">
@@ -317,7 +317,18 @@ _PAGE = """<!doctype html>
 """
 
 
-_CSS = """
+# Both desk pages use the same class order, score precision and disclosure for large ties.
+_TOP_CSS = """
+.leaders details {margin:4px 0 0}
+.leaders summary {font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:3px 2px}
+.leaders summary:focus-visible {outline-offset:0}
+.leaders .pair {display:inline-block;max-width:100%;vertical-align:top}
+.leaders [role=region] {max-height:12em;overflow:auto;white-space:pre-line;text-align:left;
+  padding:4px;margin-block:3px;border-block:1px solid var(--muted)}
+.leaders [role=region]:focus-visible {outline-offset:-2px}
+"""
+
+_CSS = _TOP_CSS + """
 :root {
   color-scheme:light;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--rule:#dedede;--wash:#f5f5f5;
   font:15px/1.5 Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
@@ -514,7 +525,49 @@ footer p+p {margin-top:5px}
 """
 
 
-_APP = r"""
+_TOP_SCORES = r"""
+function leaders(names,side,resolve) {
+  const high=side.scores[side.winner];
+  const scores=names.filter((_,i)=>side.scores[i]===high).map(name=>name+' '+high);
+  return {prefix:side.tie?'Tie · ':'',shown:scores.slice(0,3),more:scores.slice(3),
+    resolved:resolve&&side.tie?names[side.winner]:''};
+}
+function topText(names,side,resolve) {
+  const {prefix,shown,more,resolved}=leaders(names,side,resolve);
+  return prefix+shown.join(', ')+(more.length?' (+'+more.length+' more)':'')+
+    (resolved?' (resolved to '+resolved+')':'');
+}
+function topCell(names,side,resolve=false) {
+  const {prefix,shown,more,resolved}=leaders(names,side,resolve);
+  const cell=el('div','','leaders'), preview=el('div',prefix);
+  function scrollable(node,label) {
+    node.tabIndex=0;
+    node.setAttribute('role','region');
+    node.setAttribute('aria-label',label);
+  }
+  shown.forEach((text,i)=>{
+    if(i) preview.append(', ');
+    preview.append(el('span',text,'pair'));
+  });
+  if(resolved) preview.append(el('small','Resolved to '+resolved));
+  if(preview.textContent.length>80) {
+    const count=shown.length+more.length;
+    const label=side.tie?'Tie · '+count+' classes at ':'Top score · ';
+    cell.append(el('div',label+side.scores[side.winner]));
+    scrollable(preview,'Top classes and scores');
+  }
+  cell.append(preview);
+  if(more.length) {
+    const details=el('details'), list=el('div',more.join('\n'));
+    scrollable(list,'Additional tied classes and scores');
+    details.append(el('summary',more.length+' more'),list);
+    cell.append(details);
+  }
+  return cell;
+}
+"""
+
+_APP = _TOP_SCORES + r"""
 const $=id=>document.getElementById(id);
 const example=/*EXAMPLE*/;
 const sides=['before','after'];
@@ -726,6 +779,7 @@ function answer(skip) {
     verdict.replaceChildren(el('strong',(checked.loss?'Lost hit confirmed':'No lost hit')+' on ID '+
       checked.id+'.',checked.loss?'bad':''),checked.label+' · '+
       fact(checked.before)+' → '+fact(checked.after)+'. Margins in parentheses.');
+    if(nomination.chosen.tied) verdict.append(el('div',scoreChange(nomination.chosen)));
     pending(checked.unresolved);
   }
   $('question').textContent='Suggested ID '+nomination.chosen.id;
@@ -734,6 +788,10 @@ function answer(skip) {
   $('check').disabled=true;
   $('label').value='';
   reveal();
+}
+function scoreChange(row) {
+  const top=side=>topText(pair.names,side,mode==='winner');
+  return 'Before · '+top(row.before)+' → After · '+top(row.after);
 }
 function eligibleLabel(r) {
   if(checked && r.id===checked.id) return checked.loss?'Loss':'No loss';
@@ -813,9 +871,7 @@ function cases() {
     th.append(button);
     tr.append(th);
     for(const side of [row.before,row.after]) {
-      const cell=tr.insertCell();
-      cell.textContent=pair.names[side.winner];
-      if(side.tie) cell.append(el('small','Top tie'));
+      tr.insertCell().append(topCell(pair.names,side,mode==='winner'));
     }
     const outcome=tr.insertCell();
     outcome.textContent=eligibleLabel(row);
@@ -840,18 +896,13 @@ function domain(a,b,margins) {
 function chart() {
   const {before:a,after:b,id}=selected;
   $('selected').textContent='ID '+id;
-  const old=pair.names[a.winner], now=pair.names[b.winner];
-  const top=(name,x)=>name+(x.tie?' (top tie)':'');
   const rule=eligibleLabel(selected);
   let detail=rule==='Loss'?'The supplied label confirms a loss.':
     rule==='No loss'?'The supplied label rules out a loss here.':
     selected[mode]?'Possible loss.':'No possible loss under this rule.';
   if(mode==='strict' && a.tie) detail='The original tie earned no strict hit.';
-  if(mode==='strict' && !a.tie && b.tie && a.winner===b.winner && rule==='Possible') {
-    detail='The resolved winner lost its unique lead.';
-  }
-  if(mode==='winner' && (a.tie||b.tie)) detail+=' Original column order resolves the tie.';
-  $('explain').textContent=top(old,a)+' → '+top(now,b)+'. '+detail;
+  else if(mode==='strict' && b.tie) detail+=' A top tie earns no strict hit.';
+  $('explain').textContent=scoreChange(selected)+'. '+detail;
   const key=margins?'margins':'scores';
   const {low,high,position}=domain(a[key],b[key],margins);
   pressed($('raw'),!margins);

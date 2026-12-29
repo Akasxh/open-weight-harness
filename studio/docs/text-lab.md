@@ -57,6 +57,25 @@ p2,probe,access,reset login
 - Use at most 4 MiB and 4,096 data rows in total. Each text needs 1–4,096 characters, no NUL and at least one Unicode word character. The feature width is an integer from 1 to 256. The penalty must be positive and finite.
 - For a local display, add `--root "$work/display"` to both `run` and `check`. Reuse the same display directory for that receipt. Keep the display and operator directories separate, with neither inside the other.
 
+## Check what the probes measure
+
+Read `probe_vector_summary` and `probe_vector_audit` in the JSON from `run`, `check`, `tour` or `predict`. The HTML report covers the ridge comparison. The separate audit reports counts and flags without publishing texts, IDs, labels, feature vectors or per-row hashes.
+
+The token check rejects a probe that repeats a normalized training sequence. A different sequence can still produce **exactly the same float64 feature vector**. For instance, `blue sky` and `sky blue` pass the sequence check but have identical word counts. Hash collisions and L2 normalization can also create matches. The audit compares the final vectors at the chosen width, ignoring labels.
+
+| Audit field | Meaning |
+| --- | --- |
+| `probe_rows` | All probe rows, including duplicates |
+| `matching_forget_rows`, `matching_retain_rows` | Probe rows matching at least one withdrawn or retained vector, respectively |
+| `matching_both_rows` | Probe rows counted in both groups |
+| `matching_training_rows` | Probe rows matching either group, counting each row once |
+| `duplicate_probe_rows` | Extra probe rows beyond the first occurrence of each probe vector |
+| `distinct_unseen_vectors` | Unique probe vectors absent from both training groups |
+
+The flags `has_training_overlap`, `has_duplicate_probes` and `all_probes_overlap` summarize these counts. In the example at width 128, both probe vectors are distinct and unseen. At width 1, every nonempty input maps to the same vector. Both probes then match both training groups, leaving zero unseen vectors.
+
+A successful refit can coexist with complete probe overlap. The `fresh` group identifies rows excluded from fitting. The audit never drops rows or changes the export decision. Even zero exact matches cannot establish independent sampling, generalization or erasure.
+
 ## Verify once and predict locally
 
 Save the **text** `receipt_sha256` returned by the original successful `run` or `tour` somewhere trusted, separately from the files. In the following example, `TRUSTED_DIGEST` holds that value for `$work/private`. The nested `removal_receipt_sha256` refers to a different receipt.
@@ -67,12 +86,14 @@ printf '%s' 'invoice refund' | owh text predict --stdin \
   --out "$work/private" --receipt-sha256 "$TRUSTED_DIGEST"
 ```
 
-`check` rebuilds every feature, label and row assignment from the private CSV snapshot. It compares the numeric bundle, then calls the [saved-head verifier](removal.md) to refit and check the result. Keep the same numerical environment and Unicode version for replay. The external source CSV is no longer needed. Without an external pin the check establishes local consistency. An actor replacing all the files could also replace the receipt.
+`check` rebuilds every feature, label and row assignment from the private CSV snapshot. It compares the numeric bundle, recounts exact vector matches for version 2 receipts and calls the [saved-head verifier](removal.md) to refit and check the result. Keep the same numerical environment and Unicode version for replay. The external source CSV is no longer needed. Without an external pin the check establishes local consistency. An actor replacing all the files could also replace the receipt.
 
 `predict` reads a single query until EOF with `--stdin`. You can also give `--text "invoice refund"` for nonsensitive examples. Command arguments may appear in history and process lists. The tool prints a label, zero-based class index, raw winning ridge score and tie flag. Scores are uncalibrated. Unseen words can give all-zero scores or collide with known words. The query is neither echoed nor written to the operator directory.
 
-- **Pinned prediction** uses the trusted text digest with no `--root`. It checks the pinned class order and feature rule, exported verdict, nested receipt digest, head file and tensor digest, shape and dtype. It skips training and does not recheck source files or the display. The result says `pinned_head`.
+- **Pinned prediction** uses the trusted text digest with no `--root`. It checks the pinned class order and feature rule, exported verdict, nested receipt digest, head file and tensor digest, shape and dtype. It checks the structure and arithmetic of the pinned audit and relays the recorded counts. It skips training, source files, vector reconstruction and the display. The result says `pinned_head`.
 - **Full prediction** repeats `check` when the pin is omitted or `--root` is supplied. If the original run produced a display, supply that root for full verification. The result says `full_check` and lists the extra verification work.
+
+New `wsp.text.v2` receipts bind the audit to the text receipt digest. Older `wsp.text.v1` receipts keep their original format and digest on replay. Their `probe_vector_audit` is `null` and the summary explains that the counts are unavailable. To obtain an audit, run the CSV again in a new directory.
 
 Use only a successful `exported` result. A verified `held` verdict exits with code 1, produces no head and blocks prediction. Errors exit with code 2. Keep partial or failed directories separate and withhold any artifacts. An independent refit may be simpler if you only want a new classifier. The comparison here pays for the reference fit and verification.
 
@@ -89,6 +110,7 @@ with TemporaryDirectory() as tmp:
     first = text_lab.run(file, classes=["billing", "access"], out=out)
     pin = first["receipt_sha256"]
     result = text_lab.check(out=out, expected=pin)
+    print(result["probe_vector_summary"])
     if result["status"] == "exported":
         print(text_lab.predict("reset login", out=out, expected=pin))
 ```

@@ -17,24 +17,17 @@ from .agent import EditorSession
 from .record import inspect_run, parse
 
 
-_EDIT_HELP = "Use distinct [class, feature, absolute_value] triples within the cell limit."
+_EDIT_HELP = ("Use distinct edits with feature, class and value within the cell limit. "
+              "Legacy MCP triples are [class, feature, absolute_value]. Do not mix forms.")
 _FAILURE = "Session failed verification. Withhold all artifacts and start a fresh session."
 
 
 def _trial(edits, cap):
     # Send a bounded, invalid trial for malformed requests so the host bills them.
-    if type(edits) is not list or not 1 <= len(edits) <= cap:
+    try:
+        return host._edit_rows(edits, cap, 256, 64, class_first=True)
+    except host._Rejected:
         return []
-    converted = []
-    for item in edits:
-        if type(item) is not list or len(item) != 3:
-            return []
-        cls, feature, value = item
-        if not (host._integer(cls, 0, 63) and host._integer(feature, 0, 255)
-                and host._number(value)):
-            return []
-        converted.append([feature, cls, value])
-    return converted
 
 
 class EditDesk:
@@ -222,7 +215,7 @@ class EditDesk:
                           limit=limit if host._integer(limit, 1, 32) else 0)
 
     def try_edit(self, parent, edits):
-        """Score [class, feature, absolute_value] triples and restore the retained head."""
+        """Score named feature/class/value edits or legacy class-first triples, then restore."""
         return self._send("try", parent, edits=_trial(edits, self._limits["cells"]))
 
     def retain(self, parent):

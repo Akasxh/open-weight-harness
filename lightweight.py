@@ -13,6 +13,8 @@ _ERF = np.vectorize(erf, otypes=[np.float32])
 
 
 def _checked(path, expected):
+    if not path.is_file() or path.stat().st_size > 512 * 1024**2:
+        raise ValueError(f"expected a regular checkpoint file up to 512 MiB: {path.name}")
     data = path.read_bytes()
     if sha256(data).hexdigest() != expected:
         raise ValueError(f"unexpected checkpoint file {path.name}")
@@ -53,8 +55,14 @@ def _attention(qkv):
 class Lightweight:
     revision = "a39f36b100fe8a5377810d56c3f4789b9c53ac42"
 
-    def __init__(self):
-        cache = Path(HF_HUB_CACHE) / "models--EleutherAI--pythia-70m" / "snapshots" / self.revision
+    def __init__(self, *, snapshot=None):
+        """An explicit snapshot directory replaces cache discovery. All pins still apply."""
+        if snapshot is None:
+            cache = Path(HF_HUB_CACHE) / "models--EleutherAI--pythia-70m" / "snapshots" / self.revision
+        else:
+            if not isinstance(snapshot, (str, Path)) or not str(snapshot).strip():
+                raise ValueError("expected a local snapshot directory")
+            cache = Path(snapshot).expanduser()
         _checked(cache / "config.json", "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43")
         self.tokenizer = Tokenizer.from_buffer(_checked(
             cache / "tokenizer.json", "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"))
@@ -81,8 +89,8 @@ class Lightweight:
         columns = self.down[layer][:, start:start + 2]
         columns[:] = columns[:, ::-1].copy()
 
-    def trace(self, prompt):
-        """Return last-token logits and six [tokens, 2048] post-GELU activation arrays."""
+    def trace(self, prompt, *, return_hidden=False):
+        """Return logits, six post-GELU arrays and optionally the final normalized vector."""
         if not isinstance(prompt, str) or not prompt:
             raise ValueError("expected a nonempty text prompt")
         ids = self.tokenizer.encode(prompt).ids
@@ -100,9 +108,12 @@ class Lightweight:
             active = _gelu(_linear(m, w, base + "mlp.dense_h_to_4h"))
             activations.append(active)
             x = _linear(active, w, base + "mlp.dense_4h_to_h") + attn + x
-        logits = w["embed_out.weight"] @ _norm(x[-1], w, "gpt_neox.final_layer_norm")
+        hidden = _norm(x[-1], w, "gpt_neox.final_layer_norm")
+        logits = w["embed_out.weight"] @ hidden
         if not np.isfinite(logits).all():
             raise ValueError("non-finite logits")
+        if return_hidden:
+            return logits, np.stack(activations), hidden
         return logits, np.stack(activations)
 
     def logits(self, prompts: list[str]):

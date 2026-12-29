@@ -2,12 +2,19 @@
 
 [Setup](../README.md) · [Offline desk](DESK.md) · [Compare predictions](#compare-predictions) · [Unlearning](#check-unlearning) · [Agents](#connect-an-agent) · [Weights](#edit-weights) · [Local models](#work-with-local-models) · [Live view](#watch-and-verify)
 
+## Start a study
+
+[Run a controlled study](docs/studies.md) with `owh study run repair first-run --watch`. Use `owh study sample NAME` to supply your own inputs and `owh study check` to verify the result. The [methods guide](docs/methods.md) links each template to the primary research and reference code.
+
+[Classifier repair](docs/study-repair.md) · [Activation patching](docs/study-patch.md) · [Matched head ablation](docs/matched-heads.md) · [Removal audit](docs/study-unlearn.md) · [Pythia-70m](docs/study-pythia.md)
+
 ## Command index
 
 Use `owh guide "remove CSV"` to search by task. `owh guide --json` lists first commands and limits. `owh tasks` reports installed interfaces. For arguments, run `owh COMMAND --help`.
 
 | Purpose | `owh` commands |
 |---|---|
+| Run, verify or compare agent decisions | `study` |
 | Discover tasks and local checkpoints | `guide`, `tasks`, `models`, `checkpoints` |
 | Inspect and edit weights | `inventory`, `slice`, `stats`, `sample`, `edit`, `apply`, `diff`, `revert` |
 | Run an agent or a bounded solver | `editor`, `agent`, `host-sample`, `host`, `solve`, `host-check`, `mcp` |
@@ -21,19 +28,20 @@ Use `owh guide "remove CSV"` to search by task. `owh guide --json` lists first c
 
 ### Python and MCP
 
-The `open_weight_harness` package exports `Weights`, `Patch`, `rank1`, `stats`, `spectrum`, `EditorSession`, `Run`, `inspect_run` and `tally`. See [patch examples](docs/tensors.md) and [agent sessions](docs/agents.md).
+The `open_weight_harness` package exports `Study`, `Weights`, `Patch`, `rank1`, `stats`, `spectrum`, `EditorSession`, `Run`, `inspect_run` and `tally`. See [patch examples](docs/tensors.md) and [agent sessions](docs/agents.md).
 
 The [MCP server](docs/mcp.md) exposes one profile per session.
 
 | Profile | Tools |
 |---|---|
+| [Run a study](docs/study-mcp.md) | `owh_study_status`, `owh_study_start`, `owh_study_act` |
 | Review a recorded run | `owh_catalog`, `owh_trace`, `owh_pairs`, `owh_history` |
 | Edit a linear classifier | `owh_status`, `owh_inspect`, `owh_try_edit`, `owh_rollback`, `owh_retain`, `owh_finish` |
 | Propose a removal | `owh_read_scope`, `owh_propose_scope` |
 
 ### Browser tools
 
-Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-desk-1.1.1.zip) or [recorded examples](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.1/open-weight-harness-replays-1.1.1.zip) and open `Start.html`. Both run offline. With an installed CLI, `owh desk my-desk` creates the [CSV tools](DESK.md) in a fresh directory.
+Unzip the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.2.0/open-weight-harness-desk-1.2.0.zip) or [recorded examples](https://github.com/Akasxh/open-weight-harness/releases/download/v1.2.0/open-weight-harness-replays-1.2.0.zip) and open `Start.html`. Both run offline. With an installed CLI, `owh desk my-desk` creates the [CSV tools](DESK.md) in a fresh directory.
 
 ## Compare predictions
 

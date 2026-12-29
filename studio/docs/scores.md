@@ -71,3 +71,23 @@ By default the command writes JSON to stdout only. `--out` requires a new direct
 Exit 0 means the command completed and any requested loss check passed. Exit 1 means `--fail-on-loss` found at least one loss. Exit 2 means an input or operation error. Validation precedes output creation.
 
 For the Python interface, call `wsp_studio.score_tables.compare(labels, before, after, out=None)` with file paths. It returns the report dictionary. Use `report["total"]["losses"]` to enforce your own policy.
+
+## Record which files were compared
+
+Adding seven to every score in the example's after table leaves all winners and margins unchanged. To distinguish those files, request a provenance record. The three IDs below are optional examples.
+
+```sh
+owh scores example/labels.csv example/before.csv example/after.csv \
+  --provenance --before-checkpoint base-1 --after-checkpoint child-2 \
+  --evaluator-revision rev.3 --out audit
+```
+
+The JSON on stdout and in `audit/report.json` includes `provenance` with schema `owh.scores.provenance.v1`. The default report format stays the same without `--provenance`.
+
+- `inputs.labels`, `inputs.before` and `inputs.after` each contain `bytes` and the lowercase `sha256` of the exact bytes parsed. A BOM, line ending or row order change affects the digest. To check a file later, compare its digest from `shasum -a 256 example/after.csv` with `provenance.inputs.after.sha256`.
+- `operator_asserted` contains only the supplied `before_checkpoint`, `after_checkpoint` and `evaluator_revision`. The tool cannot verify these claims or identify a model from scores. Use each option once with `--provenance`. Use 1–96 ASCII characters, starting with a letter or digit and continuing with letters, digits, dots, underscores, colons or hyphens. Keep paths and secrets out of IDs.
+- `flags` records `fail_on_loss` and `export`. `limits` records the caps on CSV bytes, rows, classes, name length and score length. The HTML and timeline omit the provenance record.
+
+Use trusted directories and stop writers before comparing. OWH checks file identity, size and timestamps around each read and again before export. These checks cannot lock files or authenticate the report. Keep a trusted copy separately.
+
+For Python, pass `provenance=True` to `compare` and supply any of `before_checkpoint`, `after_checkpoint` or `evaluator_revision` as keyword arguments. The CLI loss gate stays off in Python.

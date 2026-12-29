@@ -218,7 +218,7 @@ _PAGE = """<!doctype html>
             Include both groups. Every label must name a score column.</p>
           <p>Use <code>id</code> and the same 2–128 class columns in each score file. Include every ID exactly once.
             Row and class order can differ. Scores must be finite. Only a unique top score for the labeled class
-            earns a hit. The before header determines which class to display on ties.</p>
+            earns a hit. Tied classes appear in Before column order.</p>
           <p>Use 2–4,096 rows, at most 131,072 scores per file and up to 4 MiB per file. Use literal ASCII
             fields and LF or CRLF lines. One UTF-8 BOM is allowed. No quotes, spaces or blank lines.
             Use finite decimal scores up to 64 characters with optional signed exponents of 1–3 digits.
@@ -327,7 +327,7 @@ _PAGE = """<!doctype html>
 """
 
 
-_CSS = """
+_CSS = inspect_scores_page._TOP_CSS + """
 :root {
   color-scheme:light;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--line:#dedede;--wash:#f5f5f5;
   font:15px/1.48 Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
@@ -477,7 +477,8 @@ tbody small {display:block;font-weight:400;font-size:12px}
 #truth {font-size:14px}
 #prev,#next {font-size:21px;line-height:1;min-width:38px;padding:3px 7px 6px}
 #detail td,#scores td {font-size:14px}
-#detail th:first-child {width:23%}
+#detail th:first-child {width:22%}
+#detail th:nth-child(2) {width:38%}
 #detail tr:first-child th {padding-left:9px}
 #detail .entry {font-size:13px;padding:4px 8px}
 #detail small {color:var(--text)}
@@ -573,7 +574,7 @@ footer {padding-bottom:34px;margin-top:20px}
 """
 
 
-_APP = r"""
+_APP = inspect_scores_page._TOP_SCORES + r"""
 const $=id=>document.getElementById(id);
 const demos=/*DEMOS*/;
 const slots=['labels','before','after'], files={labels:[],before:[],after:[]};
@@ -1047,7 +1048,7 @@ function detail() {
   const row=job.rows[selected], prior=row.before, candidate=job.edits[edit].after[selected];
   $('selected').textContent='ID '+row.id;
   $('truth').textContent=(row.group==='target'?'Target':'Protected')+' · Independent label '+row.label;
-  const add=createTable('detail','The same ID on every edit',['File','Winner','Label gap','Result']);
+  const add=createTable('detail','The same ID on every edit',['File','Top scores','Label gap','Result']);
   function scoreRow(s,i) {
     const [text,cls]=effect(i<0?null:prior,s);
     const name=i<0?'Before':pick(nameOf(i),i,()=>{
@@ -1056,15 +1057,14 @@ function detail() {
       selectCase(keep);
       $('detail').querySelector('[aria-pressed=true]').focus({preventScroll:true});
     });
-    const top=el('span',job.names[s.winner]);
-    if(s.tie) top.append(el('small','Top tie'));
+    const top=topCell(job.names,s);
     const tr=add([name,top,signed(s.margin),el('span',text,'entry '+cls)],i===edit?'active':'');
     tr.cells[2].title='Label score minus best rival · '+s.margin;
   }
   scoreRow(prior,-1);
   job.edits.forEach((e,i)=>scoreRow(e.after[selected],i));
-  $('explain').textContent=(prior.hit&&candidate.tie?'A tie costs this hit even if the displayed winner stays the same. ':
-    prior.tie||candidate.tie?'A top tie earns no hit. Before column order resolves the displayed winner. ':'')+
+  $('explain').textContent=(prior.hit&&candidate.margin===0?'The label now shares the lead and loses its strict hit. ':
+    prior.tie||candidate.tie?'A top tie earns no strict hit. ':'')+
     'The label gap is the correct class score minus the highest other score. A hit requires a positive gap.';
   const scores=createTable('scores','Class scores for this ID',['Class','Before',nameOf(edit)]);
   job.names.forEach((name,i)=>scores([name,prior.scores[i],candidate.scores[i]],i===row.gold?'label':''));

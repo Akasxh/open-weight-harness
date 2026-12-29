@@ -2,6 +2,8 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
+For a controlled task with a choice, baselines and a replayable verdict, start with [Study](studies.md). Connect a [Python actor](studies.md#connect-a-python-actor), [stdio client](studies.md#connect-a-line-oriented-client) or [MCP client](study-mcp.md).
+
 The classifier host scores edits directly. External tools can log their own grades as **Self-reported**.
 
 | Source | What you provide | What Open Weight Harness establishes |

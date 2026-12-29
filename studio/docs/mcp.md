@@ -4,13 +4,15 @@
 
 Run one local stdio server per session. Choose a [profile](../README.md#python-and-mcp) to limit the tools a client can call. The server needs no API key. Manage client permissions and provider costs separately.
 
+For a repair, activation patch, head forecast, removal audit or Pythia edit, use the [study profile](study-mcp.md). This profile accepts a preplanned task. A connected client can read its current observation and submit the requested decision. Keep the operator's receipt for independent replay.
+
 ## Install and start
 
 Start beside the Open Weight Harness wheel. Use a fresh Python 3.12 environment for the optional [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/get-started/installation/). The integration targets `mcp==2.4.1`. The core installation can create the sample files without it.
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python './open_weight_harness-1.1.1-py3-none-any.whl[mcp]'
+uv pip install --python .venv/bin/python './open_weight_harness-1.2.0-py3-none-any.whl[mcp]'
 . .venv/bin/activate
 umask 077
 owh host-sample classifier.json
@@ -43,12 +45,14 @@ Give the editor a task with an explicit stopping rule.
 |---|---|
 | `owh_status` | Current parent digest, limits, history and permitted actions. Free. |
 | `owh_inspect` | `what` is `rows` or `weights`. Optional zero-based offset and limit 1–32. Advances parent. |
-| `owh_try_edit` | Latest `parent` and `edits`. A list of absolute `[class,feature,value]` triples with zero-based indices. Temporarily scores and restores. |
+| `owh_try_edit` | Latest `parent` and `edits`. Use zero-based integer indices and absolute finite values. Temporarily scores and restores. |
 | `owh_rollback` | Latest `parent`. Discard a pending edit or go back one retained version. |
 | `owh_retain` | Latest `parent`. Keep a pending candidate in this session. |
 | `owh_finish` | Latest `parent` and no pending trial. Request host replay, patch and inverse verification. |
 
-**Check the coordinate order.** For feature 0, class 1, pass `[1,0,1.25]` to `owh_try_edit`. MCP translates that into `[0,1,1.25]` for the host. The [host protocol](host.md#json-lines-protocol) and [editor](editor.md) both take the feature first.
+Pass `"edits":[{"feature":0,"class":1,"value":1.25}]` to `owh_try_edit`, the [host](host.md#json-lines-protocol) or the [editor](editor.md). Use exactly these three fields. Do not mix objects and triples within a request. Send unique JSON keys. The MCP SDK may collapse duplicate keys before validation.
+
+**Legacy triples use opposite orders.** MCP requests and history use `[class,feature,value]`, so the same edit is `[1,0,1.25]`. Host receipts and the editor use `[feature,class,value]`, or `[0,1,1.25]`. Copying a triple across interfaces can change another cell.
 
 The small [classifier host](host.md) measures all assigned rows. Every dispatched operation except status spends a turn. Syntax and unknown tools can be rejected before dispatch. Check `isError` and the structured response. A rejected operation can still change the remaining budget and the parent. If there is no usable response, withhold the result. Only the outer **saved and verified** decision with a checked inverse authorizes reporting a saved repair. An inner file may survive an outer veto. Keep the receipt pin independently and inspect the operator history. This is a public-task interface, never an isolation boundary for a sealed evaluator.
 

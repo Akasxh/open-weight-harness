@@ -74,6 +74,29 @@ class SingleEdit(unittest.TestCase):
         self.assertEqual(positive["edits"][1]["protectedGains"], 1)
         self.assertEqual(positive["edits"][1]["broken"], 1)
 
+    def test_verdict_cell_shows_tied_scores_and_accessible_remainder(self):
+        body = inspect_scores_page._TOP_SCORES + """
+          function el(tag,text='',cls='') {
+            return {tag,text,cls,children:[],attrs:{},
+              append(...values){this.children.push(...values);},
+              setAttribute(k,v){this.attrs[k]=v;},
+              get textContent(){return this.text+this.children.map(n=>n.textContent??n).join('');}};
+          }
+          const j=compareJob(input.labels,input.before,input.after);
+          const before=topCell(j.names,j.rows[2].before);
+          const after=topCell(j.names,j.edits[2].after[2]);
+          const names=Array.from({length:128},(_,i)=>String(i).padStart(96,'x'));
+          const long=topCell(names,result(snapshot(names.map(()=>-1.25)),0));
+          const [heading,preview,details]=long.children, [summary,list]=details.children;
+          return [before.textContent,after.textContent,heading.textContent,preview.tabIndex,
+                  summary.textContent,list.tabIndex,list.attrs.role,list.textContent.split('\\n')];
+        """
+        result = _run(body, page._DEMOS[0])
+        self.assertEqual(result[:-1], [
+            "red 3","Tie · red 2, blue 2","Tie · 128 classes at -1.25",0,"125 more",0,"region",
+        ])
+        self.assertEqual(result[-1], [str(i).rjust(96,"x")+" -1.25" for i in range(3,128)])
+
     def test_exact_ids_and_vacuous_protection(self):
         source = ["\ufeffid,group,label\r\n1,target,b\r\n01,protected,a\r\n__proto__,target,a\r\nconstructor,protected,a",
                   "id,a,b\n01,1,1\n1,2,0\nconstructor,1,3\n__proto__,1,2",

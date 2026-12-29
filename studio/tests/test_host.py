@@ -169,6 +169,29 @@ class HostTests(unittest.TestCase):
         self.assertEqual(self.verify("abstained", 4)["cost"]["invalid_turns"], 13)
         self.assertNotIn("secret_marker", (self.out / "receipt.json").read_text())
 
+    def test_named_edits_reject_ambiguous_or_invalid_coordinates_and_bill_attempts(self):
+        self.open_host("--tries", "16")
+        cell = {"feature": 0, "class": 1, "value": 1.25}
+        invalid = [[{"feature": 0, "value": 1}], [dict(cell, extra=1)], [cell, cell],
+                   [cell, [1, 0, 2]], [[1, 0, 2], cell], [dict(cell, feature=True)],
+                   [dict(cell, feature=0.0)], [dict(cell, feature=-1)], [dict(cell, feature=2)],
+                   [dict(cell, **{"class": 2})], [dict(cell, value=False)],
+                   [dict(cell, value="1.25")], [dict(cell, value=2**53)], [dict(cell, value=-0.0)]]
+        for edits in invalid:
+            with self.subTest(edits=edits):
+                self.assertFalse(self.send("try", edits=edits)["ok"])
+                self.assertIsNone(self.state["pending"])
+        raw = canonical(dict(op="try", edits=[cell], parent=self.state["base"], head=self.state["head"]))
+        self.assertFalse(self.line(raw.replace(b'"class"', b'"class":0,"class"') + b"\n")["ok"])
+        # A duplicate key makes the entire JSON request unparseable, costing a turn only.
+        self.assertEqual(self.state["left"]["tries"], 16 - len(invalid))
+        raw = canonical(dict(op="try", edits=[cell], parent=self.state["base"], head=self.state["head"]))
+        self.assertTrue(self.line(raw.ljust(65535) + b"\n")["eligible"])
+        self.send("rollback")
+        self.send("finish")
+        cost = self.verify("held", 8)["cost"]
+        self.assertEqual((cost["tries"], cost["invalid_turns"]), (len(invalid) + 1, len(invalid) + 1))
+
     def test_pending_identity_and_cumulative_cap(self):
         self.open_host("--cells", "1")
         first = self.send("try", edits=GOOD)

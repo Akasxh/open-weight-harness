@@ -2,6 +2,14 @@
 
 Build from a clean checkout with Python 3.12. Use a fresh private working directory for generated runs. Keep user data, weights, operator records, private display streams and environment files out of commits and issues. Submit a small synthetic example when reporting a bug. Include the command, platform, package versions, expected decision and observed decision.
 
+## Useful contributions
+
+- Reproduce a case where equal overall accuracy hides a different lost example. Include a small synthetic fixture and an independent calculation by case ID.
+- Add a model adapter check for one documented architecture. Show the original scores, a reversible intervention and exact restoration, including the exception path. Keep checkpoints out of Git.
+- Test a [study](studio/docs/studies.md) against a cheaper alternative. Identify what the actor can see, one way it could exploit the task and a condition that should produce a refutation or an inconclusive verdict.
+
+For a larger proposal, open an issue with the specific decision you want to improve and the smallest way to test it. A focused regression test is welcome on its own.
+
 ## Test five workflows
 
 From the repository root, use Python 3.12 and `uv`. These tests use synthetic inputs and run locally without a checkpoint or API key.
@@ -27,6 +35,16 @@ Check the final line for skips. The activation tests require PyTorch. For the ot
 | [Machine unlearning checks](studio/tests/test_pipeline_lab.py) | Reusing the old scaler after deletion changes a prediction. A modified receipt fails verification. |
 
 To extend a test, change one input and predict the affected IDs before running it. Include the expected and observed results in your pull request.
+
+## Check the study runner
+
+```sh
+python -B -m unittest -v studio.tests.test_study studio.tests.test_study_repair \
+  studio.tests.test_study_patch studio.tests.test_matched_heads \
+  studio.tests.test_study_unlearn studio.tests.test_study_pythia
+```
+
+These tests use local fixtures including a four-token Pythia double. The [MCP profile](studio/docs/study-mcp.md) has optional transport checks in `studio.tests.test_study_desk`. See the [worked activation example](studio/docs/activation-pairs.md) for testing against a running CPU model.
 
 ## Run the checks
 
