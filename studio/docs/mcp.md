@@ -10,7 +10,7 @@ Start beside the Open Weight Harness wheel. Use a fresh Python 3.12 environment 
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python './open_weight_harness-1.0.1-py3-none-any.whl[mcp]'
+uv pip install --python .venv/bin/python './open_weight_harness-1.1.0-py3-none-any.whl[mcp]'
 . .venv/bin/activate
 umask 077
 owh host-sample classifier.json

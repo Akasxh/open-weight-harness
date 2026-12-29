@@ -13,9 +13,9 @@ from . import viewer
 # This opt-in dashboard shares the original private JS closure and its single
 # polling loop. Bind the three reviewed assets before composing the response.
 _BASE = {
-    "index.html": "c0ecf8902046e4669cad4d316c85ccdf2bc1a1a9506163a5818ebf6acae7b53f",
-    "app.js": "44acf9486275f6fc026dc1c6da609ce809ceeb0ff20d07684367739673f8a0f4",
-    "style.css": "ed9798d8b791196afb34cfccf5739b136f5cd50f9ff5d618f5f2ed6763466f31",
+    "index.html": "326e00bc13278f7755e2a3686c255e482d6e511402a055c9e8db7f7cfe24e5bd",
+    "app.js": "046c11455abe7437bece6de238998e7b282be196840470650508fbdffd57869f",
+    "style.css": "77926d46dc69d2fbb4e95b9a40814919170339e6b783658215d7b50d4b8e1060",
 }
 
 

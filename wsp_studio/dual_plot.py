@@ -87,9 +87,7 @@ _PAGE = """<!doctype html>
 </head>
 <body>
 <header><div class="wrap row">
-  <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
-    <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Open Weight Harness</span>
+  <span class="brand">Open Weight Harness</span>
   <nav aria-label="Other local reports">
     <a href="left/tags.html">Left replay</a>
     <a href="right/tags.html">Right replay</a>
@@ -138,7 +136,7 @@ _PAGE = """<!doctype html>
         <tbody id="rows"></tbody>
       </table>
       <p class="hint" id="legend">Each arrow shows current → selected. A dash means the winner is outside
-      the seven tags. Compare only the printed tags. Highlighted cells mark the first block on each side.</p>
+      the seven tags. Compare only the printed tags. An exclamation mark identifies the first block on each side.</p>
     </section>
   </div>
   <div class="split notes">
@@ -173,133 +171,66 @@ _PAGE = """<!doctype html>
 """
 
 
-_STYLE = """
-:root {
-  color-scheme:light;--paper:#fffefa;--page:#f5f6f1;--ink:#1a302d;--muted:#51635e;--rule:#d5ded7;
-  --teal:#006b5d;--wash:#dcefe7;--loss:#983629;--alert:#ffece5;--blue:#295687;--sky:#e1edf8;
-  --neutral:#e8ece7;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  background:var(--page);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
-}
-* {box-sizing:border-box}
-body,h1,h2,h3,p {margin:0}
-h1,h2,h3,.brand,strong,summary {font-weight:650;line-height:1.18}
-h1 {font-size:clamp(27px,3.4vw,39px);letter-spacing:-.045em;text-wrap:balance}
-h2 {font-size:21px;letter-spacing:-.035em}
-h3 {font-size:18px;letter-spacing:-.025em}
-p,.hint,footer,.labels,#catalog-id,.quiet,.fixed,details {color:var(--muted)}
-p {font-size:14px;margin-top:6px;max-width:76ch}
-.hint,footer,.labels,#catalog-id,.fixed,details {font-size:13px}
-.wrap {width:min(1160px,93%);margin:auto}
-header,#result {background:var(--paper)}
-header {border-bottom:1px solid var(--rule)}
-.row,.brand,nav,.fixed,.topic {display:flex;align-items:center;gap:9px}
-.row,.fixed {justify-content:space-between;flex-wrap:wrap}
-header .row {min-height:58px;padding-block:10px}
-.brand {font-size:19px;letter-spacing:-.035em}
-.brand svg,summary,a {color:var(--teal)}
-nav {gap:18px;flex-wrap:wrap}
-a,summary {font-size:14px;font-weight:600;text-underline-offset:3px}
-.intro {padding:22px 0}
-.intro p {font-size:15px}
-button,summary,#menu tr {cursor:pointer;touch-action:manipulation}
-button {background:var(--paper);border:1px solid #c5d4c9;border-radius:7px;
-  color:inherit;font:600 14px/1.25 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:6px 11px}
-button:hover,#menu tr:hover button {border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-:focus-visible {outline:3px solid var(--teal);outline-offset:3px}
-.workspace,.pair,.split {display:grid}
-.workspace {grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:27px;align-items:start}
-.split {grid-template-columns:repeat(2,minmax(0,1fr))}
-.pair {grid-template-columns:minmax(0,1fr) 72px 72px;align-items:center;gap:6px;width:100%;padding:6px 9px}
-.labels {text-align:center;font-weight:550;margin-top:5px}
-.labels span:first-child {text-align:left}
-button.pair {text-align:left;min-height:51px;margin-bottom:6px}
-button.pair[aria-pressed=true] {border-color:var(--teal);background:#f4fcf8}
-.topic {min-width:0;font-size:15px;font-weight:600;letter-spacing:-.02em}
-.letter {color:var(--muted);font:600 14px/1 var(--mono);flex:0 0 16px}
-.slot {border:1px solid var(--rule);border-radius:5px;text-align:center;
-  font-size:17px;line-height:1.9;font-weight:650;color:var(--muted);background:var(--page)}
-.chosen {background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 2px 0 #163a5f}
-[aria-pressed=true] .chosen {background:var(--teal);border-color:var(--teal);box-shadow:0 2px 0 #044239}
-.chosen::before {content:"✓";font-size:13px;margin-right:5px}
-.fixed {padding:4px 10px;flex-wrap:nowrap}
-.fixed>span:last-child {flex-shrink:0;font-weight:600}
-#result {border-radius:12px;border:1px solid var(--rule);overflow:hidden}
-#verdict,#checks article {padding:15px 17px}
-#verdict {background:var(--neutral)}
-#verdict.ok,.ok {color:#005845;background:var(--wash)}
-#verdict.fail,.fail {color:var(--loss);background:var(--alert)}
-#request {font:600 14px/1.2 var(--mono)}
-#rule,#checks p {color:var(--ink)}
+_STYLE = tag_plot._SELECTOR_STYLE + """
+nav {display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+#catalog-id,details {color:var(--muted);font-size:13px}
+.split {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#result {border-radius:18px;border:1px solid var(--rule);overflow:hidden}
+#verdict,#checks article {padding:18px 20px}
+#verdict {background:var(--wash)}
+#verdict.ok #status::before {content:"✓ "}
+#verdict.fail #status::before {content:"× "}
+#request {font:500 14px/1.2 var(--mono)}
+#rule,#checks .reason {color:var(--text)}
 #checks article+article {border-left:1px solid var(--rule)}
-#checks h3 {margin:8px 0 5px}
-#checks .hint {color:var(--muted);margin-top:8px}
-#checks .reason {font-size:14px;min-height:3em}
-.bad-text {color:var(--loss);font-weight:600}
-.badge {display:inline-block;border-radius:4px;font-size:12px;line-height:1.4;padding:3px 7px;font-weight:600}
-.readings,.notes,details,footer {border-top:1px solid var(--rule);margin-top:18px;padding-top:17px}
-table {border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 0;text-align:center;font-size:14px}
-th,td {padding:3px 2px;font-weight:550}
-th:first-child {text-align:left;padding-left:0}
-thead th {font-size:13px;color:var(--muted);height:30px}
-tbody tr {border-top:1px solid var(--rule);height:40px}
-tbody th {font-family:var(--mono)}
-#menu button {font-size:13px;min-height:32px;min-width:80px;padding:4px 6px}
-#menu button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:white}
-#menu .active {background:#e5ede6}
-#menu td:last-child {font-weight:700}
+#checks h3 {margin:10px 0 6px}
+#checks .hint {margin-top:9px}
+#checks .reason {min-height:3em}
+.readings,.notes,details,footer {border-top:1px solid var(--rule);margin-top:26px;padding-top:22px}
+th,td {padding:4px 2px}
+thead th {height:32px}
+tbody tr {height:44px}
+#menu tr {cursor:pointer}
+#menu tr:hover button {border-color:var(--ink)}
+#menu th {font-family:inherit}
+#menu button {font-size:13px;min-height:34px;width:90px;padding:5px 6px}
+#menu button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#menu .active {background:var(--wash)}
+#menu td:not(:last-child) .badge {padding:0;border:none;background:transparent;color:var(--text)}
+#menu td:not(:last-child) .ok::before {content:"✓ "}
+#menu td:not(:last-child) .fail::before {content:"× "}
+#menu td:last-child .badge {font-weight:600}
 #rows th:first-child {width:12%}
 #rows td {font-size:15px}
 #rows td:last-child {font-size:13px}
-#rows tr:nth-child(odd) {border-top-color:#b7c8be}
-#rows td.fail {font-weight:650}
-#rows td.fail::before {content:"! ";font-weight:800}
-.notes,#hashes {gap:26px}
-.notes h2 {font-size:18px}
+#rows tr:nth-child(odd) {border-top-color:var(--muted)}
+#rows td.fail {font-weight:550;background:var(--ink);color:var(--paper)}
+#rows td.fail::before {content:"! ";font-weight:700}
+.notes,#hashes {gap:30px}
+.notes h2 {font-size:19px}
 .notes p {max-width:68ch}
-details h3 {color:var(--ink);font-size:16px;margin-top:13px}
+details h3 {font-size:16px;margin-top:14px}
 details p {font-size:13px}
-summary {padding:5px 0}
-code {display:block;color:var(--ink);font:13px/1.55 var(--mono);user-select:all;margin-top:3px}
-footer {padding-bottom:20px}
 @media(max-width:1040px) {
-  .wrap {width:96%}
-  .workspace {gap:16px}
-  .pair {grid-template-columns:minmax(0,1fr) 59px 59px}
-  #checks article {padding:12px}
-  #menu button {min-width:65px}
-  .badge {padding:3px 5px}
+  #checks article {padding:14px}
+  #menu button {width:76px;padding-inline:4px}
+  .badge {padding-inline:5px}
 }
-@media(max-width:830px) {
-  .wrap {width:94%;max-width:660px}
-  .workspace,.notes,#hashes {grid-template-columns:minmax(0,1fr);gap:18px}
-  .intro {padding:16px 0}
-  button.pair {min-height:47px;padding-block:4px}
+@media(max-width:860px) {
+  .notes,#hashes {grid-template-columns:minmax(0,1fr);gap:20px}
   #checks .reason {min-height:0}
-  .readings {gap:22px}
 }
-@media(max-width:520px) {
-  .brand {font-size:17px;gap:6px}
-  .brand svg {width:22px}
-  nav {gap:14px}
+@media(max-width:530px) {
+  nav {gap:16px}
   a {font-size:13px}
-  h2 {font-size:18px}
-  .topic,.intro p {font-size:14px}
-  .pair {grid-template-columns:minmax(0,1fr) 54px 54px;padding-inline:7px}
-  .fixed {padding-inline:8px}
-  .letter {flex-basis:12px}
-  #verdict,#checks article {padding:11px}
+  #verdict,#checks article {padding:14px}
   #checks {grid-template-columns:minmax(0,1fr)}
   #checks article+article {border:0;border-top:1px solid var(--rule)}
-  #checks h3 {font-size:17px;margin:3px 0}
-  .hint,thead th,#rows td:last-child {font-size:12px}
-  #menu button {font-size:12px;padding-inline:3px;min-width:61px}
+  #checks h3 {margin:5px 0}
+  #rows td:last-child {font-size:12px}
+  #menu button {font-size:12px;padding-inline:3px;width:68px;letter-spacing:-.03em}
   #rows td {font-size:13px}
-  .badge {font-size:11px}
   #rows th:first-child {width:11%}
-}
-@media(forced-colors:active) {
-  button[aria-pressed=true],.slot.chosen {outline:2px solid currentColor;outline-offset:-4px}
 }
 """
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Explore an edit before installing Python with the [score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-desk-1.1.0.zip) or the [scripted replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip). Unzip either download and open **Start.html**.
+- Compare net gains against protected losses, cycle through overlapping edits, and inspect class margins around a tie.
+- Trace paired outcomes across a step. Select a group count or a band to inspect the corresponding case IDs. Use **Show titles** for the compact mobile timeline.
+- Expand signed maps, jump to peak magnitude and read the selected value. Reports use text, patterns and shapes on a black-and-white canvas.
+
+The updated viewer changes exported HTML bytes. Use the release that generated an older report for byte-exact checks. The edit protocol and scoring rules are unchanged.
+
 ## 1.0.1
 
 Weightloom is now **Open Weight Harness**. The GitHub repository is [Akasxh/open-weight-harness](https://github.com/Akasxh/open-weight-harness). Use the `open-weight-harness` distribution, the `owh` command and `from open_weight_harness import Weights`. The short Python import `owh` also works.

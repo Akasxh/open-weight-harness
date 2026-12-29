@@ -1,60 +1,311 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sb642E62unqysrra0bAJrbbQ8HX9EoosZCNZseNlcU0='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-OL29Dhk10KauzaAC2dbkM2gcPnTL3uXwhaiBiYyhoOg='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Open Weight Harness · Score desk</title>
 <style>
-:root{color-scheme:light;font:16px/1.54 "Avenir Next","Segoe UI",system-ui,sans-serif;color:#132f30;background:#f5f6f1;--line:#cbd8d4;--green:#006b58;--soft:#485e5b}
+:root{
+  color-scheme:light;
+  font:16px/1.5 Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color:#0b0b0b;background:white;--line:#dedede;--sub:#5d5d5d;
+  -webkit-font-smoothing:antialiased;
+}
 *{box-sizing:border-box}
-body,h1,h2,h3,p,ul,ol,pre{margin:0}header{background:#fffefa;border-bottom:1px solid var(--line)}
-header>div,main,footer{width:min(1100px,91%);margin:auto}
-header>div,.brand,nav,.row {display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-header>div,.row{justify-content:space-between}header>div{padding:16px 0}
-.brand{gap:11px;font-size:20px;letter-spacing:-.04em;color:#163b35;font-weight:720}
-.brand svg{color:var(--green)} nav{font-size:14px;row-gap:6px;font-weight:620}
-a{color:var(--green);text-underline-offset:.17em;text-decoration-thickness:1px}a:focus-visible,summary:focus-visible{outline:3px solid #147a73;outline-offset:5px}
-p,li{color:var(--soft)}h1,h2,h3{letter-spacing:-.035em;line-height:1.14}h1{font-size:clamp(36px,5vw,59px);max-width:13em;text-wrap:balance;margin:13px 0 14px}h2{font-size:27px}h3{font-size:20px}
-strong{font-weight:660;color:#132f30}
-.deck{font-size:18px;max-width:34em}
-.small,small{font-size:13px;color:var(--soft)}
-.kicker{font:600 12px/1.5 "SFMono-Regular",Menlo,Consolas,monospace;color:var(--green);text-transform:uppercase;letter-spacing:.08em}
-.intro{display:grid;align-items:center;grid-template-columns:1.12fr 1fr;gap:5%;padding:48px 0 38px}
-.button{display:inline-block;background:var(--green);color:white;font-weight:620;border-radius:8px;padding:12px 20px;text-decoration:none;margin:22px 0 10px}
-.button:hover{background:#10443a}
-.matrix{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:22px 21px}
-table{border-collapse:separate;border-spacing:3px;width:100%;table-layout:fixed;margin:13px 0}
-th,td{overflow-wrap:anywhere;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;border-radius:4px;padding:10px 4px}
-th:first-child{text-align:left;width:27%;font-weight:600}thead th{font-size:13px;padding:4px;font-weight:600}
-td{background:#edf1ed;color:#425451}td.ok{background:#d4eee3;color:#165141}td.lost{background:#fce3d5;color:#832d14}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));border-block:1px solid var(--line);gap:28px;padding:25px 0}
-.tools h2{font-size:20px;margin:7px 0 9px}.tools p{font-size:15px}
-.code{margin:30px 0}p+p{margin-top:10px}code,pre{font:13px/1.59 Menlo,Consolas,monospace}code{overflow-wrap:anywhere}pre{background:#112f30;color:#f8faf5;padding:18px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
-details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:610}
-details p,details ol{margin:12px 0 9px}ol{padding-left:22px}li+li{margin-top:9px}
-.matrix h2{font-size:20px}#terminal p{max-width:86ch}#terminal h3{margin-top:22px}footer{padding:20px 0 33px;border-top:1px solid var(--line);font-size:14px}footer a,footer p{margin-top:9px}main{padding-bottom:22px}
-@media(max-width:860px){.intro{grid-template-columns:1fr;gap:28px;padding:30px 0}.matrix{max-width:600px}.deck{font-size:16px}h1{font-size:40px}}
-@media(max-width:470px){nav{gap:8px 16px}.matrix{padding:16px 9px}th,td{font-size:12px;padding:8px 3px}thead th{font-size:11px;padding:3px 0}.intro{gap:20px}h1{font-size:34px}.row{gap:9px}}
+body,h1,h2,h3,p,pre,fieldset,ol{margin:0}
+body{position:relative;isolation:isolate;padding-top:16px}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible,input:focus-visible+label{outline:2px solid;outline-offset:4px}
+.wrap{width:min(1080px,90%);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 14px 10px 24px;
+  min-height:60px;border-radius:40px;background:#ffffffad;backdrop-filter:blur(14px);
+  border:1px solid #0002;box-shadow:inset 0 1px white,0 2px 8px #00000005}
+.brand{font-size:19px;letter-spacing:-.03em;font-weight:550}
+nav,.actions,.key,.choices,.note,.line{display:flex;align-items:center}
+nav{gap:26px;font-size:14px;font-weight:470;letter-spacing:-.012em}
+nav a,.button{text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav a:last-child{border-radius:30px;padding:9px 17px;background:#ededed}
+.art{position:absolute;inset:0 0 auto;z-index:-1;height:clamp(836px,calc(465px + 34vw),986px);overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse 53% 57% at 50% 42%,#fff 20%,transparent 100%),linear-gradient(#dedede,#f8f8f8 40%,#fff 81%)}
+.art svg{display:block;width:100%;height:100%;mask-image:linear-gradient(#000 65%,transparent 86%)}
+.intro{text-align:center;padding:clamp(56px,4.9vw,75px) 0 56px;margin-inline:auto}
+h1,h2,h3{font-weight:490;line-height:1.09;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(46px,4.8vw,73px);letter-spacing:-.019em;line-height:1.03}
+.deck{font-size:clamp(16px,1.37vw,19px);max-width:505px;margin:23px auto 0;letter-spacing:-.017em;
+  line-height:1.52;color:#333;text-wrap:pretty}
+.actions{margin-top:26px;justify-content:center;gap:10px}
+.button{background:#fff;color:#131313;border:1px solid #0002;display:inline-flex;align-items:center;gap:13px;
+  min-height:46px;padding:12px 21px;border-radius:50px;font-size:15px;letter-spacing:-.014em;font-weight:500;
+  transition:background .15s ease,box-shadow .15s ease}
+.button:first-child{background:#0b0b0b;color:white}
+.button:hover{background:#f7f7f7;box-shadow:0 3px 8px #0001}
+.button:first-child:hover{background:#333}
+.button svg{width:17px;height:17px}
+.example{width:min(990px,100%);margin:0 auto;background:#ffffffed;backdrop-filter:blur(16px);
+  box-shadow:0 18px 64px -26px #0003,0 2px 7px #00000008,0 0 0 1px #0002;
+  border:1px solid #fff;border-radius:22px;overflow:hidden;scroll-margin-top:20px}
+.line,.note{justify-content:space-between;gap:16px;flex-wrap:wrap}
+.line{padding:24px 30px;border-bottom:1px solid #0002}
+.line>div:first-child{flex:1 1 295px}.line h2{font-size:24px;letter-spacing:-.021em}
+.small{font-size:13px;color:var(--sub);letter-spacing:-.008em}
+.line p{margin-top:4px}
+.choices{gap:2px;background:#f3f3f3;padding:4px;border:1px solid #0001;border-radius:40px}
+.choices label{font-size:14px;line-height:1;min-width:76px;font-weight:500;text-align:center;cursor:pointer;
+  padding:11px 15px;border-radius:32px}
+.choices label:hover{background:#e5e5e5}
+.choices input:checked+label{background:#111;color:#fff}
+.choices input:focus-visible+label{outline-color:#111}
+.choices input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.chart{padding:17px 30px 4px;font-variant-numeric:tabular-nums}
+.key{gap:16px;font-size:13px;color:#474747}
+.key span{display:flex;align-items:center;gap:8px}
+.key span:before,.track b:before,.track b:after{content:"";width:10px;height:10px;box-sizing:border-box;
+  border:1.7px solid #111;background:white;border-radius:50%}
+.key .after:before,.track b:after{width:9px;height:9px;background:#111;transform:rotate(45deg);border-radius:0}
+.row{display:grid;grid-template-columns:140px 1fr 90px 76px;gap:28px;align-items:center;
+  text-align:right;min-height:47px;font-size:15px}
+.row>:first-child{text-align:left}
+.row strong{font-weight:490;letter-spacing:-.01em}
+.row .value{font-size:14px;word-spacing:3px;white-space:nowrap}
+.row em{font-style:normal;justify-self:end;font-weight:490;font-size:14px}
+.row .lost{border-bottom:2px dashed;line-height:1.4}
+.ticks,.track{position:relative}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.ticks span:nth-child(4){color:#111;font-weight:550}
+.headers{font-size:13px;min-height:31px;color:var(--sub)}
+.track{height:100%;display:flex;align-items:center}
+.track:before{content:"";position:absolute;inset:0;
+  background:linear-gradient(to right,transparent calc(50% - .5px),#969696 calc(50% - .5px),#969696 calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to right,#0001 1px,transparent 1px) 0 0/16.66666667% auto;
+  border-right:1px solid #0001;margin-right:-1px}
+.track:after{content:"";position:absolute;left:0;right:0;height:1px;background:#ddd}
+.track b{position:absolute;left:var(--from);width:var(--width);z-index:1;height:0;border-top:2px solid}
+.track b:before,.track b:after{position:absolute;top:-1px;transform:translate(-50%,-50%);left:0;
+  width:13px;height:13px;border-width:2px}
+.track b:after{left:100%;width:10px;height:10px;transform:translate(-50%,-50%) rotate(45deg)}
+.t1{--from:33.33333%;--width:50%}
+.t2{--from:0%;--width:83.33333%}
+.p{--from:83.33333%;--width:16.66667%}
+.track .back{--from:50%;--width:33.33333%;transform:scaleX(-1);border-top-style:dashed}
+.still{--width:0%}
+.track .still:before{width:18px;height:18px}
+.track .still:after{width:8px;height:8px}
+@supports not selector(:has(*)){
+  .choices,[data-edit]:not([data-edit=both]){display:none}
+}
+#example:has(#left:checked) [data-edit]:not([data-edit=left]),
+#example:has(#right:checked) [data-edit]:not([data-edit=right]),
+#example:has(#both:checked) [data-edit]:not([data-edit=both]){display:none}
+.note{margin:16px 30px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;padding:19px 0}
+.note strong{font-weight:500}
+.note a{font-weight:500}
+.about{margin:19px auto 0;text-align:center}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:52px;padding:64px 0;border-bottom:1px solid var(--line)}
+.tools h2{font-size:22px;letter-spacing:-.034em;margin:7px 0 12px}
+.tools h2 a{text-decoration:none}
+.tools h2 a:hover{text-decoration:underline}
+.tools p{font-size:15px;color:#444;line-height:1.55;text-wrap:pretty}
+.kicker{font-size:13px;color:var(--sub)}
+.code{margin:48px 0 38px;max-width:790px;scroll-margin:26px}
+.code h2{font-size:clamp(27px,3vw,38px);margin-bottom:10px}
+.code h3{font-size:21px;letter-spacing:-.03em;margin:32px 0 0}
+.code p,details p,details ol{margin:14px 0 9px;color:#333;line-height:1.65}
+.code .row{display:block;font-size:14px;text-align:left}
+code,pre{font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:#121212;color:#fff;padding:20px;border-radius:14px;white-space:pre-wrap;margin:14px 0}
+details{border-top:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:540}
+ol{padding-left:22px}li+li{margin-top:9px}
+footer{padding:22px 0 42px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+footer p{margin-top:9px}main{padding-bottom:10px}
+@media(max-width:950px){
+  .intro{padding-block:60px 52px}.art svg{width:125%;margin-left:-12.5%;margin-top:25px}
+  .tools{grid-template-columns:1fr;gap:30px;padding:40px 0}.tools h2{margin-block:3px 6px}
+  .row{grid-template-columns:130px 1fr 78px 71px;gap:18px}
+}
+@media(max-width:720px){
+  body{padding-top:10px}.wrap{width:calc(100% - 32px)}
+  header{padding:9px 14px 9px 17px;min-height:49px}.brand{font-size:17px}
+  nav{gap:12px;font-size:13px}nav a:not([href="#terminal"]){display:none}
+  .art{height:685px}.art svg{width:120%;margin-left:-10%;margin-top:60px}
+  .intro{padding-block:51px 42px}h1{font-size:clamp(30px,8.9vw,50px)}
+  .deck{max-width:400px;margin-top:18px;padding-inline:8px;font-size:15px}
+  .actions{margin-top:21px;gap:7px}.button{font-size:14px;min-height:42px;padding:10px 15px;gap:8px}
+  .example{border-radius:17px}.line{display:block;padding:19px 17px 14px}
+  .line h2{font-size:21px}.choices{margin-top:15px;width:100%}.choices label{flex:1;min-width:0}
+  .row{grid-template-columns:77px 1fr 67px 56px;min-height:47px;gap:13px;font-size:13px}
+  .row .value,.row em{font-size:12px;word-spacing:0}
+  .key{flex-direction:column;align-items:start;gap:2px}.key,.headers,.ticks{font-size:11px}.key span{gap:6px}.headers{margin-bottom:4px}.chart{padding:10px 16px 4px}
+  .note{margin:8px 16px 0;padding:14px 0;gap:6px;font-size:13px}.about{max-width:340px}
+}
+@media(max-width:490px){
+  .headers{min-height:26px}.row{grid-template-columns:69px 1fr 56px;gap:13px}
+  .row .value{grid-column:1;grid-row:2;align-self:start;margin-top:0;text-align:left;color:var(--sub)}
+  .row strong{align-self:end}.row .track,.row em{grid-row:1 / span 2}.row .track{grid-column:2}.row em{grid-column:3}
+  .row:has(.value){row-gap:0;min-height:53px}.headers>span:nth-child(3){display:none}
+  .ticks span:nth-child(even):not(:nth-child(4)){visibility:hidden}
+}
+@media(max-width:364px){
+  .wrap{width:calc(100% - 22px)}.brand{font-size:15px}.button{font-size:13px;padding-inline:10px}
+  .row{grid-template-columns:62px 1fr 52px;gap:10px}.chart{padding-inline:12px}
+  .row strong,.row .value,.row em{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.button{transition:none}}
+@media(forced-colors:active){.choices input:checked+label{outline:2px solid}.track:after{border-top:1px dotted}.art{display:none}}
 </style></head>
-<body><header><div><div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/></svg>Open Weight Harness</div>
-<nav aria-label="Tools"><a href="Compare-edits.html">Compare edits</a><a href="Inspect-scores.html">Inspect scores</a><a href="#terminal">Terminal</a></nav></div></header>
-<main id="main">
-<div class="intro">
-<section><div class="kicker">Score desk · Offline</div>
-<h1>Which edit keeps the answers that matter?</h1>
-<p class="deck">Two changes fix different mistakes. Combining them breaks an answer you need to keep. Check each candidate against the same original.</p>
-<a class="button" href="Compare-edits.html">Try the example &nbsp; →</a>
-<p class="small">Works offline in your browser. No server or account needed.</p></section>
-<section class="matrix"><div class="row"><h2>Three candidate edits</h2><span class="kicker">Synthetic</span></div>
-<table aria-label="Strict top-score hits for three synthetic examples">
-<thead><tr><th scope="col">Case</th><th scope="col">Before</th><th scope="col">Left</th><th scope="col">Right</th><th scope="col">Both</th></tr></thead>
-<tbody>
-<tr><th scope="row">Target 1</th><td>Miss</td><td class="ok">Fixed</td><td>Miss</td><td class="ok">Fixed</td></tr>
-<tr><th scope="row">Target 2</th><td>Miss</td><td>Miss</td><td class="ok">Fixed</td><td class="ok">Fixed</td></tr>
-<tr><th scope="row">Protected</th><td class="ok">Hit</td><td class="ok">Kept</td><td class="ok">Kept</td><td class="lost">Lost</td></tr>
-</tbody></table>
-<p class="small"><strong>No edit gains +2 targets and keeps the protected hit.</strong> At +1, Left and Right pass. The combined edit turns the protected hit into a tie.</p></section>
+<body>
+<div class="art" aria-hidden="true">
+  <svg viewBox="0 0 1440 880" preserveAspectRatio="none" fill="none">
+    <defs>
+      <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#000" stop-opacity=".28"/><stop offset=".5" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+      </linearGradient>
+    </defs>
+    <g id="surface">
+    <path d="M-40 203 C149 288 162 426 382 465 S637 418 761 457 S1035 497 1190 335 S1344 210 1480 156"/>
+    <path d="M-40 208 C153 292 160 436 378 471 S637 431 756 464 S1026 491 1188 342 S1338 213 1480 168"/>
+    <path d="M-40 212 C157 295 159 446 374 477 S638 443 750 471 S1017 485 1187 348 S1332 217 1480 180"/>
+    <path d="M-40 217 C160 299 157 456 369 484 S638 456 745 477 S1008 479 1185 355 S1325 220 1480 192"/>
+    <path d="M-40 221 C164 302 156 466 365 490 S639 468 739 484 S1000 474 1183 362 S1319 224 1480 204"/>
+    <path d="M-40 226 C168 306 154 477 361 496 S639 480 734 491 S991 468 1182 368 S1313 228 1480 216"/>
+    <path d="M-40 231 C171 310 153 487 357 502 S639 492 729 498 S983 463 1180 375 S1307 231 1480 228"/>
+    <path d="M-40 236 C175 314 152 497 354 509 S640 505 724 505 S975 458 1179 382 S1301 235 1480 240"/>
+    <path d="M-40 241 C178 318 150 506 350 515 S640 516 719 511 S967 453 1177 389 S1296 239 1480 252"/>
+    <path d="M-40 247 C181 322 149 516 346 521 S641 528 715 518 S959 448 1176 396 S1290 243 1480 263"/>
+    <path d="M-40 252 C184 327 148 526 343 528 S642 540 710 525 S952 444 1175 403 S1285 247 1480 275"/>
+    <path d="M-40 258 C187 331 147 536 339 534 S642 551 706 532 S945 440 1173 410 S1279 252 1480 287"/>
+    <path d="M-40 264 C190 336 146 545 336 541 S643 562 702 539 S938 437 1172 417 S1274 256 1480 299"/>
+    <path d="M-40 270 C193 341 145 555 333 547 S644 573 698 545 S932 434 1172 424 S1270 261 1480 310"/>
+    <path d="M-40 277 C195 347 145 564 331 554 S645 583 695 552 S927 432 1171 431 S1265 266 1480 322"/>
+    <path d="M-40 284 C198 352 144 573 328 561 S646 594 691 559 S921 430 1170 438 S1261 271 1480 334"/>
+    <path d="M-40 291 C200 358 144 583 326 568 S647 604 688 566 S917 428 1170 446 S1257 277 1480 345"/>
+    <path d="M-40 299 C202 364 144 592 324 574 S648 613 686 572 S912 427 1169 453 S1253 282 1480 356"/>
+    <path d="M-40 307 C203 371 144 600 322 581 S649 622 683 579 S909 427 1169 461 S1249 288 1480 368"/>
+    <path d="M-40 315 C205 378 144 609 321 588 S650 631 681 586 S906 427 1169 468 S1246 294 1480 379"/>
+    <path d="M-40 323 C206 385 145 618 319 595 S651 640 679 592 S903 428 1169 476 S1243 301 1480 390"/>
+    <path d="M-40 332 C207 392 145 626 318 603 S653 648 678 599 S901 429 1170 484 S1240 307 1480 402"/>
+    <path d="M-40 341 C208 400 146 635 317 610 S654 656 677 606 S900 431 1170 492 S1238 314 1480 413"/>
+    <path d="M-40 351 C209 408 147 643 317 617 S656 663 676 612 S899 434 1171 500 S1236 322 1480 424"/>
+    <path d="M-40 361 C209 417 148 651 317 625 S658 671 676 619 S899 437 1172 508 S1234 329 1480 435"/>
+    <path d="M-40 372 C209 425 149 659 317 632 S660 677 676 626 S899 441 1173 517 S1233 337 1480 446"/>
+    <path d="M-40 382 C209 435 151 667 317 640 S661 684 676 632 S900 446 1174 525 S1231 345 1480 456"/>
+    <path d="M-40 394 C208 444 152 675 318 648 S663 690 677 639 S902 451 1176 534 S1231 354 1480 467"/>
+    <path d="M-40 405 C208 454 154 682 319 655 S666 695 678 646 S904 457 1177 542 S1230 362 1480 478"/>
+    <path d="M-40 417 C207 464 156 689 320 663 S668 700 679 652 S907 464 1179 551 S1230 371 1480 488"/>
+    <path d="M-40 430 C206 475 159 697 321 671 S670 705 681 659 S910 471 1181 560 S1230 380 1480 499"/>
+    <path d="M-40 442 C204 486 161 704 323 679 S672 710 683 665 S914 479 1183 569 S1230 390 1480 509"/>
+    <path d="M-40 455 C203 497 164 711 325 687 S675 714 686 672 S919 487 1185 578 S1231 400 1480 520"/>
+    <path d="M-40 469 C201 508 166 718 327 695 S677 717 689 678 S924 496 1188 587 S1232 410 1480 530"/>
+    <path d="M-40 483 C199 520 169 724 330 704 S680 721 692 685 S930 506 1190 597 S1233 420 1480 540"/>
+    <path d="M-40 497 C197 532 172 731 333 712 S683 724 695 691 S936 516 1193 606 S1235 431 1480 551"/>
+    <path d="M-40 511 C194 545 176 737 336 721 S686 727 699 698 S943 526 1196 615 S1237 442 1480 561"/>
+    <path d="M-40 526 C192 558 179 744 339 729 S688 729 703 704 S950 538 1199 625 S1239 453 1480 571"/>
+    <path d="M-40 541 C189 571 183 750 342 738 S691 731 707 711 S958 549 1202 635 S1241 464 1480 581"/>
+    <path d="M-40 556 C186 584 186 756 346 746 S694 733 711 717 S966 562 1206 644 S1244 475 1480 591"/>
+    <path d="M-40 572 C183 597 190 762 350 755 S697 735 716 724 S975 574 1209 654 S1246 487 1480 601"/>
+    <path d="M-40 588 C180 611 194 768 354 764 S701 736 721 730 S984 587 1213 664 S1249 499 1480 611"/>
+    <path d="M-40 604 C176 625 198 774 358 772 S704 737 726 737 S993 601 1217 674 S1253 511 1480 621"/>
+    <path d="M-40 620 C173 639 202 780 362 781 S707 738 732 743 S1003 614 1220 684 S1256 523 1480 630"/>
+    <path d="M-40 637 C169 653 207 785 367 790 S710 739 737 750 S1013 628 1224 694 S1259 535 1480 640"/>
+    <path d="M-40 653 C165 668 211 791 371 799 S714 739 743 756 S1023 643 1228 704 S1263 548 1480 650"/>
+    <path d="M-40 670 C161 682 215 797 376 808 S717 740 749 763 S1034 657 1232 714 S1267 560 1480 660"/>
+    <path d="M-40 687 C157 697 220 802 381 817 S720 740 755 769 S1044 672 1236 724 S1270 573 1480 669"/>
+    <path d="M-40 704 C153 712 224 808 385 826 S724 741 761 776 S1055 687 1240 734 S1274 586 1480 679"/>
+    <path d="M-40 721 C149 726 229 813 390 835 S727 741 767 782 S1066 702 1245 745 S1278 598 1480 689"/>
+    <path d="M-40 738 C145 741 233 819 395 844 S731 741 773 789 S1077 717 1249 755 S1282 611 1480 698"/>
+    <path d="M-40 755 C141 756 238 824 400 853 S734 741 779 795 S1088 732 1253 765 S1286 624 1480 708"/>
+    </g>
+    <use href="#surface" stroke="url(#wash)" stroke-width=".78"/>
+    <use href="#surface" stroke="#080808" stroke-width="1.25" stroke-linecap="round" stroke-dasharray=".02 7.2" transform="translate(0 -9)"/>
+    <use href="#surface" stroke="#0e0e0e" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".02 5" transform="translate(0 41) scale(1 .935)"/>
+  </svg>
 </div>
+<header class="wrap">
+  <div class="brand">Open Weight Harness</div>
+  <nav aria-label="On this desk">
+    <a href="#example">Example</a>
+    <a href="#terminal">Terminal</a>
+    <a href="Data/FORMAT.md">File format ↗</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1>What did the<br>weight edit change?</h1>
+    <p class="deck">Compare predictions before and after an edit. See which answers improved and which ones you lost.</p>
+    <div class="actions">
+      <a class="button" href="Compare-edits.html">Compare edits
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="button" href="Inspect-scores.html">Inspect scores</a>
+    </div>
+  </section>
+  <section id="example" class="example" aria-labelledby="example-title">
+    <div class="line">
+      <div><h2 id="example-title">Two fixes, one trade-off</h2>
+        <p class="small">Synthetic example · Fix both targets and keep the protected answer.</p>
+      </div>
+      <div class="choices" role="radiogroup" aria-label="Compare with the original">
+        <input type="radio" name="edit" id="left"><label for="left">Left</label>
+        <input type="radio" name="edit" id="right"><label for="right">Right</label>
+        <input type="radio" name="edit" id="both" checked><label for="both">Both</label>
+      </div>
+    </div>
+    <div class="chart">
+      <div class="row headers">
+        <div class="key"><span>Before</span><span class="after">After</span></div>
+        <div class="ticks" aria-hidden="true"><span>−3</span><span>−2</span><span>−1</span><span>Tie</span><span>+1</span><span>+2</span><span>+3</span></div>
+        <span>Margin</span><span>Result</span>
+      </div>
+        <div class="row" data-edit="left">
+          <strong>Target 1</strong><span class="track" aria-hidden="true"><b class="t1"></b></span>
+          <span class="value">−1 → +2</span><em>Fixed</em>
+        </div>
+        <div class="row" data-edit="right">
+          <strong>Target 1</strong><span class="track" aria-hidden="true"><b class="t1 still"></b></span>
+          <span class="value">−1 → −1</span><em>Missed</em>
+        </div>
+        <div class="row" data-edit="both">
+          <strong>Target 1</strong><span class="track" aria-hidden="true"><b class="t1"></b></span>
+          <span class="value">−1 → +2</span><em>Fixed</em>
+        </div>
+        <div class="row" data-edit="left">
+          <strong>Target 2</strong><span class="track" aria-hidden="true"><b class="t2 still"></b></span>
+          <span class="value">−3 → −3</span><em>Missed</em>
+        </div>
+        <div class="row" data-edit="right">
+          <strong>Target 2</strong><span class="track" aria-hidden="true"><b class="t2"></b></span>
+          <span class="value">−3 → +2</span><em>Fixed</em>
+        </div>
+        <div class="row" data-edit="both">
+          <strong>Target 2</strong><span class="track" aria-hidden="true"><b class="t2"></b></span>
+          <span class="value">−3 → +2</span><em>Fixed</em>
+        </div>
+        <div class="row" data-edit="left">
+          <strong>Protected</strong><span class="track" aria-hidden="true"><b class="p"></b></span>
+          <span class="value">+2 → +3</span><em>Kept</em>
+        </div>
+        <div class="row" data-edit="right">
+          <strong>Protected</strong><span class="track" aria-hidden="true"><b class="p still"></b></span>
+          <span class="value">+2 → +2</span><em>Kept</em>
+        </div>
+        <div class="row" data-edit="both">
+          <strong>Protected</strong><span class="track" aria-hidden="true"><b class="p back"></b></span>
+          <span class="value">+2 → 0</span><em class="lost">Lost</em>
+        </div>
+    </div>
+    <div class="note">
+      <div aria-live="polite" aria-atomic="true">
+        <p data-edit="both"><strong>Both targets fixed.</strong> The protected answer loses its lead and ties.</p>
+        <p data-edit="left"><strong>One target fixed.</strong> Target 2 still misses. The protected answer keeps its lead.</p>
+        <p data-edit="right"><strong>One target fixed.</strong> Target 1 still misses. The protected answer keeps its lead.</p>
+      </div>
+      <a href="Compare-edits.html">Compare all three →</a>
+    </div>
+  </section>
+  <p class="about small">Margin is the correct score minus the best alternative. Only a positive margin counts.</p>
 <div class="tools">
 <section><div class="kicker">One available label</div>
 <h2><a href="Inspect-scores.html">Find a possible regression ↗</a></h2>
@@ -91,6 +342,6 @@ owh-panel rebuilt.json --details</pre>
 <p>Keep all cases sharing a checkpoint in one job. Only use separate jobs when you can choose separately for each. Keep failed attempts and unresolved outcomes in your records.</p>
 </details>
 </main>
-<footer><strong>Keep your data local.</strong> Use anonymous case IDs and trusted files. The browser tools work without a network connection. The optional JSON export includes case IDs. Clear the page when finished.
+<footer class="wrap"><strong>Keep your data local.</strong> Use anonymous case IDs and trusted files. The browser tools work without a network connection. The optional JSON export includes case IDs. Clear the page when finished.
 <p>Results describe the scores you supplied. They cannot verify their source, prove that an edit is safe or establish that training records have been erased.</p></footer>
 </body></html>

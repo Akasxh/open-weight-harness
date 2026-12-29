@@ -2,7 +2,7 @@
 
 [Open Weight Harness setup](../../README.md) · [Task catalog](../README.md)
 
-Start in a writable directory with Open Weight Harness installed. Choose a fresh output name.
+To explore a recorded run, download the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip), unzip them and open **Start.html**. Choose **Replay trial 1**. The download contains the public scripted examples and their viewer. For a new run with independent host verification, start in a writable directory with Open Weight Harness installed and choose a fresh output name.
 
 ```sh
 owh example first-edit --watch
@@ -14,11 +14,11 @@ This scripted callback edits a real 2 × 2 classifier using four public rows. Ev
 
 ## Follow a failed proposal
 
-1. In **Follow the editing decisions**, select **Trial 1 misses the gate**. The target is fixed. Protected accuracy stays at two out of three, yet `row-002` is lost while `row-003` is fixed. Select either row to trace it across trials.
+1. In **Follow the editing decisions**, select **Trial 1 misses the gate**. The target is fixed. Protected accuracy stays at two out of three, yet `row-002` is lost while `row-003` is fixed. Click the striped band or the protected **Lost** count. Select `row-002` to trace it across trials.
 2. In **Edit a classifier head**, inspect **Try sparse replacements**. The first change sets feature 0, class 1 to 2. The host restores the parent immediately after scoring. **Discard the pending trial** then records the explicit rollback before a second try.
 3. The callback reads which row was lost. The target needs a value above 1, and the lost row reaches a tie at 1.5. The callback picks their midpoint, **1.25**, against the original head. The second trial gains the target without losing a protected answer. Save requires an explicit callback request, host approval, replay and reversal checks.
 
-Select **Pin** to follow one stream. Once the terminal prints the decision, press **Ctrl-C** to close the foreground viewer. The report and both streams remain on disk.
+In the live dashboard, select **Pin** to follow one stream. Once the terminal prints the decision, press **Ctrl-C** to close the foreground viewer. The report and both streams remain on disk.
 
 ## Verify the result
 

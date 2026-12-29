@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "open-weight-harness"
-version = "1.0.1"
+version = "1.1.0"
 description = "Local weight-space programming for AI agents with reversible edits, live visualization and verification"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -21,7 +21,7 @@ dependencies = ["numpy>=2,<3", "safetensors>=0.5,<1"]
 
 [project.urls]
 Homepage = "https://github.com/Akasxh/open-weight-harness"
-Documentation = "https://github.com/Akasxh/open-weight-harness/blob/v1.0.1/studio/README.md"
+Documentation = "https://github.com/Akasxh/open-weight-harness/blob/v1.1.0/studio/README.md"
 Issues = "https://github.com/Akasxh/open-weight-harness/issues"
 
 [project.optional-dependencies]

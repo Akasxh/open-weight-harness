@@ -104,15 +104,13 @@ _PAGE = """<!doctype html>
 </head>
 <body>
 <header><div class="wrap row">
-  <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
-    <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Open Weight Harness</span>
+  <span class="brand">Open Weight Harness</span>
   <span class="tag">Offline replay</span>
 </div></header>
 <main class="wrap">
   <noscript>Enable JavaScript to explore the recorded measurements.</noscript>
   <div class="intro">
-    <div id="scope" class="kicker"></div>
+    <div id="scope"></div>
     <h1 id="headline">Did the forecast hold up?</h1>
     <p id="summary"></p>
     <p>A pass requires at least two net target gains, every previous target hit retained and all five protected winners unchanged.</p>
@@ -156,7 +154,8 @@ _PAGE = """<!doctype html>
         <div id="margins"></div>
       </div>
       <p class="hint" id="key">T rows track the requested token. P rows track their original winner. Positive margins favor that token.
-        Select a row for exact values.</p>
+        An outlined number marks a gain and a solid one marks a loss against the original.
+        At zero, ✓ marks a hit and × a miss. Select a row for exact values.</p>
       <div id="detail" aria-live="polite"></div>
       <div class="row small"><h3>Weight change</h3><span class="hint">Penultimate MLP</span></div>
       <div id="change"></div>
@@ -186,67 +185,60 @@ _PAGE = """<!doctype html>
 
 _STYLE = """
 :root {
-  color-scheme:light;--paper:#fffefa;--page:#f5f6f1;--ink:#1a302d;--muted:#51635e;--rule:#d7dfd9;
-  --teal:#006b5d;--wash:#dcefe7;--loss:#a33729;--alert:#fff0e9;--blue:#265780;--sky:#e0eef8;
-  --purple:#654592;--lilac:#ede7fa;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  background:var(--page);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums
+  color-scheme:light;--paper:#fff;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--rule:#dedede;--wash:#f5f5f5;
+  --sans:Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font:15px/1.48 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  background:var(--paper);color:var(--text);-webkit-font-smoothing:antialiased
 }
 * {box-sizing:border-box}
 body,h1,h2,h3,p {margin:0}
-h1,h2,h3,.brand,summary,strong {font-weight:650;line-height:1.16}
-h1 {text-wrap:balance;font-size:clamp(27px,3.4vw,39px);letter-spacing:-.045em}
-h2 {font-size:22px;letter-spacing:-.035em}
-h3 {font-size:17px;letter-spacing:-.02em}
+h1,h2,h3,.brand,summary,strong {font-weight:550;line-height:1.16}
+h1 {font:500 clamp(30px,3.45vw,46px)/1.09 var(--sans);letter-spacing:-.04em;text-wrap:balance;color:var(--ink)}
+h2 {font-size:23px;letter-spacing:-.035em}
+h3 {font-size:18px;letter-spacing:-.02em}
 p,small,.muted,.hint,.usage,footer {color:var(--muted)}
 p {font-size:14px;margin-top:6px;max-width:85ch}
 .muted,.hint,.usage,small,footer {font-size:13px}
 .hint {max-width:none}
-a,summary {color:var(--teal);font-weight:600;font-size:14px;text-underline-offset:3px}
+a,summary {color:var(--ink);font-weight:600;font-size:14px;text-underline-offset:3px}
 button,input,select,summary {cursor:pointer}
-button,select {touch-action:manipulation;color:inherit;background:var(--paper);border:1px solid #c6d3ca;border-radius:6px;
-  font:600 14px/1.25 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:34px;padding:5px 11px}
-button:hover:enabled,select:hover {border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+button,select {touch-action:manipulation;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:999px;
+  font:500 14px/1.25 var(--sans);font-variant-numeric:tabular-nums;min-height:36px;padding:6px 13px}
+button:hover:enabled,select:hover {border-color:var(--ink)}
 button:disabled {opacity:.4;cursor:default}
-:focus-visible {outline:3px solid var(--teal);outline-offset:2px}
-.wrap {width:min(1160px,93%);margin:auto}
+:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+.wrap {width:min(1240px,92%);margin:auto}
 header {background:var(--paper);border-bottom:1px solid var(--rule)}
 .row,.brand {display:flex;align-items:center;gap:10px}
 .row {justify-content:space-between;flex-wrap:wrap}
-header .row {min-height:60px;gap:22px}
-.brand {margin-right:auto;letter-spacing:-.035em;font-size:19px}
-.brand svg {color:var(--teal)}
-.intro {padding:22px 0 16px}
-
-
-:root {--sand:#fff0dd;--amber:#8b4710;--neutral:#e8ece7;--forecast:#4264af}
-.tag {font-size:13px;font-weight:550;color:var(--muted)}
-.kicker {font-size:11px;text-transform:uppercase;color:var(--teal);font-weight:650;letter-spacing:.13em;margin-bottom:6px}
+header .row {min-height:64px;gap:12px}
+.brand {font-size:19px;font-weight:550;letter-spacing:-.04em;color:var(--ink)}
+.intro {padding:30px 0 23px}
+.tag,#scope {font-size:13px;font-weight:500;color:var(--muted)}
+#scope {margin-bottom:7px}
 .intro p {max-width:none;margin-top:4px}
 #summary {font-size:16px;color:var(--ink)}
-.held {--fill:var(--wash);--tone:#005848}
-.false {--fill:var(--alert);--tone:#912f20}
-.missed {--fill:var(--lilac);--tone:#523480}
-.neither {--fill:var(--neutral);--tone:#4b5b55}
-#kinds {display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#kinds button,.cell,#note {color:var(--tone);background:var(--fill)}
-#kinds button {display:flex;align-items:center;text-align:left;border-color:transparent;gap:12px;
-  padding:12px 16px;min-height:76px;border-radius:10px}
-#kinds button:disabled {opacity:.72}
-#kinds button b {font-size:32px;letter-spacing:-.045em}
-#kinds button small {display:block;font-size:12px;font-weight:500;color:inherit;margin-top:3px}
-#kinds button[aria-pressed=true],.cell[aria-pressed=true] {border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#kinds {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#kinds button {display:flex;align-items:center;text-align:left;gap:12px;padding:12px 16px;min-height:72px;border-radius:6px}
+#kinds button:disabled {opacity:.65}
+#kinds button b {font-size:32px;font-weight:500;letter-spacing:-.04em}
+#kinds button small {display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
+#kinds button[aria-pressed=true],#matrix .cell[aria-pressed=true] {border-color:var(--ink);background:var(--ink);color:var(--paper)}
+#kinds button[aria-pressed=true] small {color:var(--paper)}
 .columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:25px;align-items:start;margin:22px 0}
 #overview,#inspect {scroll-margin-top:10px}
 #overview {padding-top:6px}
 #total {font-size:13px;color:var(--muted)}
 #matrix {margin:13px 0}
 .job {display:grid;grid-template-columns:32px repeat(6,minmax(0,1fr));gap:4px;margin-bottom:4px;text-align:center;
-  align-items:center;color:var(--muted);font:550 12px/1.2 var(--mono)}
+  align-items:center;color:var(--muted);font:500 13px/1.2 var(--sans)}
 .job>span {padding:4px 0}
-.job.active>span {color:var(--teal);font-weight:750}
-.cell {font:600 12px/1 var(--mono);padding:3px 0;min-width:0;min-height:36px;border-color:transparent}
-.cell .symbol {font:650 12px/1 system-ui,sans-serif;margin-right:3px}
+.job.active>span {color:var(--ink);font-weight:600}
+.cell {font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;padding:3px 0;min-width:0;min-height:36px;border-radius:3px}
+.cell .symbol {font:600 13px/1 var(--sans);margin-right:4px}
+.cell.false {background:var(--wash);border-color:var(--muted)}
+.cell.missed {border:1px dashed var(--muted)}
+.cell.neither {background:var(--wash);color:var(--muted);border-color:transparent}
 .job .cell:nth-child(4),.job .cell:nth-child(6) {margin-left:3px}
 details {margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
 details p {margin-top:10px}
@@ -255,43 +247,45 @@ td,th {text-align:center;padding:5px}
 td:first-child,th:first-child {text-align:left;padding-left:0}
 thead th {font-weight:550;color:var(--muted)}
 tbody tr {border-top:1px solid var(--rule)}
-.paper {background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:18px 20px}
+.paper {background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
 .nav {gap:4px}
-.nav button {font:22px/1 system-ui;width:33px;padding:1px 2px 4px}
+.nav button {font:22px/1 var(--sans);width:36px;padding:1px 2px 4px}
 .nav select {padding-inline:6px;max-width:114px}
 #choices {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:13px 0}
-#choices button {font:550 13px/1 var(--mono);padding:5px 2px}
-#choices button[aria-pressed=true] {background:var(--teal);color:white;border-color:var(--teal)}
+#choices button {font:500 14px/1 var(--sans);padding:5px 2px}
+#choices button[aria-pressed=true] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 #choices button:nth-child(3),#choices button:nth-child(5) {margin-left:4px}
-#note {padding:11px 13px;border-radius:8px}
+#note {padding:11px 13px;border-left:3px solid var(--ink);background:var(--wash)}
 #note p span {display:block}
 #note p {margin-top:4px;font-size:13px;color:inherit;max-width:none}
 .small {margin:16px 0 8px}
 .line {display:grid;width:100%;grid-template-columns:33px minmax(70px,1fr) repeat(3,minmax(64px,76px));
-  gap:5px;align-items:center;font:550 13px/1.2 var(--mono);text-align:center}
-.legend {font:550 12px/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--muted);padding-bottom:6px}
+  gap:5px;align-items:center;font:500 14px/1.2 var(--sans);font-variant-numeric:tabular-nums;text-align:center}
+.legend {font:550 12px/1.3 var(--sans);color:var(--muted);padding-bottom:6px}
 .legend>span {display:flex;align-items:center;justify-content:center;gap:5px}
-.legend .axis {justify-content:space-between;font:500 11px/1.25 var(--mono)}
+.legend .axis {justify-content:space-between;white-space:nowrap;font:500 12px/1.25 var(--sans);font-variant-numeric:tabular-nums}
 .legend i,.track i {display:inline-block;flex:none;pointer-events:none}
-.base {height:16px;width:2px;background:#7d8a85}
-.pred {width:10px;height:10px;background:var(--forecast);transform:rotate(45deg)}
+.base {height:17px;width:2px;background:var(--muted)}
+.pred {width:9px;height:9px;border:1.5px solid var(--ink);background:var(--paper);transform:rotate(45deg)}
 .meas {border-radius:100%;width:10px;height:10px;background:var(--ink);border:1px solid var(--paper)}
-#margins button {border:0;padding:0;min-height:36px;border-radius:0;border-top:1px solid var(--rule)}
-#margins button:nth-child(4) {border-top:2px solid #b6c6bd}
-#margins button[aria-pressed=true] {background:#f0f5ef}
-#margins button[aria-pressed=true]>b {color:var(--teal);text-decoration:underline;text-underline-offset:4px}
-.track {position:relative;align-self:stretch;margin:0 5px;
-  background:linear-gradient(90deg,#fff5f0 0 50%,#f2f8f3 50% 100%)}
-.track:before,.track:after {content:"";position:absolute;background:#d1dcd6}
-.track:before {height:100%;left:50%;width:1px}
-.track:after {height:1px;left:0;right:0;top:50%}
+#margins button {border:0;padding:0;min-height:40px;border-radius:0;border-top:1px solid var(--rule)}
+#margins button:nth-child(4) {border-top:2px solid var(--rule)}
+#margins button[aria-pressed=true] {background:var(--wash);box-shadow:inset 3px 0 var(--ink)}
+#margins button[aria-pressed=true]>b {color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.track {position:relative;align-self:stretch;margin:0 5px}
+.track:before,.track:after {content:"";position:absolute;background:var(--rule)}
+.track:before {height:100%;left:50%;width:1px;background:var(--muted)}
+.track:after {height:1px;left:4%;right:4%;top:50%}
 .track i {position:absolute;z-index:1;top:50%;translate:-50% -50%}
-.track .gap {height:3px;background:#8999ac;translate:0 -50%}
-.val {padding:5px 1px;border-radius:4px;white-space:nowrap}
-.val.fixed {background:var(--wash);color:var(--teal)}
-.val.lost {background:var(--alert);color:var(--loss)}
+/* Stagger marks on separate rows so that even three identical scores remain visible. */
+.track .base {top:20%;height:10px}
+.track .meas {top:80%}
+.track .gap {height:2px;background:var(--muted);translate:0 -50%}
+.val {padding:4px 1px;border-radius:3px;white-space:nowrap}
+.val.fixed {box-shadow:inset 0 0 0 1px var(--muted)}
+.val.lost {background:var(--ink);color:var(--paper)}
 #key {max-width:none}
-#detail {font-size:13px;padding:9px 11px;margin-top:7px;background:#f1f3ed;border-radius:6px;overflow-wrap:anywhere}
+#detail {font-size:13px;padding:9px 11px;margin-top:7px;background:var(--wash);border-radius:4px;overflow-wrap:anywhere}
 #detail p {font-size:13px;margin:3px 0 0;max-width:none}
 #change {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #change div {padding-left:9px;border-left:2px solid var(--rule);overflow-wrap:anywhere}
@@ -322,27 +316,29 @@ footer {padding:15px 0 26px;border-top:1px solid var(--rule)}
 @media(max-width:570px) {
   .wrap {width:95%}
   header .row {min-height:52px;gap:6px}
-  .brand {font-size:16px;gap:6px}
-  .brand svg {width:21px}
+  .brand {font-size:16px}
   .tag {font-size:12px}
   .intro {padding:16px 0}
   #summary {font-size:14px}
   h1 {font-size:28px}
   h2 {font-size:20px}
   h3 {font-size:16px}
-  .kicker {font-size:10px;letter-spacing:.09em}
   #kinds button {font-size:13px;gap:8px;padding:7px 9px}
   #kinds button b {font-size:25px}
   #kinds button small {font-size:11px}
   .columns {margin:15px 0}
   .job {grid-template-columns:24px repeat(6,minmax(0,1fr));gap:3px}
   .cell,.job {font-size:11px}
-  .cell .symbol {font-size:10px}
+  .cell .symbol {font-size:12px;display:block;margin:0 0 3px}
   .paper {padding:12px 10px}
-  .line {grid-template-columns:24px minmax(50px,1fr) repeat(3,57px);gap:2px;font-size:11px}
+  .line {grid-template-columns:34px repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:2px;font-size:13px}
+  .line .track,.line .axis {grid-column:1/-1;grid-row:2;height:36px;margin:0 6px}
+  .line .axis {height:18px}
+  #margins button {padding-top:5px}
+  #margins button b {align-self:start;padding-top:4px}
   .legend>span {gap:2px}
   .pred,.meas {width:8px;height:8px}
-  .legend .axis {font-size:10px;gap:1px}
+  .legend .axis {font-size:12px;gap:1px}
   #change strong {font-size:14px}
   #change div {padding-left:6px}
   #note {padding:10px 9px}
@@ -351,15 +347,13 @@ footer {padding:15px 0 26px;border-top:1px solid var(--rule)}
   .nav {gap:3px}
 }
 @media(max-width:370px) {
-  .brand svg {display:none}
   #kinds button {font-size:12px;gap:6px}
   .nav button {width:27px}
   .nav select {font-size:13px}
   .job {gap:2px}
-  .cell {font-size:10px}
+  .cell {font-size:11px}
   .job .cell:nth-child(4),.job .cell:nth-child(6) {margin-left:0}
-  .line {font-size:10px;grid-template-columns:20px minmax(48px,1fr) repeat(3,53px)}
-  .legend .axis {font-size:9px}
+  .line {font-size:12px}
   #recipes table {font-size:12px}
   #change strong {font-size:13px}
 }
@@ -393,6 +387,7 @@ function short(x){
   const s=x.toExponential(1).replace('e+','e');
   return s.length>8?x.toExponential(0):s;
 }
+const signed=x=>(x>0?'+':'')+short(x);
 const norm=x=>x===null?'Unavailable':x>=1e307?String(x):String(+x.toPrecision(4));
 let index=all.findIndex(c=>c.kind==='false'||c.kind==='missed');
 if(index<0)index=Math.max(0,all.findIndex(c=>c.kind==='held'));
@@ -436,7 +431,7 @@ function overview(){
     job.candidates.forEach((c,j)=>{
       const [symbol,status]=kinds[c.kind];
       const b=el('button','cell '+c.kind);
-      b.append(el('span','symbol',symbol),c.predicted.gain+'→'+c.actual.gain);
+      b.append(el('span','symbol',symbol),net(c.predicted.gain)+'→'+net(c.actual.gain));
       b.dataset.index=6*i+j;
       b.title=jobName(i)+' · '+names[j]+' · '+status+'. Net target gain '+c.predicted.gain+' → '+
         c.actual.gain+'. Protected flips '+c.predicted.flips+' → '+c.actual.flips+'.';
@@ -499,17 +494,17 @@ function select(n,focus=false){
 function chart(job,c){
   const series=[job.baseline,c.predicted,c.actual];
   const scale=Math.max(...[...job.baseline.margins,...job.candidates.flatMap(v=>
-    [...v.predicted.margins,...v.actual.margins])].map(Math.abs))||1;
-  const label=short(scale).length<=5?short(scale):'';
-  $('bounds').title='Scale −'+scale+' to +'+scale;
-  $('bounds').replaceChildren(el('span','','−'+label),el('span','','0'),el('span','','+'+label));
+    [...v.predicted.margins,...v.actual.margins])].map(Math.abs));
+  const label=short(scale);
+  $('bounds').title=scale?'Scale −'+scale+' to +'+scale:'All margins are zero';
+  $('bounds').replaceChildren(el('span','',scale?'−'+label:''),el('span','','0'),el('span','',scale?'+'+label:''));
   $('margins').replaceChildren();
   for(let i=0;i<8;i++){
     const item=el('button','line');
     item.dataset.row=i;
     const track=el('span','track');
     track.setAttribute('aria-hidden','true');
-    const x=series.map(s=>50+46*(s.margins[i]/scale));
+    const x=series.map(s=>scale?50+46*(s.margins[i]/scale):50);
     const mark=(cls,left)=>{
       const m=el('i',cls);
       m.style.left=left+'%';
@@ -522,7 +517,7 @@ function chart(job,c){
     const full=series.map((s,k)=>{
       const m=s.margins[i], hit=s.hits[i];
       const changed=hit!==job.baseline.hits[i];
-      const val=el('span','val'+(changed?(hit?' fixed':' lost'):''),m===0?(hit?'0✓':'0×'):short(m));
+      const val=el('span','val'+(changed?(hit?' fixed':' lost'):''),m===0?(hit?'0✓':'0×'):signed(m));
       item.append(val);
       return ['Original','Forecast','Edited'][k]+' '+m+' ('+(hit?'hit':'miss')+')';
     });
@@ -537,7 +532,7 @@ function chart(job,c){
     const [orig,pred,actual]=series.map(s=>s.hits[i]);
     const status=orig?(actual?'Kept':'Lost'):actual?'Gained':'Still missed';
     const verdict=pred===actual?'Forecast agreed':'Forecast disagreed';
-    const exact=series.map(s=>String(s.margins[i]));
+    const exact=series.map(s=>net(s.margins[i]));
     $('detail').replaceChildren(el('strong','',rowName(i)+' · '+status+' · '+verdict),
       el('p','','Original '+exact[0]+' · Forecast '+exact[1]+' · Edited '+exact[2]+'.'+
         (series.some(s=>s.margins[i]===0)?' Zero is a tie. ✓ hit, × miss.':'')));

@@ -168,9 +168,7 @@ _PAGE = """<!doctype html>
 </head>
 <body>
 <header><div class="wrap row">
-  <span class="brand"><svg width="27" height="27" viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
-    <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/><path opacity=".42" d="M11 18h7v11h-7z"/>
-  </svg>Open Weight Harness</span>
+  <span class="brand">Open Weight Harness</span>
   <a id="link">Link to this view</a>
 </div></header>
 <main class="wrap">
@@ -213,7 +211,7 @@ _PAGE = """<!doctype html>
     <div class="columns features">
       <div>
         <div id="matrix" class="scroll" tabindex="0" role="region" aria-label="Feature differences"></div>
-        <p class="hint">Each column shades larger absolute differences more strongly on its own scale.
+        <p class="hint">Darker cells show larger absolute differences within each column. A dash means the statistic does not apply.
           The slope column shows the signed difference with the largest magnitude across classes.</p>
       </div>
       <section class="paper" aria-label="Selected feature values">
@@ -248,10 +246,10 @@ _PAGE = """<!doctype html>
     <div class="columns plots">
       <section aria-label="Strict margins for the filtered probes">
         <svg id="chart" role="img" aria-labelledby="chart-description" viewBox="0 0 480 300"></svg>
-        <div class="legend"><span>Kept class</span><span>Gain</span><span>Loss</span><span>Other flip</span></div>
-        <p class="hint" id="chart-description">Each dot is one probe. The horizontal axis is the fresh true-class gap.
+        <div class="legend"><span>Kept class and status</span><span>Gain</span><span>Loss</span><span>Other flip</span></div>
+        <p class="hint" id="chart-description">Each symbol represents a probe. A ring marks the selection. The horizontal axis is the fresh true-class gap.
           The vertical axis is the selected gap. Above zero means strictly correct. The diagonal marks equal gaps.
-          Use the ID list to separate overlapping dots.</p>
+          Use the ID list to separate overlapping probes.</p>
       </section>
       <section class="paper" aria-label="Selected probe">
         <div class="row"><h3 id="row-id"></h3><span id="outcome"></span></div>
@@ -302,107 +300,114 @@ _PAGE = """<!doctype html>
 
 _STYLE = """
 :root {
-  color-scheme:light;--paper:#fffefa;--page:#f4f5ef;--ink:#172e30;--muted:#4c6161;--rule:#cdd8d3;
-  --teal:#00695e;--wash:#d7eee4;--loss:#983423;--alert:#ffe7df;--blue:#294e81;--sky:#e2edf9;
+  color-scheme:light;--paper:#fff;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--rule:#dedede;--wash:#f5f5f5;
+  --sans:Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  font:15px/1.46 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere;
-  background:var(--page);color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased
+  font:15px/1.48 var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  background:var(--paper);color:var(--text);-webkit-font-smoothing:antialiased
 }
 * {box-sizing:border-box}
 body,h1,h2,h3,h4,p {margin:0}
-h2,h3,h4,strong,summary,.brand {font-weight:650;line-height:1.19}
-h1 {font:600 clamp(30px,3.9vw,45px)/1.1 Charter,"Iowan Old Style",Georgia,serif;letter-spacing:-.035em;
-  text-wrap:balance}
+h2,h3,h4,strong,summary,.brand {font-weight:550;line-height:1.19}
+h1 {font:500 clamp(30px,3.45vw,46px)/1.09 var(--sans);letter-spacing:-.04em;text-wrap:balance;color:var(--ink)}
 h2 {font-size:23px;letter-spacing:-.035em}
 h3 {font-size:18px;letter-spacing:-.025em}
 h4 {font-size:14px;margin-top:15px}
 p,.hint,footer,label,#size,#feature-number {color:var(--muted)}
 p {font-size:14px;margin-top:6px;max-width:93ch}
 .hint,footer,label,#size,#feature-number {font-size:13px}
-.wrap {width:min(1160px,94%);margin:auto}
+.wrap {width:min(1240px,92%);margin:auto}
 header {background:var(--paper);border-bottom:1px solid var(--rule)}
 .row,.brand,.nav,#filters {display:flex;align-items:center;gap:9px}
 .row {justify-content:space-between;flex-wrap:wrap}
-header .row {min-height:54px}
-.brand {font-size:19px;letter-spacing:-.035em}
-.brand svg,summary,a,.text {color:var(--teal)}
+header .row {min-height:64px;gap:12px}
+.brand {font-size:19px;font-weight:550;letter-spacing:-.04em;color:var(--ink)}
+summary,a,.text {color:var(--ink)}
 button,select,summary,a {cursor:pointer;touch-action:manipulation}
-button,select {background:var(--paper);border:1px solid #b5c5bc;border-radius:6px;
-  color:inherit;font:600 14px/1.25 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:35px;padding:5px 10px}
+button,select {background:var(--paper);border:1px solid var(--rule);border-radius:999px;
+  color:inherit;font:500 14px/1.25 var(--sans);font-variant-numeric:tabular-nums;min-height:36px;padding:6px 13px}
 select {max-width:100%;min-width:0}
-a,summary,.text {font-size:14px;font-weight:600;text-underline-offset:3px}
+a,summary,.text {font-size:14px;font-weight:500;text-underline-offset:3px}
 .text {background:none;border-color:transparent;text-decoration:underline;padding:2px}
-button:hover:enabled,select:hover {border-color:var(--teal)}
+button:hover:enabled,select:hover {border-color:var(--ink)}
 button:disabled {opacity:.55;cursor:default}
-:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
 [tabindex] {scroll-margin-top:12px}
 .nav {gap:5px;max-width:100%;min-width:0}
 .nav button {font-size:21px;line-height:1;width:35px;flex:none;padding:0 0 3px}
 .nav select {max-width:min(420px,56vw)}
-.intro {padding:18px 0}
-.intro p {font-size:16px;max-width:none}
+.intro {padding:30px 0 23px}
+#link {font-size:13px}
+.intro p {font-size:16px;max-width:92ch}
 #arms,#checks,.columns {display:grid}
-#arms {grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0 7px}
+#arms {grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:16px 0 10px}
 #arms button {padding:9px 6px}
-#arms [aria-pressed=true],#filters [aria-pressed=true] {background:var(--teal);color:white;border-color:var(--teal)}
+#arms [aria-pressed=true],#filters [aria-pressed=true] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .note p {margin:0}
-#count,#outcome,.mark {font-size:13px;font-weight:600;padding:4px 7px;border-radius:4px}
-.good {background:var(--wash);color:#01594e}
-.bad {background:var(--alert);color:var(--loss)}
-.info {background:var(--sky);color:var(--blue)}
-#checks {grid-template-columns:repeat(3,minmax(0,1fr));background:var(--paper);
-  border:1px solid var(--rule);border-radius:10px 10px 0 0;margin-top:13px}
-#checks section {padding:14px 17px 9px}
+#count,#outcome,.mark {font-size:13px;font-weight:500}
+#count,#outcome {padding:4px 9px;border-radius:4px;color:var(--text);background:var(--wash)}
+#count.bad,#outcome.bad {color:var(--paper);background:var(--ink)}
+#checks {grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);margin-top:16px}
+#checks section {padding:18px 22px 13px}
+#checks section:first-child {padding-left:0}
+#checks section:last-child {padding-right:0}
 #checks section+section {border-left:1px solid var(--rule)}
-#checks h2 {font-size:18px}
-#checks .readout {margin-top:9px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-#checks strong {font-size:24px;letter-spacing:-.035em}
-#checks .text {min-height:30px;font-size:13px;text-align:left}
+#checks h2 {font-size:16px;letter-spacing:-.02em}
+#checks .readout {margin-top:6px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#checks strong {font-size:29px;font-weight:500;letter-spacing:-.04em;color:var(--ink)}
+#checks .text {min-height:30px;padding-left:0;font-size:13px;text-align:left}
 #checks p {font-size:13px}
-#verdict {background:var(--ink);color:white;padding:12px 17px;border-radius:0 0 10px 10px;max-width:none;margin:0}
-.page,footer {margin-top:22px;padding-top:18px;border-top:1px solid #bdccc3}
+#verdict {background:var(--wash);color:var(--ink);font-size:15px;font-weight:500;padding:13px 16px;
+  border-left:3px solid var(--ink);max-width:none;margin:0}
+#desk>.hint {max-width:none;margin-top:9px}
+.page,footer {margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
 .columns {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:13px}
-.paper,dialog {background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:15px 17px}
-.scroll {overflow:auto;max-height:315px;scrollbar-color:#91a7a0 transparent}
+.paper,dialog {background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:15px 17px}
+.scroll {overflow:auto;max-height:315px;scrollbar-color:var(--muted) transparent;scroll-padding-top:56px}
+.scroll button:focus-visible {outline-offset:-2px;border-radius:2px}
 table {width:100%;border-spacing:0;text-align:right;font-size:14px;table-layout:fixed}
 th,td {font-weight:500;padding:6px 4px;vertical-align:middle}
 th:first-child,td:first-child {text-align:left;padding-left:2px;width:27%}
 td:last-child,th:last-child {padding-right:2px}
-thead th {color:var(--muted);position:sticky;top:0;background:var(--page);z-index:1;font-size:13px;font-weight:600}
-.paper thead th {background:var(--paper)}
-tbody tr>* {border-top:1px solid #dce3dd}
+thead th {color:var(--muted);position:sticky;top:0;background:var(--paper);z-index:1;font-size:13px;font-weight:600}
+tbody tr>* {border-top:1px solid var(--rule)}
 tbody th {font-weight:550}
 tbody button {font-size:13px}
-tr.current>* {border-top-color:var(--teal);border-bottom:1px solid var(--teal)}
-tr.current th {background:var(--wash)}
-td.mismatch {color:var(--loss)}
-.numeric {font:13px/1.3 var(--mono);padding:3px 0;border:0;border-radius:3px;min-height:26px;
-  background:none;width:100%;text-align:right;overflow-wrap:anywhere}
+tr.current>* {border-top-color:var(--ink);border-bottom:1px solid var(--ink)}
+tr.current th {background:var(--wash);box-shadow:inset 3px 0 var(--ink);padding-left:8px}
+td.mismatch {color:var(--ink)}
+.numeric {font:14px/1.3 var(--sans);padding:3px 0;border:0;border-radius:3px;min-height:26px;
+  background:none;width:100%;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
 .numeric:hover {text-decoration:underline}
-td.mismatch .numeric {font-weight:650}
-.pick {background:none;border:0;padding:2px 3px;text-align:left;min-height:29px;color:var(--teal);
+td.mismatch .numeric {font-weight:550}
+.pick {background:none;border:0;padding:2px 3px;text-align:left;min-height:29px;color:var(--ink);
   width:100%;text-decoration:underline;text-underline-offset:3px}
 .pick[aria-pressed=true] {color:var(--ink);font-weight:700}
 #matrix {max-height:346px}
-#matrix .numeric {font-size:12px}
-#matrix td {padding:4px}
+#matrix .numeric {font-size:13px;min-height:40px;padding-inline:6px}
+#matrix th:has(.pick) {padding-block:0}
+#matrix .pick {min-height:40px}
+#matrix td {padding:0;color:var(--muted)}
+#matrix td.mismatch {color:var(--ink)}
 #matrix td:nth-child(5) {border-left:1px solid var(--rule)}
-#matrix tr.current td {box-shadow:inset 0 0 0 1px #417870}
+#matrix td.mismatch .numeric {font-weight:600}
 #slopes {max-height:190px}
 #feature-read {margin-top:9px}
 details {margin-top:12px}
 summary {padding:5px 0}
 #filters {flex-wrap:wrap;gap:5px;margin:12px 0}
 #filters button {font-size:13px}
-#chart {display:block;width:100%;max-height:370px;overflow:visible;fill:var(--muted);font:13px system-ui,sans-serif;
-  background:var(--paper);border:1px solid var(--rule);border-radius:10px}
-#chart circle {cursor:pointer}
-#chart circle:hover {stroke:var(--ink);stroke-width:2}
-.legend {display:flex;gap:13px;flex-wrap:wrap;font-size:12px;margin-top:9px}
-.legend span::before {content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:#41658e}
-.legend span:nth-child(2)::before {background:#006751}
-.legend span:nth-child(3)::before {background:#ac3e25}
-.legend span:nth-child(4)::before {background:#7c4390}
+#chart {display:block;width:100%;height:auto;overflow:visible;fill:var(--muted);font:13px var(--sans);
+  background:var(--paper);border:1px solid var(--rule);border-radius:8px}
+#chart .probe {cursor:pointer}
+#chart .probe:hover {stroke:var(--ink);stroke-width:2}
+.legend {display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.legend span {display:flex;align-items:center;gap:6px}
+.legend span::before {content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}
+.legend span:not(:first-child)::before {width:12px;height:11px;border:0;border-radius:0;background:var(--ink)}
+.legend span:nth-child(2)::before {clip-path:polygon(50% 0,100% 100%,0 100%)}
+.legend span:nth-child(3)::before {clip-path:polygon(0 0,100% 0,50% 100%)}
+.legend span:nth-child(4)::before {clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 #row-link {display:inline-block;margin-top:9px;font-size:13px}
 #score-table {margin-top:7px}
 #score-table .truth th {font-weight:700;background:var(--wash)}
@@ -415,15 +420,16 @@ summary {padding:5px 0}
 #source {white-space:pre-wrap}
 footer {padding-bottom:25px}
 dialog {width:min(94%,430px);color:var(--ink)}
-dialog::backdrop {background:#10282888}
+dialog::backdrop {background:#0008}
 code {font:15px/1.45 var(--mono);display:block;margin-top:16px;user-select:all}
 @media(max-width:1060px) {
   .wrap {width:96%}
   .columns {gap:13px}
   #checks section,.paper {padding:12px}
-  .numeric,#matrix .numeric {font-size:12px}
+  .numeric,#matrix .numeric {font-size:13px}
   table,thead th {font-size:13px}
-  th,td,#matrix td {padding-inline:2px}
+  th,td {padding-inline:2px}
+  #matrix .numeric {padding-inline:2px}
 }
 @media(max-width:900px) {
   .wrap {width:94%;max-width:700px}
@@ -441,34 +447,36 @@ code {font:15px/1.45 var(--mono);display:block;margin-top:16px;user-select:all}
 }
 @media(max-width:630px) {
   header .row {min-height:48px}
-  .brand {font-size:16px;gap:5px}
-  .brand svg {width:21px}
+  .brand {font-size:17px}
+  #chart {font-size:17px}
   h2 {font-size:20px}
   .intro {padding:14px 0}
   .intro p {font-size:14px}
   .hint,footer,#size,#count {font-size:12px}
-  .nav select {max-width:67vw}
+  .nav select {max-width:calc(100vw - 120px)}
   #desk>.row:first-child #size {order:3;width:100%}
-  #arms {grid-template-columns:repeat(3,minmax(0,1fr))}
-  #arms button {font-size:12px}
+  #arms {display:flex;flex-wrap:wrap;gap:6px}
+  #arms button {flex:1 1 28%;padding:7px 3px;font-size:12px}
   #checks {grid-template-columns:minmax(0,1fr)}
-  #checks section {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:center;padding:10px}
+  #checks section {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:center;padding:12px 0}
   #checks section+section {border-left:0;border-top:1px solid var(--rule)}
   #checks section>div {display:contents}
   #checks .readout {margin:0;justify-content:flex-end;gap:5px}
   #checks .text {text-align:right;justify-self:end}
   #checks strong {font-size:17px}
-  #checks .mark {padding:3px 4px}
+  #checks .mark {font-size:12px}
   #checks p {margin:0;font-size:12px}
   #verdict {padding:11px}
   #filters button {font-size:12px;padding-inline:7px}
-  #matrix .numeric,#score-table .numeric,.numeric {font-size:11px}
+  .paper .numeric {min-height:36px}
+  #matrix .numeric,#score-table .numeric,.numeric {font-size:12px}
   table,thead th,tbody button,#score-table .summary th {font-size:12px}
   th:first-child {width:24%}
   #matrix th:first-child {width:24%}
   .paper {padding:10px}
   #score-table th:first-child {width:23%}
   .compact table,#list table {table-layout:auto}
+  #matrix tr.current th {padding-left:4px}
   .compact thead,#list thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .compact tr,#list tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
     padding:8px;border-top:1px solid var(--rule)}
@@ -479,10 +487,9 @@ code {font:15px/1.45 var(--mono);display:block;margin-top:16px;user-select:all}
   #list .numeric {text-align:left}
 }
 @media(max-width:390px) {
-  .brand svg {display:none}
   header a {font-size:12px}
   #checks h2 {font-size:15px}
-  .numeric,#matrix .numeric,#score-table .numeric {font-size:10px}
+  .numeric,#matrix .numeric,#score-table .numeric {font-size:11px}
 }
 @media(forced-colors:active) {
   button[aria-pressed=true],tr.current {outline:2px solid currentColor;outline-offset:-4px}
@@ -625,9 +632,9 @@ function matrix(){
       ['Mean','Variance','Divisor','Largest slope or intercept'][k]+' difference',true))]);
     d.forEach((x,j)=>{
       if(Math.abs(x)<=tol)return;
-      const cell=row.cells[j+1], strength=.10+.22*Math.sqrt(Math.abs(x)/caps[j]);
-      cell.style.backgroundColor='rgba('+(x>0?'15,116,149,':'198,88,35,')+strength+')';
-      cell.style.fontWeight='650';
+      const cell=row.cells[j+1], strength=.05+.16*Math.sqrt(Math.abs(x)/caps[j]);
+      cell.style.backgroundColor='rgba(10,10,10,'+strength+')';
+      cell.className='mismatch';
     });
   }
   detail();
@@ -672,31 +679,35 @@ function chart(){
   }
   const gaps=[...a,...b].map(t=>t.gap), low=Math.min(0,...gaps), high=Math.max(0,...gaps);
   const pad=((high-low)||1)*.08, lo=low-pad, hi=high+pad;
-  const start=64, end=456, top=21, bottom=245;
+  const start=84, end=447, top=20, bottom=240;
   const x=v=>start+(end-start)*(v-lo)/(hi-lo), y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
   const line=(x1,y1,x2,y2,stroke)=>draw('line',{x1,y1,x2,y2,stroke});
-  draw('rect',{x:start,y:top,width:x(0)-start,height:y(0)-top,fill:'#e5f4ea'});
-  draw('rect',{x:x(0),y:y(0),width:end-x(0),height:bottom-y(0),fill:'#fff0e7'});
+  // The two shaded quadrants mark a change of sign in the true-class gap.
+  draw('rect',{x:start,y:top,width:x(0)-start,height:y(0)-top,fill:'#f5f5f5'});
+  draw('rect',{x:x(0),y:y(0),width:end-x(0),height:bottom-y(0),fill:'#f5f5f5'});
   for(let j=0;j<=8;j++){
     const px=start+(end-start)*j/8, py=top+(bottom-top)*j/8;
-    line(px,top,px,bottom,'#e3e8e3');line(start,py,end,py,'#e3e8e3');
+    line(px,top,px,bottom,'#dedede');line(start,py,end,py,'#dedede');
   }
-  line(x(0),top,x(0),bottom,'#788a88');line(start,y(0),end,y(0),'#788a88');
-  draw('line',{x1:start,y1:bottom,x2:end,y2:top,stroke:'#37667b','stroke-dasharray':'5 4'});
-  const tick=v=>Math.abs(v)>=100||Math.abs(v)<.01&&v?v.toExponential(0):String(Number(v.toPrecision(2)));
-  for(const v of [low,0,high]){
-    if(v!==0&&Math.abs(v)/(hi-lo)<.15)continue;
-    if(v===0&&svg.querySelector('.zero'))continue;
-    draw('text',{x:x(v),y:263,'text-anchor':'middle',class:v===0?'zero':''},tick(v));
-    draw('text',{x:start-7,y:y(v)+4,'text-anchor':'end','font-size':11},tick(v));
+  line(x(0),top,x(0),bottom,'#616161');line(start,y(0),end,y(0),'#616161');
+  draw('line',{x1:start,y1:bottom,x2:end,y2:top,stroke:'#0a0a0a','stroke-dasharray':'5 4'});
+  const tick=v=>v===0?'0':(v<0?'−':'+')+(Math.abs(v)>=100||Math.abs(v)<.01?
+    Math.abs(v).toExponential(1):String(Number(Math.abs(v).toPrecision(3))));
+  for(const v of new Set([low,0,high])){
+    if(v!==0&&Math.abs(v)/(hi-lo)<.18)continue;
+    const label=tick(v), fit=label.length>5?{textLength:50,lengthAdjust:'spacingAndGlyphs'}:{};
+    draw('text',{x:x(v),y:261,'text-anchor':'middle'},label);
+    draw('text',{x:start-7,y:y(v)+5,'text-anchor':'end',...fit},label);
   }
-  draw('text',{x:260,y:286,'text-anchor':'middle'},'Fresh gap');
-  draw('text',{transform:'translate(15 132) rotate(-90)','text-anchor':'middle'},'Selected gap');
+  draw('text',{x:(start+end)/2,y:287,'text-anchor':'middle'},'Fresh gap');
+  draw('text',{transform:'translate(18 130) rotate(-90)','text-anchor':'middle'},'Selected gap');
+  const shapes={Gain:'M0 -6L6 5H-6Z',Loss:'M0 6L6 -5H-6Z','Class flip':'M0 -6L6 0L0 6L-6 0Z'};
   for(const i of [...subset.filter(j=>j!==probe),probe]){
-    const active=i===probe, result=kind(i);
-    const color=result==='Loss'?'#ac3e25':result==='Gain'?'#006751':result==='Class flip'?'#7c4390':'#41658e';
-    const dot=draw('circle',{cx:x(a[i].gap),cy:y(b[i].gap),r:active?6:3.8,fill:color,
-      'fill-opacity':active?1:.64,stroke:active?'#14272a':'#fff','stroke-width':active?2:.75});
+    const result=kind(i), cx=x(a[i].gap), cy=y(b[i].gap);
+    if(i===probe)draw('circle',{cx,cy,r:10,fill:'none',stroke:'#0a0a0a','stroke-width':1.5,'pointer-events':'none'});
+    const dot=shapes[result]?
+      draw('path',{class:'probe',d:shapes[result],transform:'translate('+cx+' '+cy+')',fill:'#0a0a0a'}):
+      draw('circle',{class:'probe',cx,cy,r:4.2,fill:'#fff',stroke:'#616161','stroke-width':1.5});
     draw('title',{},c.probes[i].id+' · '+result+' · '+signed(a[i].gap)+' to '+signed(b[i].gap),dot);
     dot.onclick=()=>{probe=i;rowDetail();sync();};
   }

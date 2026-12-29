@@ -33,7 +33,7 @@ Open `comparison/compare.html` for the seven nonempty requests and the no-change
 
 - A bit of one asks for that service's old assignment. Each requested service must show a correct current-to-old reversal on at least one of its two extra checks. No already-correct old prediction can disappear. Every unrequested winner is protected, including errors.
 - Compare the first blocking example on either side. A wrong message assigned to service J will move when J changes. If that message belongs to an unrequested service, the request fails. Never broaden an authorization to make a result pass.
-- A green row means both local checks passed. Deployment policy, real traffic, unrelated generation and broader preservation require separate evidence. Use `tags resolve` with the corresponding worker receipt to locate that model's file. The comparison does not install anything.
+- The **Eligible on both** result means both local checks passed. Deployment policy, real traffic, unrelated generation and broader preservation require separate evidence. Use `tags resolve` with the corresponding worker receipt to locate that model's file. The comparison does not install anything.
 - A cheaper baseline remaps the current winning tag for each changed service. With unique maxima it predicts every winner for this type of edit because the edits exchange output rows. Correctness against correspondingly renamed targets cannot improve. The exercise tests selective revision and reversibility. A tied maximum, identical parent checkpoints, failed replay or invalid receipt withholds the joint result.
 
 ## Cost and recovery

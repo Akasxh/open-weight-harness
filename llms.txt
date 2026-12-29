@@ -7,7 +7,7 @@
 - [Source and installation](https://github.com/Akasxh/open-weight-harness) — Python 3.12, core and optional extras
 - [Task guide](https://github.com/Akasxh/open-weight-harness/blob/main/studio/README.md) — choose a workflow, also available through `owh guide --json`
 - [Offline score desk](https://github.com/Akasxh/open-weight-harness/blob/main/studio/DESK.md) — anonymous CSVs and synthetic examples
-- [Releases](https://github.com/Akasxh/open-weight-harness/releases) — wheel, source archive, offline browser desk and SHA-256 manifest
+- [Releases](https://github.com/Akasxh/open-weight-harness/releases) — wheel, source archive, offline score desk, interactive scripted replays and SHA-256 manifest
 
 ## Working with agents and weights
 

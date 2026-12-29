@@ -15,6 +15,8 @@ Open **`my-desk/Start.html`** in a browser. All three [desk pages](DESK.md) work
 - **Have labels?** Use `Compare-edits.html` to find an edit that improves target accuracy without losing a previously correct protected answer.
 - **Only have scores?** Use `Inspect-scores.html` to find cases that could have lost a correct answer. Supply an independent label to check one.
 
+To try the visualizer without installing Python, unzip the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip) and open **Start.html**. Choose **Replay trial 1** and select the protected loss. Follow `row-002` to see its outcome across trials. The [chart guide](docs/parallel.md#read-the-charts) explains signs, counts and missing observations.
+
 You can also watch a [Python callback](docs/watch-example.md) revise an edit in real time.
 
 ```sh

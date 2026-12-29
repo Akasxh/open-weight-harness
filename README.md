@@ -1,16 +1,28 @@
 # Open Weight Harness
 
-**Open Weight Harness (OWH)** gives AI agents a local workspace for weight-space programming. Inspect a neural network, try an edit, watch which answers change, and replay the decision before keeping the weights.
+**Open Weight Harness** gives AI agents a local workspace for weight-space programming. Inspect a model, try a reversible change, and watch which answers improve or break before keeping the weights.
 
-[Download the offline desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open-weight-harness-desk-1.0.1.zip) · [Install](#install) · [Task guide](studio/README.md) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch) · [Release notes](CHANGELOG.md)
+[Download the score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-desk-1.1.0.zip) · [Try the replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip) · [Install](#install) · [Task guide](studio/README.md) · [Connect an agent](studio/docs/editor-brief.md) · [Python API](#try-a-reversible-patch)
 
-## Which edit would you keep?
+[![Open Weight Harness score desk. The combined edit fixes two targets but drops the protected answer from a two-point lead to a tie.](docs/assets/desk.png)](studio/DESK.md)
 
-Two edits fix one target each. Combining them fixes both, but turns a previously correct protected answer into a tie. **Require two target gains with zero protected losses and no single candidate passes.** Lower the requirement to one gain to see both individual edits qualify.
+## Try it without Python
 
-[![Open Weight Harness compares three edits. The combined edit fixes t1 and t2 but loses protected case p.](docs/assets/compare.png)](studio/DESK.md)
+Unzip either download and open **Start.html** in a browser. Both work offline. Enable JavaScript for the interactive reports.
 
-Unzip the [standalone desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open-weight-harness-desk-1.0.1.zip), open **Start.html** and choose **Compare edits**. Click the loss to see the class scores. Then try your own CSVs. The desk runs in the browser without Python, a server or an account. [Input format and limits](studio/DESK.md)
+| Download | Try this first |
+| --- | --- |
+| [Score desk](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-desk-1.1.0.zip) | Switch between **Left**, **Right** and **Both**. Then choose **Compare edits** and lower the example’s minimum gain from 2 to 1. Two edits now qualify. You can also [load your own CSVs](studio/DESK.md). |
+| [Interactive replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip) | Choose **Replay trial 1**. Click the striped band to find the lost answer, then select `row-002` to follow it. Or jump to an example of merging, quantization, activation patching or unlearning. |
+
+<details>
+<summary>Why does the combined edit fail?</summary>
+
+The combined edit gains two target hits, but the protected answer ties for first. A strict hit needs a unique lead. In this example only the two individual edits preserve the protected hit. Select the numbered point to switch between them.
+
+[![The qualification plot shows one combined edit with a protected loss and two separate edits at a gain of one.](docs/assets/compare.png)](studio/DESK.md#compare-your-own-edits)
+
+</details>
 
 ## Install
 
@@ -19,18 +31,18 @@ Use Python 3.12 on macOS or Linux. The core needs NumPy and safetensors. These e
 ```sh
 uv venv --python 3.12 .venv
 . .venv/bin/activate
-uv pip install https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.1/open_weight_harness-1.0.1-py3-none-any.whl
+uv pip install https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open_weight_harness-1.1.0-py3-none-any.whl
 owh --version
 owh guide
 ```
 
-If you have the [source](https://github.com/Akasxh/open-weight-harness/tree/v1.0.1), run `uv pip install .` in the checkout instead. The [release](https://github.com/Akasxh/open-weight-harness/releases/tag/v1.0.1) includes checksums. To use only the offline examples after installation, leave all optional dependencies out.
+If you have the [source](https://github.com/Akasxh/open-weight-harness/tree/v1.1.0), run `uv pip install .` in the checkout instead. The [release](https://github.com/Akasxh/open-weight-harness/releases/tag/v1.1.0) includes checksums. To use only the offline examples after installation, leave all optional dependencies out.
 
 ### Upgrading from Weightloom
 
 Open Weight Harness is the new name for Weightloom. Use a **fresh environment** for `open-weight-harness`. The two distributions share files and cannot be safely installed together. Existing `weightloom` commands and imports remain available in this release. Use `owh` for new scripts, or run `python -m open_weight_harness`.
 
-For byte-exact checks of earlier reports, use the release that produced them. A change to the displayed name can change report bytes. The original [v1.0.0 wheel](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/weightloom-1.0.0-py3-none-any.whl) and [checksums](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/SHA256SUMS) are preserved.
+For byte-exact checks of earlier reports, use the release that produced them. The new viewer changes HTML bytes. Keep [v1.0.1](https://github.com/Akasxh/open-weight-harness/releases/tag/v1.0.1) for reports created with that release. The original [v1.0.0 wheel](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/weightloom-1.0.0-py3-none-any.whl) and [checksums](https://github.com/Akasxh/open-weight-harness/releases/download/v1.0.0/SHA256SUMS) are preserved.
 
 ## Watch an edit, then verify it
 
@@ -39,9 +51,11 @@ umask 077
 owh example first-edit --watch
 ```
 
-Open the printed loopback address. In **Follow the editing decisions**, select **Trial 1 misses the gate** and click `row-002`. Changing one weight to 2 fixes the target. The number of correct protected answers stays at two, yet one previously correct row is lost. The host restores the parent. A scripted Python callback uses the lost row's margin to propose 1.25. The second edit fixes the target and keeps both protected hits.
+Open the printed loopback address. In **Follow the editing decisions**, select **Trial 1 misses the gate**. The protected score stays at **2/3**. The striped band shows what the total hides. The edit loses `row-002` and fixes `row-003`. Click the **Lost** count in the protected row to isolate the regression.
 
 [![Open Weight Harness replay showing the failed first proposal, with two fixes and one lost protected answer](docs/assets/replay.png)](studio/docs/watch-example.md)
+
+The host restores the original weights. A scripted callback uses the lost row’s margin to revise the edit from 2 to 1.25. Select **Trial 2 qualifies** to see the target fixed and both original protected hits preserved.
 
 Wait for `Decision saved`, then press Ctrl-C to close the viewer. Keep `host_id` and `host_head` from the final JSON separately. For a fully offline run omit `--watch` and open `first-edit/report.html`. Use a fresh output directory for every run.
 
@@ -50,6 +64,18 @@ owh host-check first-edit/task.json --out first-edit/operator --root first-edit/
 ```
 
 Expect `status` to be `verified`, `decision` to be `saved` and `replay_rows` to be 16. Compare `id` and `head` with your original `host_id` and `host_head`. A valid replay can also describe a rejected proposal. This tutorial uses four synthetic rows and zero language-model calls. It demonstrates the interface and its checks. It cannot establish an improvement in agent performance.
+
+## Inspect a weight change
+
+Choose **Quantization** in the [offline replays](https://github.com/Akasxh/open-weight-harness/releases/download/v1.1.0/open-weight-harness-replays-1.1.0.zip). In **Four bits**, select **Maps** and **Expand**. Darker cells show larger changes. A striped edge marks a negative value. **Peak** jumps to the first cell with the largest absolute change. Press ↓ to see an equally large change in the opposite direction.
+
+[![Signed weight changes after four-bit quantization. Two cells in column 1 move by equal amounts in opposite directions. The readout gives the selected value.](docs/assets/weight-map.png)](studio/docs/parallel.md#read-the-charts)
+
+To generate the four example runs locally, use a fresh display folder. The report includes every run in that folder.
+
+```sh
+owh demo all --root demo-runs --html examples.html
+```
 
 ## Choose a workflow
 
@@ -88,7 +114,7 @@ A patch binds to the complete selected state. Use `patch.save("edit.npz")` to st
 
 ## Bring a model or an agent
 
-Install only the extras you need, for example `uv pip install '.[mcp]'` from a source checkout. To use a downloaded wheel, replace the dot with the wheel path, as in `uv pip install './open_weight_harness-1.0.1-py3-none-any.whl[mcp]'`.
+Install only the extras you need, for example `uv pip install '.[mcp]'` from a source checkout. To use a downloaded wheel, replace the dot with the wheel path, as in `uv pip install './open_weight_harness-1.1.0-py3-none-any.whl[mcp]'`.
 
 | Extra | What it enables |
 | --- | --- |
@@ -107,4 +133,4 @@ The actor proposes a change. The operator controls the input, budget and output 
 - Run trusted code and weights locally. The read-only viewer listens on loopback without authentication. Give it a dedicated display folder. Keep operator files, inputs, prompts, reports and exports private. An agent with full filesystem access can read what its user can read.
 - Model inference and remote providers are optional. The operator is responsible for external token limits, costs and access controls.
 
-[Contribute and reproduce the checks](CONTRIBUTING.md) · [MIT license](LICENSE) · [Data and dependencies](NOTICE.md)
+[Release notes](CHANGELOG.md) · [Contribute and reproduce the checks](CONTRIBUTING.md) · [MIT license](LICENSE) · [Data and dependencies](NOTICE.md)

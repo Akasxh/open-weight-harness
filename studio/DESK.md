@@ -13,6 +13,8 @@ cd scores-demo
 
 Open `Start.html` in a browser. The folder must be new. You can also generate it with `python -B -m wsp_studio.desk scores-demo`. Both methods write the same two standalone tools, start page, CSV example, panel JSON, format guide and `SHA256SUMS`. No server, model, account or network connection is needed. The terminal commands below use the installed package.
 
+On the start page, switch between **Left**, **Right** and **Both**. The open circle marks the original margin. The filled diamond marks the edit. When they overlap, the margin stayed the same. A margin of zero is a tie.
+
 Choose **Compare edits** and try the split fixes example. The original misses both targets and gets the protected case right. Every column below represents one complete score file.
 
 | Case | Before | Left | Right | Both |
@@ -23,9 +25,13 @@ Choose **Compare edits** and try the split fixes example. The original misses bo
 
 At a required gain of two, no candidate qualifies. At one, Left and Right each qualify on their own. The two partial fixes cannot be pooled. Select the protected loss to see the unchanged displayed winner and the zero label gap that costs the hit. Try **Passing example** to see two qualifying alternatives at a gain of two.
 
+[![Net gains against protected losses. The numbered point groups Left and Right.](../docs/assets/compare.png)](../README.md#try-it-without-python)
+
+The horizontal axis shows net target gain. The vertical axis counts protected losses. The heavy segment on the zero-loss line marks qualifying gains. Select a numbered point repeatedly to move through edits with the same result, or use the named rows in the table.
+
 ## Compare your own edits
 
-Use one original checkpoint. Give every edit the same cases and the same classes. Choose the minimum gain and the protected cases before examining outcomes.
+Choose **Change files**. Use one original checkpoint. Give every edit the same cases and the same classes. Choose the minimum gain and the protected cases before examining outcomes.
 
 | Input | First line | What to include |
 |---|---|---|
@@ -42,6 +48,8 @@ Use **Show file names** to check which file corresponds to each numbered edit. *
 ## Inspect a pair when labels are scarce
 
 Open **Inspect scores** with `Data/example/before.csv` and `Data/example/both.csv`. Select strict scoring. The tool suggests `t2` because it has the largest original lead among possible losses. Its independent label is `blue`. This case improved, but two cases remain unresolved, including the protected loss on `p`.
+
+Select `p` and switch to **Margins**. The original correct class goes from +2 to 0. The same class can still win a tie-break after it loses its unique lead. For your own files, check an independent label or skip before reviewing the proposed case. Skipping leaves it unresolved.
 
 The equivalent terminal check is
 

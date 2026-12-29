@@ -37,6 +37,10 @@ This pins runtime dependencies. The build backend version is specified in [pypro
 
 Run `uv build --python .venv/bin/python` at the repository root. In a separate environment, install the wheel and run the [quickstart](README.md) **outside** the checkout. A source tree on the import path can hide missing assets. Verify the printed version, inspect the saved report and compare the original host digest with the independent check. For the browser desk run `owh desk fresh-desk` and open `fresh-desk/Start.html`. Build the standalone zip from the source root with `python -B -m tools.pack_desk dist` after `uv build`. It contains the same desk files plus `LICENSE`. Choose a new destination if the archive already exists.
 
+Build the optional offline replay ZIP with `python -B -m tools.pack_replays dist` from the release root. It runs only the built-in scripted examples in fresh temporary folders. It verifies the saved tutorial decision and packages a start page, two reports and the license. It never reads a supplied display folder. Open the extracted **Start.html** and try all seven links offline. Verify that the protected loss selects `row-002` in the first trial and that the second trial retains it.
+
+Use the published `SHA256SUMS` for downloaded files. Fresh replay builds have new run IDs, timestamps, timing measurements and digests. Compare the scripted decisions and case transitions across builds.
+
 ## Review conventions
 
 - Keep the immutable starting weights. A failed or interrupted temporary edit must restore the correct parent. Include a failure-path test.

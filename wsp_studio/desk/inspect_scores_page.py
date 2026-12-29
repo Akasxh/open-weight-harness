@@ -133,18 +133,26 @@ _PAGE = """<!doctype html>
 </head>
 <body>
 <header><div class="wrap line">
-  <a class="brand" href="Start.html"><svg width="25" height="25" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
-    <path d="M1 7h7v16H1zM11 1h7v16H11zM21 7h7v16H21z"/>
-  </svg>Open Weight Harness</a>
-  <a href="Compare-edits.html">Compare labeled edits</a>
+  <a class="brand" href="Start.html">Open Weight Harness</a>
+  <nav aria-label="Tools">
+    <a href="Compare-edits.html">Compare edits</a>
+    <span aria-current="page">Inspect scores</span>
+  </nav>
 </div></header>
 <main class="wrap">
   <noscript>Enable JavaScript to compare local CSV files. No network connection is needed.</noscript>
-  <div class="intro">
-    <h1>Which predictions could have lost a hit?</h1>
-    <p>Compare two score tables for the same cases. Higher scores win. Use one independent label to check a possible loss.</p>
+  <div class="intro line">
+    <div>
+      <p id="panel"></p>
+      <h1 id="headline" aria-live="polite">Inspect scores</h1>
+    </div>
+    <div class="buttons">
+      <button id="change" aria-expanded="true" aria-controls="upload" hidden>Change files</button>
+      <button id="clear">Clear</button>
+    </div>
   </div>
-  <section class="upload" aria-label="Local CSV input">
+  <section class="upload" id="upload" aria-label="Local CSV input">
+    <p>Compare two score tables for the same cases. Higher scores win. Use one independent label to check a possible loss.</p>
     <div class="slots">
       <label class="slot" id="before-slot">
         <input id="before" aria-label="Before CSV" type="file" accept=".csv,text/csv,text/plain" autocomplete="off">
@@ -157,7 +165,6 @@ _PAGE = """<!doctype html>
       <div class="file-actions">
         <button id="compare" class="primary" disabled>Compare files</button>
         <button id="example">Load example</button>
-        <button id="clear">Clear</button>
       </div>
     </div>
     <div id="orientation" hidden>
@@ -203,22 +210,21 @@ _PAGE = """<!doctype html>
 
   <section id="results" hidden aria-label="Comparison">
     <div class="line mode">
-      <h2 id="panel"></h2>
+      <p id="rule"></p>
       <div class="buttons" role="group" aria-label="Scoring rule">
         <button id="strict" aria-pressed="true">Strict lead</button>
         <button id="winner" aria-pressed="false">Resolved winner</button>
       </div>
     </div>
-    <p id="rule"></p>
     <section class="check" aria-label="Optional independent check">
       <div>
-        <h3 id="question"></h3>
+        <h2 id="question"></h2>
         <p id="reason"></p>
         <p id="tip" hidden></p>
       </div>
       <div>
         <div id="answer">
-          <label for="label">Independent class for <b id="nominee"></b></label>
+          <label for="label">Independent class for ID <b id="nominee"></b></label>
           <div class="buttons">
             <select id="label" autocomplete="off"></select>
             <button id="check" class="primary" disabled>Check label</button>
@@ -258,15 +264,22 @@ _PAGE = """<!doctype html>
             </div>
           </div>
           <p id="explain" aria-live="polite"></p>
+          <div class="chart-controls line">
+            <div class="buttons" role="group" aria-label="Plot values">
+              <button id="raw" aria-pressed="true">Scores</button>
+              <button id="margins" aria-pressed="false">Margins</button>
+            </div>
+            <span id="axis-note"></span>
+          </div>
           <div id="chart" role="region" aria-label="Class scores and margins" tabindex="0">
             <table id="scores" aria-label="Scores with signed margins below">
               <thead><tr><th scope="col">Class</th><th scope="col" class="old">○ Before</th>
-                <th scope="col" class="plot">Lower → higher</th><th scope="col" class="new">◆ After</th></tr></thead>
+                <th scope="col" class="plot"><div class="axis"><span id="low"></span><span id="high"></span></div></th>
+                <th scope="col" class="new">◆ After</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
-          <p class="hint">Below each score, the margin is that class’s score minus its best rival’s.
-            Positive means a unique lead. Zero means a tie for first. The plot spans this case’s scores.</p>
+          <p class="hint" id="key"></p>
           <div class="buttons" id="shortcuts">
             <button id="return">Show suggested ID</button>
             <button id="tie-demo">Inspect example 01</button>
@@ -282,11 +295,21 @@ _PAGE = """<!doctype html>
   </footer>
 </main>
 <template id="track">
-  <svg viewBox="0 0 216 28" aria-hidden="true">
-    <path d="M10 14H206" stroke="#c8d6d0" stroke-width="1.5"/>
-    <line y1="14" y2="14" stroke="#67817b" stroke-width="3"/>
-    <circle cy="14" r="8" stroke="#28547f" stroke-width="2.5" fill="white"/>
-    <path d="M0 7 L7 14 L0 21 L-7 14Z" fill="#006853"/>
+  <svg width="100%" height="42" aria-hidden="true">
+    <g stroke="#dedede">
+      <line x1="0" x2="100%" y1="21" y2="21"/>
+      <line x1="0" x2="0" y1="16" y2="26"/>
+      <line x1="25%" x2="25%" y1="18" y2="24"/>
+      <line x1="50%" x2="50%" y1="16" y2="26"/>
+      <line x1="75%" x2="75%" y1="18" y2="24"/>
+      <line x1="100%" x2="100%" y1="16" y2="26"/>
+    </g>
+    <line class="zero" y1="0" y2="42" stroke="#616161" stroke-dasharray="2 3"/>
+    <line class="shift" y1="21" y2="21" stroke="currentColor" stroke-width="2"/>
+    <circle cy="21" r="6.5" stroke="currentColor" stroke-width="2" fill="white"/>
+    <svg class="end" width="1" height="42" overflow="visible">
+      <path d="M0 13 L8 21 L0 29 L-8 21Z" fill="currentColor" stroke="white"/>
+    </svg>
   </svg>
 </template>
 <script>/*JS*/</script>
@@ -297,176 +320,197 @@ _PAGE = """<!doctype html>
 
 _CSS = """
 :root {
-  color-scheme:light;--page:#f3f7f4;--ink:#16352f;--sub:#4b645d;--line:#ccd9d2;--teal:#006550;
-  --mint:#d9f2e8;--blue:#28547f;--sky:#e4eef8;--rust:#95391f;--peach:#fbe6db;
-  font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
-  background:var(--page);color:var(--ink);overflow-wrap:anywhere
+  color-scheme:light;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--rule:#dedede;--wash:#f5f5f5;
+  font:15px/1.5 Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;color:var(--text);background:#fff;overflow-wrap:anywhere
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-body,h1,h2,h3,p {margin:0}
-.wrap {width:min(94%,1180px);margin:auto}
-.line,.buttons,.brand,.file-actions,.slot,#filters {display:flex;align-items:center;gap:7px}
-.line,.buttons,#filters {flex-wrap:wrap}
+body,h1,h2,p {margin:0}
+.wrap {width:min(1240px,100% - 48px);margin:auto}
+.line,.buttons,nav,.file-actions,.slot,#filters {display:flex;align-items:center;gap:8px}
+.line,.buttons,#filters,.file-actions {flex-wrap:wrap}
 .line {justify-content:space-between}
-header {background:white;border-bottom:1px solid var(--line)}
-header .line {min-height:46px;padding:7px 0}
-a,.brand,h1,h2,h3,b,strong,summary {font-weight:650}
-a,summary {color:var(--teal);font-size:14px;text-underline-offset:3px}
-.brand {font-size:18px;color:var(--ink);letter-spacing:-.03em;text-decoration:none}
-.brand svg,.new {color:var(--teal)}
-.old {color:var(--blue)}
-h1,h2,h3 {letter-spacing:-.03em;line-height:1.16;text-wrap:balance}
-h1 {font-size:clamp(28px,3vw,39px);letter-spacing:-.045em}
-h2 {font-size:19px}
-h3 {font-size:20px}
-p {color:var(--sub);margin-top:5px}
-label,.hint,.info,#range,footer,small {font-size:13px;color:var(--sub)}
-.intro {margin:17px 0 13px}
+.line>*,.buttons>*,.slots>*,.check>*,.columns>* {min-width:0;max-width:100%}
+header {border-bottom:1px solid var(--rule)}
+header .line {min-height:64px}
+header a {text-decoration:none;color:inherit}
+.brand {font-size:19px;font-weight:550;color:var(--ink);letter-spacing:-.03em}
+nav {gap:24px;font-size:14px;color:var(--muted)}
+nav span {color:var(--ink);font-weight:550}
+a:hover,summary:hover {color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+h1,h2 {font-weight:500;color:var(--ink);letter-spacing:-.025em;line-height:1.16}
+h1 {font-size:clamp(32px,4vw,50px);letter-spacing:-.024em}
+h2 {font-size:22px}
+strong,b {font-weight:600}
+p {color:var(--muted)}
+label,.hint,.info,#range,#panel,#tip,#pending,#axis-note,footer,small {font-size:13px;color:var(--muted)}
+.intro {margin:30px 0 22px;gap:16px}
+#panel:not(:empty) {margin-bottom:5px}
 button,select,input {
-  background:white;border:1px solid #a8bdb3;border-radius:7px;color:var(--ink);
-  font:600 14px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:35px;padding:6px 10px;max-width:100%
+  background:#fff;border:1px solid var(--rule);border-radius:10px;color:var(--text);font:inherit;
+  font-size:14px;font-weight:500;line-height:1.25;min-height:38px;padding:8px 13px;max-width:100%
 }
+button {border-radius:99px}
 button,select,summary,.slot {cursor:pointer;touch-action:manipulation}
-button:hover:enabled,select:hover {border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-button:disabled {background:#edf1ef;color:#63776f;cursor:default;border-color:#d0ddd5}
-.primary:enabled,button[aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
-.primary:enabled:hover,button[aria-pressed=true]:hover {background:var(--teal)}
-:focus-visible,.slot:focus-within {outline:3px solid var(--blue);outline-offset:3px}
-.slots,.columns,.check,.instructions,.samples {display:grid;gap:12px}
-.slots {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
-.slot {position:relative;justify-content:center;border:1px dashed #77998d;background:white;
-  border-radius:8px;padding:10px;min-height:48px;flex-wrap:wrap}
+button:enabled:hover,select:hover,input:hover {background:var(--wash);border-color:#999}
+button:disabled {background:var(--wash);color:var(--muted);cursor:default}
+.primary:enabled,button[aria-pressed=true] {background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary:enabled:hover,button[aria-pressed=true]:hover {background:var(--text);border-color:var(--text)}
+:focus-visible,.slot:focus-within {outline:2px solid var(--ink);outline-offset:3px}
+.slots,.columns,.check,.instructions,.samples {display:grid;gap:16px}
+.upload,.paper,.check {border:1px solid var(--rule);border-radius:16px;padding:20px}
+.upload {margin-bottom:24px}
+.slots {grid-template-columns:repeat(2,minmax(0,1fr)) auto;margin-block:16px}
+.slot {position:relative;flex-direction:column;gap:2px;justify-content:center;
+  border:1px dashed #999;border-radius:12px;padding:16px;text-align:center}
 .slot b {color:var(--ink);font-size:15px}
 .slot input {position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
 .slot input::file-selector-button {cursor:pointer}
-.slot:hover,.slot.hover,.slot.ready {border-color:var(--teal);background:var(--mint)}
+.slot:hover,.slot.hover,.slot.ready {border-color:var(--ink);background:var(--wash)}
 .slot.ready {border-style:solid}
-#orientation {font-size:13px;margin-top:7px}
-#orientation p {margin:0}
-#names {font-size:13px;padding:4px 8px;min-height:31px}
-#filenames {padding:7px 10px;margin-top:5px;border-left:3px solid var(--blue);background:white}
-#filenames bdi {font-weight:600;color:var(--ink)}
-#same-name {color:var(--rust)}
-.info {margin:7px 0}
-.info p {margin:0;color:var(--ink);font-weight:550}
-#error {background:var(--peach);color:var(--rust);padding:9px 12px;border-radius:6px}
-details {margin-top:7px}
-summary {font-size:13px}
-.instructions {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:9px;padding:13px;
-  background:white;border-radius:8px;font-size:13px}
-.instructions p:first-child {margin-top:0}
-.samples {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-pre {white-space:pre-wrap;font-size:12px;padding:8px;background:var(--page);border-radius:6px;user-select:all}
-.mode {margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
-#rule {font-size:14px}
-.check {grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:20px;align-items:center;
-  background:#e2f1e9;border-left:4px solid var(--teal);border-radius:0 9px 9px 0;padding:14px 17px;margin-top:12px}
-.check h3 {font-size:21px}
-.check .buttons {margin-top:5px}
-.check p,#verdict {font-size:14px;color:#314f46}
-#tip {font-size:13px}
-#answer label {color:var(--ink);font-size:14px}
-#label {max-width:min(100%,189px);min-width:105px}
-#pending {margin-top:6px}
+#orientation {font-size:13px;margin:12px 0}
+#names {font-size:13px;min-height:34px}
+#filenames,#error {padding:10px 14px;margin-top:8px;border-left:3px solid var(--ink);background:var(--wash)}
+#filenames bdi,#same-name,#error {font-weight:550;color:var(--ink)}
+.info p {color:var(--text)}
+details {margin-top:12px}
+summary {font-weight:500;font-size:14px}
+.instructions {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:12px;font-size:14px}
+.instructions p+p {margin-top:10px}
+.samples {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+pre {white-space:pre-wrap;font-size:12px;padding:10px;background:var(--wash);border-radius:8px;user-select:all}
+.mode {margin-bottom:14px;flex-direction:row-reverse}
+.mode .buttons,.chart-controls .buttons {gap:3px;padding:3px;border-radius:99px;background:var(--wash)}
+.mode button,.chart-controls button {font-size:13px;min-height:32px;padding:6px 12px}
+.mode button[aria-pressed=false],.chart-controls button[aria-pressed=false] {background:transparent;border-color:transparent}
+.mode button[aria-pressed=false]:hover,.chart-controls button[aria-pressed=false]:hover {background:white}
+#rule {font-size:14px;flex:1 1 360px;text-align:right}
+.check {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:36px;background:var(--wash);border:0}
+.check p {font-size:14px;margin-top:5px}
+.check .buttons {margin-top:6px}
+#answer label,#verdict {font-size:14px;color:var(--text)}
+#label {width:min(100%,192px)}
 #pending b {color:var(--ink)}
-#verdict strong {display:block;font-size:17px;color:var(--ink)}
-#verdict .bad {color:var(--rust)}
-#filters {margin:14px 0 9px}
-#filters b {margin-left:6px}
-.columns {grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:start}
-.paper {background:white;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
-#search {width:143px;margin-left:5px;padding:5px 7px;font-weight:500}
-#prev,#next {font-size:19px;line-height:1;min-width:35px;padding:5px 8px}
-#inspect {scroll-margin-top:10px}
-#explain {font-size:14px;max-width:82ch}
-table {width:100%;border-collapse:collapse;table-layout:fixed;margin-top:9px;font-size:14px;text-align:right}
-th,td {padding:7px 4px;vertical-align:middle}
-th {font-weight:550}
+#verdict strong {display:block;font-size:19px;font-weight:550;letter-spacing:-.02em;color:var(--ink)}
+#verdict .bad {border-left:3px solid var(--ink);padding-left:9px}
+#filters {margin:24px 0 14px}
+#filters b {margin-left:5px}
+.columns {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start}
+#search {width:140px;min-height:34px;margin-left:5px;padding:5px 9px;font-weight:400}
+#prev,#next {font-size:18px;min-width:34px;min-height:34px;line-height:1;padding:6px}
+#inspect {scroll-margin-top:12px}
+#range,#explain {margin-top:6px}
+#explain {font-size:14px}
+table {width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px;font-size:14px;text-align:right}
+th,td {padding:8px 5px;vertical-align:middle}
+th {font-weight:500}
 th:first-child {text-align:left;padding-left:0}
 th:last-child,td:last-child {padding-right:0}
-thead th {font-size:13px;color:var(--sub);font-weight:600}
-tbody tr {border-top:1px solid var(--line)}
-tbody small {display:block;font-weight:450;font-size:12px}
-#cases th:first-child {width:26%}
-#cases th:last-child {width:20%}
-#cases button {padding:4px 6px;min-height:29px;text-decoration:underline;text-underline-offset:3px;
-  border-color:transparent;font-size:14px;color:var(--teal);background:transparent;text-align:left}
-#cases button[aria-pressed=true] {background:var(--ink);color:white;text-decoration:none}
-#cases tr[data-focus] {background:#e8f3ed}
-#cases .possible {color:var(--rust);font-weight:600}
-#cases td,#cases th {padding-block:4px}
-#pages {margin:10px 0}
-#chart {overflow:auto;max-height:420px;margin-top:8px;scrollbar-gutter:stable}
-#scores {margin:0}
+thead th {font-size:13px;color:var(--muted)}
+tbody tr {border-top:1px solid var(--rule)}
+tbody small {display:block;font-weight:400;font-size:12px}
+#cases th:first-child {width:22%}
+#cases th:last-child {width:24%;padding-right:8px}
+#cases td:last-child {padding-right:8px}
+#cases button {padding:4px 8px;min-width:32px;min-height:32px;margin-left:4px;border-color:transparent;
+  text-decoration:underline;text-underline-offset:3px}
+#cases button[aria-pressed=true] {text-decoration:none}
+#cases tr[data-focus] {background:var(--wash)}
+#cases button[aria-pressed=false] {background:transparent}
+#cases button[aria-pressed=false]:hover {border-color:var(--ink)}
+#cases .possible {font-weight:550;color:var(--ink)}
+#pages {margin-top:12px}
+.chart-controls {margin:16px 0 8px}
+#chart {overflow:auto;max-height:420px}
+#scores {margin:0;color:var(--ink)}
 #scores thead th {position:sticky;top:0;background:white;z-index:1}
-#scores th:first-child {width:19%}
-#scores .plot {width:32%;text-align:center;font-size:12px}
-#scores .plot svg {display:block;width:100%}
-#scores td {font-size:14px}
-#scores .lead,#scores .tied {font-weight:650}
-#scores .lead {color:var(--teal)}
-#scores .tied {color:var(--rust)}
-#scores .lead small,#scores .tied small {color:inherit}
-#scores tbody th {font-weight:600}
-#shortcuts {margin-top:10px}
-footer {margin:21px 0;padding:12px 0;border-top:1px solid var(--line)}
-@media(max-width:1060px) {
-  .wrap {width:96%}
-  .slot {flex-direction:column;gap:1px;padding:7px 9px}
-  .columns {gap:9px}
-  .check {padding:12px;gap:13px}
-  .paper {padding:12px}
-  #scores .plot {width:26%}
-  #scores td,#cases th,#cases td {font-size:13px}
-  #chart {scrollbar-gutter:auto}
+#scores th:first-child {width:17%}
+#scores .new,#scores td:last-child {text-align:left}
+#scores .plot {width:45%;padding-inline:19px}
+.axis {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;text-align:left}
+.axis span:last-child {text-align:right}
+.axis .single {flex:1;text-align:center}
+#scores .plot svg {display:block;overflow:visible}
+#scores td {font-size:16px}
+#scores .lead,#scores .tied {font-weight:600}
+#scores .lead small,#scores .tied small {color:var(--text)}
+#scores .tied small {text-decoration:underline dotted;text-underline-offset:3px}
+#shortcuts,.hint {margin-top:14px}
+#shortcuts button {min-height:34px;font-size:13px}
+footer {margin:28px 0;padding:18px 0;border-top:1px solid var(--rule)}
+footer p+p {margin-top:5px}
+@media(max-width:1040px) {
+  .paper,.check,.upload {padding:16px}
+  .check {gap:20px}
+  .slots {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .file-actions {grid-column:1/-1}
+  #scores .plot {width:39%}
+  #cases th,#cases td {font-size:13px}
 }
-@media(max-width:850px) {
-  .wrap {width:94%;max-width:675px}
-  .slots {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .file-actions {grid-column:1/-1;flex-wrap:wrap}
-  .columns,.instructions,.check {grid-template-columns:minmax(0,1fr)}
-  .check {gap:9px}
-  #scores .plot {width:32%}
+@media(max-width:880px) {
+  .columns,.instructions {grid-template-columns:minmax(0,1fr)}
   #inspect {grid-row:1}
-  .info {gap:3px}
-  .samples {align-items:start}
-  #cases button {min-height:35px}
-  #filters {gap:5px}
+  #scores .plot {width:44%}
+  #label {width:min(100%,172px)}
+  #rule {font-size:13px}
 }
-@media(max-width:520px) {
-  a,.info,label,.hint,#range,.check p,#verdict {font-size:12px}
-  .brand {font-size:15px;gap:5px}
-  .brand svg {width:20px}
-  .intro {margin-top:13px}
-  .intro p,#rule,#explain {font-size:14px}
-  button,select,input {font-size:13px;padding-inline:8px}
-  .slot span {text-align:center;font-size:11px}
+@media(max-width:670px) {
+  .brand {font-size:17px}
+  .wrap {width:calc(100% - 32px)}
+  .intro {margin:22px 0 16px;gap:12px}
+  .check {grid-template-columns:minmax(0,1fr);gap:14px}
+  .mode {flex-direction:column-reverse;align-items:start;gap:8px}
+  #rule {flex:auto;text-align:left}
+  .slots {gap:8px}
+  .slot {padding:12px 6px}
   .slot b {font-size:14px}
-  .file-actions {gap:5px}
-  .file-actions button {padding-inline:7px;font-size:12px}
-  .check h3 {font-size:18px}
-  #filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #filters button {font-size:12px;text-align:left}
-  .paper {padding:10px}
-  #search {width:115px}
-  #scores td,#scores th,#cases th,#cases td {font-size:12px}
-  #scores .plot {width:24%;font-size:10px}
-  #scores th:first-child {width:20%}
-  #cases button {font-size:12px;padding-inline:4px}
+  button,select,input {font-size:13px;padding-inline:10px}
+  #filters {gap:6px;margin:16px 0 12px}
+  #scores .plot {width:36%;padding-inline:13px}
   #scores td,#scores th,#cases th,#cases td {padding-inline:2px}
+  #scores td {font-size:14px}
+  #scores th {font-size:12px}
+  #scores th:first-child {width:19%}
+  #cases button {margin-left:1px}
+  #search {width:112px}
   tbody small {font-size:11px}
-  .samples {grid-template-columns:minmax(0,1fr)}
-  .line {gap:5px}
-}
-@media(max-width:360px) {
-  .brand {font-size:14px}
-  a {font-size:11px}
   #shortcuts button {font-size:12px}
-  #scores .plot {width:18%}
+  .samples {grid-template-columns:minmax(0,1fr)}
+  /* Let long identifiers use a full line without hiding a distinguishing suffix. */
+  #cases.long tr,#scores.long tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+  #cases.long tr>:first-child,#scores.long tr>:first-child {grid-column:1/-1;width:auto;padding-block:5px}
+  #cases.long th:last-child,#scores.long .plot {width:auto}
+  #cases.long button {border-radius:12px;text-align:left}
+  #scores.long thead {position:sticky;top:0;z-index:1;background:white}
+  #scores.long thead th {position:static}
+  .axis {flex-wrap:wrap;gap:2px}
+  .axis span:last-child {margin-left:auto}
+  .axis span:empty {display:none}
+}
+@media(max-width:490px) {
+  header .line {padding:14px 0;gap:7px}
+  nav {flex-basis:100%;gap:18px;font-size:13px}
+  .paper,.check,.upload {padding:14px}
+  #filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #filters button {font-size:12px;padding-inline:5px}
+  #filters b {margin-left:1px}
+  #label {width:min(100%,150px)}
+  #scores .plot {width:33%}
+  #axis-note,.hint {font-size:12px}
+}
+@media(max-width:365px) {
+  .wrap {width:calc(100% - 24px)}
+  .paper,.check,.upload {padding:12px}
+  #scores .plot {width:30%}
+  #scores th {font-size:11px}
+  #cases th,#cases td {font-size:12px}
+  #shortcuts button {padding-inline:7px}
 }
 @media(forced-colors:active) {
   button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-4px}
+  #scores .plot circle {fill:Canvas}
+  #scores .plot path {stroke:Canvas}
 }
 """
 
@@ -478,7 +522,7 @@ const sides=['before','after'];
 const uploads={before:null,after:null};
 const PAGE=8;
 let epoch=0, pair=null, sample=false, mode='strict', nomination=null, checked=null;
-let group='all', shown=[], selected=null, page=0;
+let group='all', shown=[], selected=null, page=0, margins=false;
 function el(tag,text='',cls='') {
   const node=document.createElement(tag);
   node.textContent=text;
@@ -505,13 +549,26 @@ function forgetDetails() {
   group='all';
   $('search').value='';
   $('explorer').hidden=true;
+  $('cases').classList.remove('long');
+  $('scores').classList.remove('long');
+  $('low').classList.remove('single');
   $('cases').tBodies[0].replaceChildren();
   $('scores').tBodies[0].replaceChildren();
-  for(const key of ['selected','explain','filters','range']) $(key).replaceChildren();
+  for(const key of ['selected','explain','filters','range','low','high','key','axis-note']) $(key).replaceChildren();
+}
+function setup(open) {
+  if(!open) showNames(false);
+  $('upload').hidden=!open;
+  $('change').hidden=!pair;
+  $('change').textContent=open?'Hide files':'Change files';
+  $('change').setAttribute('aria-expanded',String(open));
 }
 function forgetResults() {
   $('results').hidden=true;
   pair=null;
+  margins=false;
+  setup(true);
+  $('headline').textContent='Inspect scores';
   checked=null;
   sample=false;
   nomination=null;
@@ -610,14 +667,20 @@ function activate(data,demo) {
     (pair.rows.length===1?'case':'cases')+' · '+pair.names.length+' classes';
   endpoint(mode);
   $('results').hidden=false;
+  const returnFocus=$('upload').contains(document.activeElement);
+  setup(false);
+  if(returnFocus) $('change').focus();
 }
 function loadExample() {
   clearAll();
   activate(align(...example),true);
 }
 function pending(n) {
+  $('headline').textContent=checked?
+    (n===0?(checked.loss?'One confirmed loss':'No loss on this check'):n+' unresolved '+(n===1?'case':'cases')):
+    (n===0?'No possible losses':n+' possible '+(n===1?'loss':'losses'));
   $('unresolved').textContent=n;
-  $('eligible').textContent='of '+nomination.eligible+' original candidates.';
+  $('eligible').textContent='of '+nomination.eligible+(nomination.eligible===1?' original candidate.':' original candidates.');
 }
 function endpoint(value) {
   if(!pair) return;
@@ -626,9 +689,9 @@ function endpoint(value) {
   forgetDetails();
   for(const key of ['strict','winner']) pressed($(key),key===mode);
   $('rule').textContent=(mode==='strict'?
-    'A hit needs a unique lead. A tie after an earlier lead can lose a hit.':
-    'A hit follows the resolved winner. The before header breaks ties in both files.')+
-    ' Switching rules restarts the check.';
+    'A strict hit needs a unique lead.':
+    'The before header breaks ties in both files.')+
+    ' Changing the rule resets the check.';
   nomination=nominate(pair.rows,mode);
   const {chosen,eligible}=nomination;
   $('verdict').replaceChildren();
@@ -638,14 +701,14 @@ function endpoint(value) {
   $('explore').hidden=sample;
   $('nominee').textContent=chosen?chosen.id:'';
   $('tip').hidden=!sample;
-  $('tip').textContent=sample?'In the example, the independent label is blue for ID 1. For ID 01 it is red.':'';
+  $('tip').textContent=sample?'The example uses blue for ID 1 and red for ID 01.':'';
   pending(eligible);
   if(!chosen) {
     $('question').textContent='No possible loss under this rule';
     $('reason').textContent='With the same correct class per case, none could have lost a hit. This does not establish accuracy.';
   } else {
     $('question').textContent='Check ID '+chosen.id+' first';
-    $('reason').textContent='It has the largest original lead among possible losses. Equal gaps follow the original row order. Use a label from a separate source.';
+    $('reason').textContent='It had the largest lead among possible losses. File order breaks ties. Check a label from a separate source.';
     for(const name of pair.names) $('label').add(new Option(name,name));
   }
   if(!chosen || sample) reveal();
@@ -677,6 +740,9 @@ function eligibleLabel(r) {
 }
 function reveal() {
   $('explorer').hidden=false;
+  const longNames=pair.names.some(name=>name.length>8);
+  $('cases').classList.toggle('long',longNames||pair.rows.some(row=>row.id.length>8));
+  $('scores').classList.toggle('long',longNames);
   $('filters').replaceChildren();
   const choices=[
     ['all','All',()=>true],
@@ -718,6 +784,7 @@ function filter(key,preferred) {
     $('scores').tBodies[0].replaceChildren();
     $('selected').textContent='';
     $('explain').textContent='';
+    $('low').textContent=$('high').textContent='';
     cases();
   }
 }
@@ -757,6 +824,18 @@ function cases() {
   $('earlier').disabled=!page;
   $('later').disabled=last===shown.length;
 }
+// Raw scores share one scale per case. Signed margins share a symmetric scale.
+function domain(a,b,margins) {
+  let low=Math.min(...a,...b), high=Math.max(...a,...b);
+  if(margins) {
+    high=Math.max(Math.abs(low),Math.abs(high));
+    low=-high;
+  }
+  // The joint span can overflow even when all within-file margins are finite.
+  const scale=Number.isFinite(high-low)?1:Math.max(Math.abs(high),Math.abs(low));
+  const position=v=>(high===low?50:100*((v/scale-low/scale)/(high/scale-low/scale)))+'%';
+  return {low,high,position};
+}
 function chart() {
   const {before:a,after:b,id}=selected;
   $('selected').textContent='ID '+id;
@@ -768,22 +847,31 @@ function chart() {
     selected[mode]?'A hit could have been lost.':'A hit could not have been lost under this rule.';
   if(mode==='strict' && a.tie) detail='A top tie before the change cannot earn a strict hit.';
   if(mode==='strict' && !a.tie && b.tie && a.winner===b.winner && rule==='Possible') {
-    detail='The winner stayed the same, but its unique lead disappeared.';
+    detail='The resolved winner lost its unique lead.';
   }
   if(mode==='winner' && (a.tie||b.tie)) detail+=' Original column order resolves the tie.';
   $('explain').textContent=top(old,a)+' → '+top(now,b)+'. '+detail;
-  const low=Math.min(...a.scores,...b.scores), high=Math.max(...a.scores,...b.scores);
-  // The joint span can overflow even when all within-file margins are finite.
-  const scale=Number.isFinite(high-low)?1:Math.max(Math.abs(high),Math.abs(low));
-  const x=v=>high===low?108:10+196*((v/scale-low/scale)/(high/scale-low/scale));
+  const key=margins?'margins':'scores';
+  const {low,high,position}=domain(a[key],b[key],margins);
+  pressed($('raw'),!margins);
+  pressed($('margins'),margins);
+  $('scores').setAttribute('aria-label',margins?'Signed margins with scores below':'Scores with signed margins below');
+  const format=margins?signed:String;
+  $('low').textContent=format(low);
+  $('low').classList.toggle('single',high===low);
+  $('high').textContent=high===low?'':format(high);
+  $('axis-note').textContent=high===low?'All values equal':margins?'Zero at center':'Shared score scale';
+  $('key').textContent=(margins?'Raw scores appear below each margin. ':'Signed margins appear below each score. ')+
+    'A margin is the score minus its best rival. Positive means a unique lead. Zero means a tie for first.';
   const body=$('scores').tBodies[0];
   body.replaceChildren();
   function cell(tr,s,i) {
     const td=tr.insertCell();
     const first=s.top===s.scores[i];
-    td.textContent=String(s.scores[i]);
+    td.textContent=format(s[key][i]);
     if(first) td.className=s.tie?'tied':'lead';
-    td.append(el('small',(first?(s.tie?'Tie · ':'Lead · '):'')+signed(s.margins[i])));
+    td.append(el('small',(first?(s.tie?'Tie · ':'Lead · '):'')+
+      (margins?String(s.scores[i]):signed(s.margins[i]))));
   }
   pair.names.forEach((name,i)=>{
     const tr=body.insertRow();
@@ -791,11 +879,17 @@ function chart() {
     cell(tr,a,i);
     const td=tr.insertCell(), svg=$('track').content.firstElementChild.cloneNode(true);
     td.className='plot';
-    const start=x(a.scores[i]), end=x(b.scores[i]);
-    svg.children[1].setAttribute('x1',start);
-    svg.children[1].setAttribute('x2',end);
-    svg.children[2].setAttribute('cx',start);
-    svg.children[3].setAttribute('transform','translate('+end+' 0)');
+    const start=position(a[key][i]), end=position(b[key][i]);
+    const zero=svg.querySelector('.zero'), shift=svg.querySelector('.shift');
+    if(margins && low!==high) {
+      zero.setAttribute('x1','50%');
+      zero.setAttribute('x2','50%');
+    } else zero.remove();
+    shift.setAttribute('x1',start);
+    shift.setAttribute('x2',end);
+    svg.querySelector('circle').setAttribute('cx',start);
+    svg.querySelector('.end').setAttribute('x',end);
+    if(a[key][i]===b[key][i]) svg.querySelector('path').setAttribute('d','M0 16 L5 21 L0 26 L-5 21Z');
     td.append(svg);
     cell(tr,b,i);
   });
@@ -814,6 +908,12 @@ for(const [i,side] of sides.entries()) {
   };
 }
 for(const name of ['dragover','drop']) document.addEventListener(name,e=>e.preventDefault());
+$('change').onclick=()=>setup($('upload').hidden);
+for(const key of ['raw','margins']) $(key).onclick=()=>{
+  if(!selected) return;
+  margins=key==='margins';
+  chart();
+};
 $('names').onclick=()=>showNames($('filenames').hidden);
 $('compare').onclick=compare;
 $('clear').onclick=clearAll;

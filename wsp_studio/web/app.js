@@ -150,15 +150,22 @@
     const {kind, task, title, model, actor, goal, started} = current;
     const state = current.status;
     const label = state === 'running' && !live ? 'Running at capture' : capitalize(state);
-    const badges = node('div', 'badges', status(kind, 'kind'), status(label, state), text(task, 'task'));
-    $('run-heading').replaceChildren(badges, node('h1', '', title));
+    const badges = node('div', 'badges', status(label, state));
+    $('run-heading').replaceChildren(node('h1', '', title));
     if (goal) $('run-heading').append(node('p', 'goal', goal));
 
     const facts = node('dl', 'facts');
-    for (const [name, value] of [['Model', model], ['Actor', actor], ['Started', time(started, true) + ' UTC']]) {
+    for (const [name, value] of [['Model', model], ['Actor', actor]]) {
       facts.append(node('div', '', node('dt', '', name), node('dd', '', value)));
     }
-    $('run-facts').replaceChildren(facts);
+    const info = node('details', 'run-info', node('summary', '', 'Run details'),
+      node('dl', 'tags', node('dt', '', 'Type'), node('dd', '', kind + ' / ' + task),
+        node('dt', '', 'Started'), node('dd', '', time(started, true) + ' UTC'),
+        node('dt', '', 'Run ID'), node('dd', '', current.id)));
+    const old = $('run-facts').querySelector('details');
+    info.open = old?.dataset.id === current.id && old.open;
+    info.dataset.id = current.id;
+    $('run-facts').replaceChildren(badges, facts, info);
 
     // These are counts of steps across the run, never sums of repeated cases.
     const losses = [], invalids = [], failures = [];
@@ -182,7 +189,8 @@
   }
   function activity() {
     const list = $('activity');
-    const scroll = list.scrollTop;
+    const scroll = current.id === list.dataset.run ? list.scrollTop : 0;
+    list.dataset.run = current.id;
     list.replaceChildren();
     current.events.forEach((event, index) => {
       const line = node('span', 'event-line', text(capitalize(event.action)), text(time(event.at), 'clock'));
@@ -196,6 +204,7 @@
       if (markers.childNodes.length) copy.append(markers);
       const control = button(text(event.step, 'step-index'), () => jump(index), 'event');
       control.append(copy);
+      control.classList.toggle('flagged', !!(counts.lost || counts.invalid || event.action === 'fail'));
       control.title = event.title;
       list.append(node('li', '', control));
     });
@@ -258,10 +267,13 @@
   function revealActivity(rail, active) {
     // Scroll only the local rail. Live updates never move the document.
     const bounds = active.getBoundingClientRect(), frame = rail.getBoundingClientRect();
-    if (bounds.bottom > frame.bottom) rail.scrollTop += bounds.bottom - frame.bottom;
-    if (bounds.top < frame.top) rail.scrollTop += bounds.top - frame.top;
-    if (bounds.right > frame.right - 10) rail.scrollLeft += bounds.right - frame.right + 10;
-    if (bounds.left < frame.left + 10) rail.scrollLeft += bounds.left - frame.left - 10;
+    // If the first few events fit, show them whole after a jump from the end.
+    if (bounds.bottom - frame.top + rail.scrollTop <= frame.height) rail.scrollTop = 0;
+    else if (bounds.top < frame.top) rail.scrollTop += bounds.top - frame.top;
+    else if (bounds.bottom > frame.bottom) rail.scrollTop += bounds.bottom - frame.bottom;
+    if (bounds.right - frame.left + rail.scrollLeft + 10 <= frame.width) rail.scrollLeft = 0;
+    else if (bounds.right > frame.right - 10) rail.scrollLeft += bounds.right - frame.right + 10;
+    else if (bounds.left < frame.left + 10) rail.scrollLeft += bounds.left - frame.left - 10;
   }
   window.addEventListener('resize', () => {
     const active = $('activity').querySelector('[aria-current]');
@@ -388,34 +400,191 @@
     return link;
   }
 
+  // Each ribbon is one observed before/after grade count. Unknown grades
+  // stay on their own axis and in the denominator, never under "Wrong".
+  function flow(pairs, filterBy) {
+    const frame = node('div', 'flow');
+    const vector = (tag, attrs) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      return el;
+    };
+    const svg = vector('svg', {viewBox: '0 0 320 154', preserveAspectRatio: 'none', 'aria-hidden': 'true'});
+    const loss = vector('pattern', {id: 'loss-stripe', patternUnits: 'userSpaceOnUse', width: 6, height: 6});
+    loss.append(vector('rect', {width: 6, height: 6, fill: '#f8f8f8'}),
+      vector('path', {d: 'M-1 1L1-1M0 6L6 0M5 7L7 5', stroke: '#171717', 'stroke-width': 1.6}));
+    const invalid = vector('pattern', {id: 'unknown-dot', patternUnits: 'userSpaceOnUse', width: 5, height: 5});
+    invalid.append(vector('rect', {width: 5, height: 5, fill: '#ddd'}),
+      vector('circle', {cx: 2.5, cy: 2.5, r: 1.1, fill: '#111'}));
+    const defs = vector('defs', {});
+    defs.append(loss, invalid);
+    svg.append(defs);
+    const kinds = ['Correct', 'Wrong', 'Unknown'];
+    const lanes = new Map();
+    const ends = [new Map(), new Map()];
+    for (const pair of pairs) {
+      const before = grade(pair.before), after = grade(pair.after), key = before + after;
+      if (!lanes.has(key)) lanes.set(key, {before, after, count: 0, outcome: outcome(pair)});
+      lanes.get(key).count++;
+      [before, after].forEach((value, i) => {
+        const buckets = ends[i];
+        buckets.set(value, (buckets.get(value) || 0) + 1);
+      });
+    }
+    const ribbons = Array.from(lanes.values());
+    const gap = 35;
+    const size = (154 - gap * (Math.max(ends[0].size, ends[1].size) - 1)) / pairs.length;
+    const [left, right] = ends.map((buckets, i) => {
+      const axis = node('div', 'axis');
+      // Keep count widths proportional and center the side with fewer gaps.
+      let offset = (154 - size * pairs.length - gap * (buckets.size - 1)) / 2;
+      let floor = 21;
+      let remaining = buckets.size;
+      for (const name of kinds) {
+        const count = buckets.get(name);
+        if (!count) continue;
+        const mark = node('span', 'axis-count', name, text(number(count)));
+        const ceiling = 154 - 21 - 47 * (--remaining);
+        const center = Math.max(floor, Math.min(ceiling, offset + size * count / 2));
+        mark.style.top = center / 154 * 100 + '%';
+        floor = center + 47;
+        axis.append(mark);
+        const phase = i ? 'after' : 'before', other = i ? 'before' : 'after';
+        const ordered = ribbons.filter(d => d[phase] === name);
+        ordered.sort((a, b) => kinds.indexOf(a[other]) - kinds.indexOf(b[other]));
+        for (const d of ordered) {
+          d[phase + 'Y'] = offset;
+          offset += size * d.count;
+        }
+        offset += gap;
+      }
+      return axis;
+    });
+    const order = ['missed', 'kept', 'fixed', 'lost', 'invalid'];
+    ribbons.sort((a, b) => order.indexOf(a.outcome) - order.indexOf(b.outcome));
+    let thin = false;
+    for (const d of ribbons) {
+      const {beforeY: y, afterY: z, count, outcome: key} = d;
+      const h = count * size;
+      const band = vector('path', {
+        class: 'stream ' + key, 'data-outcome': key,
+        d: 'M0 ' + y + ' C140 ' + y + ' 180 ' + z + ' 320 ' + z +
+          ' v' + h + ' C180 ' + (z + h) + ' 140 ' + (y + h) + ' 0 ' + (y + h) + 'Z'
+      });
+      if (h < 3) band.style.strokeWidth = 0;
+      if (h < 1.5) {
+        // A hairline marks presence. The table and filters carry exact counts.
+        thin = true;
+        band.style.stroke = '#3b3b3b';
+        band.style.strokeWidth = 1;
+      }
+      band.dataset.path = d.before + ' → ' + d.after;
+      const title = vector('title', {});
+      title.textContent = band.dataset.path + ' · ' + labels[key] + ' ' + count;
+      band.append(title);
+      band.addEventListener('click', () => filterBy(key, band.dataset.path));
+      svg.append(band);
+    }
+    const caption = node('div', 'flow-names', text('Before'), text('After'));
+    const alternative = ribbons.map(d => d.before + ' to ' + d.after + ' ' + d.count).join(', ');
+    frame.setAttribute('role', 'img');
+    frame.setAttribute('aria-label', 'Paired outcomes. ' + alternative + '. Filter by outcome below.');
+    frame.append(caption, node('div', 'channels', left, svg, right));
+    if (thin) frame.append(hint('Hairlines mark small counts. See exact totals below.'));
+    return frame;
+  }
+
+  // The table always refers to the full step. Clicking a count selects
+  // its group and transition in the case list without changing the log.
+  function breakdown(groups, pairs, selectGroup) {
+    const all = [pairs, ...groups.map(() => [])];
+    const index = new Map(groups.map((group, i) => [group, i + 1]));
+    for (const pair of pairs) all[index.get(pair.group)].push(pair);
+    const hasInvalid = pairs.some(pair => outcome(pair) === 'invalid');
+    const states = hasInvalid ? ['fixed', 'lost', 'invalid'] : ['fixed', 'lost'];
+    const [grid, body] = table(['Group', hasInvalid ? 'Known correct' : 'Correct', ...states.map(key => labels[key])]);
+    const rows = [];
+    for (const [i, data] of all.entries()) {
+      if (!i && groups.length === 1) continue;
+      const label = i ? groups[i - 1] : 'All groups';
+      const value = i ? String(i - 1) : '';
+      const choice = button(label, () => selectGroup(value, 'all'), 'group-name');
+      const before = data.filter(pair => pair.before === true).length;
+      const after = data.filter(pair => pair.after === true).length;
+      const counts = tally(data);
+      const total = number(data.length);
+      const score = number(before) + '/' + total + ' → ' + number(after) + '/' + total;
+      const row = node('tr', '', node('th', '', choice), node('td', '', score));
+      for (const key of states) {
+        const cell = node('td', key);
+        if (counts[key]) {
+          const go = button(number(counts[key]), () => selectGroup(value, key), 'group-count ' + key);
+          go.setAttribute('aria-label', label + ' · ' + counts[key] + ' ' + labels[key]);
+          go.title = 'Show ' + labels[key].toLowerCase() + ' cases in ' + label;
+          cell.append(go);
+        } else cell.append(text('0', 'quiet'));
+        row.append(cell);
+      }
+      body.append(row);
+      rows.push([choice, value]);
+    }
+    const region = scrollArea('Results for every group in this step', grid);
+    region.classList.add('breakdown');
+    return {region, sync(value) {
+      for (const [button, index] of rows) {
+        button.setAttribute('aria-pressed', String(index === value || groups.length === 1));
+      }
+    }};
+  }
+
   function pairsPanel(event) {
     const panel = node('section', 'pairs');
-    const top = node('div', 'section-title', node('h3', '', 'Paired outcomes'));
+    const title = node('h3', '', 'Paired outcomes');
+    const top = node('div', 'section-title', title);
+    const groups = Array.from(new Set(event.pairs.map(pair => pair.group)));
+    const options = [['', 'All groups'], ...groups.map((group, i) => [String(i), group])];
+    const chooseGroup = select('Filter pairs by group', options, '', value => {
+      change(value, 'all');
+    });
+    if (groups.length > 1) top.append(chooseGroup);
     const search = node('input', 'case-search');
     search.type = 'search';
     search.placeholder = 'Find case ID';
     search.setAttribute('aria-label', 'Search case IDs');
     search.addEventListener('input', show);
-    const tools = node('div', 'case-tools', search);
-    top.append(tools);
-    const groups = Array.from(new Set(event.pairs.map(pair => pair.group)));
-    const allGroups = [['', 'All groups'], ...groups.map((group, i) => [String(i), group])];
     let pairs = event.pairs, filter = 'all';
+    const transitions = select('Invalid transition', [], '', () => {
+      search.value = '';
+      show();
+    });
     const summary = node('div', 'pair-summary');
-    const bar = node('div', 'case-bar');
-    bar.setAttribute('aria-hidden', 'true');
+    const chart = node('div', 'diagram');
+    const tableView = breakdown(groups, event.pairs, (value, outcome) => {
+      search.value = '';
+      change(value, outcome);
+      reveal();
+    });
     const filters = node('div', 'filters');
     filters.setAttribute('role', 'group');
     filters.setAttribute('aria-label', 'Filter cases by outcome');
     const results = node('div', 'results');
     const message = hint('');
     message.setAttribute('aria-live', 'polite');
+    function reveal() {
+      filters.querySelector('[aria-pressed=true]').focus({preventScroll: true});
+      filters.scrollIntoView({block: 'nearest'});
+    }
     function show() {
       const query = search.value.toLowerCase();
+      transitions.hidden = filter !== 'invalid' || transitions.length < 3;
+      const path = transitions.hidden ? '' : transitions.value;
       const shown = pairs.filter(pair => (filter === 'all' || outcome(pair) === filter) &&
-        pair.id.toLowerCase().includes(query));
+        (!path || path === grade(pair.before) + ' → ' + grade(pair.after)) && pair.id.toLowerCase().includes(query));
       for (const control of filters.children) {
         control.setAttribute('aria-pressed', String(control.value === filter));
+      }
+      for (const band of chart.querySelectorAll('.stream')) {
+        band.classList.toggle('dim', filter !== 'all' && (filter !== band.dataset.outcome || (path && path !== band.dataset.path)));
       }
       const [grid, body] = table(['Case ID', 'Group', 'Before', 'After', 'Outcome']);
       for (const pair of shown) {
@@ -431,27 +600,36 @@
         'No matching IDs. Clear the search or change the filters.';
       results.replaceChildren(scrollArea('Paired outcomes by case ID', grid));
     }
-    function update() {
+    function change(value, state) {
+      chooseGroup.value = value;
+      pairs = value === '' ? event.pairs : event.pairs.filter(pair => pair.group === groups[value]);
+      filter = state;
+      tableView.sync(value);
       const counts = tally(pairs);
       // Match record.tally: count known correct labels over every assigned ID.
       const before = pairs.filter(pair => pair.before === true).length;
       const after = pairs.filter(pair => pair.after === true).length;
-      filter = 'all';
       const lead = node('div', 'correct', text(counts.invalid ? 'Known correct ' : 'Correct '),
         numeric(before), text(' → '), numeric(after), text(' of ' + number(pairs.length) + ' assigned'));
       summary.replaceChildren(lead);
       if (counts.lost) summary.append(text(counted(counts.lost, 'correct case') + ' lost', 'loss-flag'));
       if (counts.invalid) summary.append(text(number(counts.invalid) + ' invalid or abstained', 'loss-flag'));
-      bar.replaceChildren();
+      transitions.replaceChildren(new Option('All invalid transitions', ''));
+      chart.replaceChildren(flow(pairs, (key, path) => {
+        filter = key;
+        transitions.value = key === 'invalid' ? path : '';
+        search.value = '';
+        show();
+        reveal();
+      }));
+      for (const band of chart.querySelectorAll('.stream.invalid')) {
+        transitions.add(new Option(band.dataset.path, band.dataset.path));
+      }
       filters.replaceChildren();
       for (const [key, count] of Object.entries({all: pairs.length, ...counts})) {
-        if (key !== 'all' && count) {
-          const segment = text('', key);
-          segment.style.flexGrow = count;
-          bar.append(segment);
-        }
         const control = button(key === 'all' ? 'All' : labels[key], () => {
           filter = key;
+          transitions.value = '';
           show();
         }, 'filter ' + key);
         control.append(numeric(count));
@@ -461,14 +639,9 @@
       }
       show();
     }
-    if (groups.length > 1) {
-      tools.append(select('Filter pairs by group', allGroups, '', index => {
-        pairs = index === '' ? event.pairs : event.pairs.filter(pair => pair.group === groups[index]);
-        update();
-      }));
-    }
-    panel.append(top, summary, bar, filters, results, message);
-    update();
+    panel.append(top, node('div', 'comparisons', chart, tableView.region), summary,
+      node('div', 'case-tools', filters, transitions, search), results, message);
+    change('', 'all');
     return panel;
   }
 
@@ -498,7 +671,10 @@
     const values = points.map(event => event.metrics[key]);
     const low = Math.min(...values), high = Math.max(...values);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 380 121');
+    // Rounding must not give both ends of a nonconstant trace the same label.
+    const axisLabel = low !== high && number(low) === number(high) ? String : number;
+    const left = Math.max(94, 19 + Math.max(axisLabel(low).length, axisLabel(high).length) * 7);
+    svg.setAttribute('viewBox', '0 0 ' + (left + 286) + ' 121');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', key + ' by step. Values in the history table below.');
     function shape(name, attrs, value) {
@@ -508,13 +684,14 @@
       svg.append(element);
       return element;
     }
-    const x = step => 94 + 265 * (step - 1) / Math.max(1, events.length - 1);
+    const x = step => left + 265 * (step - 1) / Math.max(1, events.length - 1);
     const scale = Math.max(Math.abs(low), Math.abs(high)) || 1;
-    const y = value => high === low ? 52 :
-      89 - 74 * (value / scale - low / scale) / (high / scale - low / scale);
+    const fraction = value => Number.isFinite(high - low) ? (value - low) / (high - low) :
+      (value / scale - low / scale) / (high / scale - low / scale);
+    const y = value => high === low ? 52 : 89 - 74 * fraction(value);
     for (const value of new Set([low, high])) {
-      shape('line', {x1: 94, y1: y(value), x2: 359, y2: y(value), class: 'gridline'});
-      shape('text', {x: 84, y: y(value) + 4, 'text-anchor': 'end'}, number(value));
+      shape('line', {x1: left, y1: y(value), x2: left + 265, y2: y(value), class: 'gridline'});
+      shape('text', {x: left - 10, y: y(value) + 4, 'text-anchor': 'end'}, axisLabel(value));
     }
     const stride = Math.max(1, Math.ceil(events.length / 7));
     for (const event of events) {
@@ -522,7 +699,7 @@
           ((event.step - 1) % stride || event.step > events.length - stride)) continue;
       shape('text', {x: x(event.step), y: 112, 'text-anchor': 'middle'}, event.step);
     }
-    shape('text', {x: 84, y: 112, 'text-anchor': 'end'}, 'Step');
+    shape('text', {x: left - 10, y: 112, 'text-anchor': 'end'}, 'Step');
     let previous;
     for (const point of points) {
       const step = point.step, value = point.metrics[key];
@@ -597,25 +774,18 @@
   }
 
   function heatmap(plot) {
-    const panel = node('section', 'heatmap', node('h3', '', plot.title));
+    const title = node('h3', '', plot.title);
+    const panel = node('section', 'heatmap', title);
     const values = plot.z.flat().filter(Number.isFinite);
     if (!values.length || !plot.x.length || !plot.y.length) {
       panel.append(hint('No values were supplied for this map.'));
       return panel;
     }
     const min = Math.min(...values), max = Math.max(...values);
-    const compact = values.every(value => Number.isInteger(value) && String(value).length <= 3);
     const bound = Math.max(Math.abs(min), Math.abs(max));
-    const signed = min < 0 && max > 0;
-    const light = [236, 240, 235], positive = [1, 108, 96], negative = [190, 73, 54];
-    const low = signed ? -bound : min === max ? Math.min(0, min) : min;
-    const high = signed ? bound : min === max ? Math.max(0, max) : max;
-    function color(value) {
-      if (!Number.isFinite(value)) return 'transparent';
-      const target = value < 0 ? negative : positive;
-      const amount = signed ? Math.abs(value) / bound :
-        high === low ? 0 : (value < 0 ? high - value : value - low) / (high - low);
-      return 'rgb(' + light.map((v, i) => Math.round(v + (target[i] - v) * amount)).join(',') + ')';
+    const signed = min < 0;
+    function shade(value) {
+      return Math.round(247 - 227 * (bound ? Math.abs(value) / bound : 0));
     }
     const top = node('tr', '', node('td'));
     const body = node('tbody');
@@ -624,12 +794,11 @@
     grid.style.setProperty('--columns', plot.x.length);
     grid.style.setProperty('--label-width', Math.max(36, Math.floor(330 / plot.x.length)) + 'px');
     const readout = node('output', 'readout');
-    const legend = node('div', 'legend', numeric(low));
-    const scale = text('', 'scale');
-    scale.style.background = 'linear-gradient(to right,' + color(low) + ',' +
-      (signed ? color(0) + ',' : '') + color(high) + ')';
-    legend.append(scale, numeric(high));
-    if (signed) legend.append(text('Centered at zero', 'hint'));
+    readout.setAttribute('aria-live', 'off');
+    const legend = node('div', 'legend', text('Magnitude'), numeric(0));
+    if (bound) legend.append(text('', 'scale'), numeric(bound));
+    if (signed) legend.append(text('Negative', 'negative-key'));
+    if (values.length < plot.x.length * plot.y.length) legend.append(text('— Unreported'));
     for (const x of plot.x) {
       const label = text(x);
       label.title = x;
@@ -651,6 +820,8 @@
       tile.tabIndex = 0;
       readout.textContent = tile.title;
     }
+    const axisLabel = (labels, label, index) => labels.indexOf(label) === labels.lastIndexOf(label) ?
+      label : label + ' (index ' + index + ')';
     let peak;
     plot.y.forEach((y, row) => {
       const rowLabel = text(y);
@@ -662,22 +833,30 @@
       plot.x.forEach((x, col) => {
         const value = plot.z[row]?.[col];
         const cell = button('', () => inspect(cell), 'tile');
-        cell.title = y + ' / ' + x + ' = ' + (Number.isFinite(value) ? value : 'Unreported');
+        cell.title = 'Row ' + axisLabel(plot.y, y, row) + ' · Column ' + axisLabel(plot.x, x, col) +
+          ' · ' + (Number.isFinite(value) ? value : 'Unreported');
         cell.setAttribute('aria-label', cell.title);
         cell.tabIndex = -1;
-        const fill = color(value);
-        cell.style.backgroundColor = fill;
         if (Number.isFinite(value)) {
-          const short = Number(value.toPrecision(3)).toString();
-          const [r, g, b] = fill.slice(4, -1).split(',').map(v => Number(v) / 255);
-          const linear = n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4;
-          const luminance = .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
-          cell.style.color = luminance < .18 ? 'white' : '#071511';
-          cell.append(text(short, compact ? 'cell-value short' : 'cell-value'));
+          // A common magnitude scale for both signs. Negative cells also
+          // have a striped edge, even when numbers won't fit.
+          const intensity = shade(value);
+          cell.style.backgroundColor = 'rgb(' + [intensity, intensity, intensity].join(',') + ')';
+          cell.style.color = intensity <= 117 ? '#fff' : '#000';
+          const rounded = Number(value.toPrecision(3));
+          const short = !Number.isFinite(rounded) || String(rounded).length > 8 ? value.toExponential(2) : String(rounded);
+          const label = ((value > 0 && signed ? '+' : '') + short).replace(/^-/, '−');
+          cell.classList.add(value < 0 ? 'negative' : value > 0 ? 'positive' : 'zero');
+          const size = label.length <= 3 ? 'short' : label.length <= 6 ? 'medium' : 'long';
+          cell.append(text(label, 'cell-value ' + size));
+          cell.append(text(value < 0 ? '−' : value > 0 ? '+' : '0', 'sign'));
+        } else {
+          cell.classList.add('unreported');
+          cell.append(text('—'));
         }
         cell.addEventListener('focus', () => inspect(cell));
         cell.addEventListener('pointerenter', () => {
-          if (!grid.contains(document.activeElement)) inspect(cell);
+          if (!panel.contains(document.activeElement)) inspect(cell);
         });
         cell.addEventListener('keydown', event => {
           const offsets = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]};
@@ -686,7 +865,7 @@
           event.preventDefault();
           tiles[row + dx]?.[col + dy]?.focus();
         });
-        if (!peak && Math.abs(value) === bound) peak = cell;
+        if (!peak && Number.isFinite(value) && Math.abs(value) === bound) peak = cell;
         line.append(node('td', '', cell));
         rowTiles.push(cell);
       });
@@ -694,35 +873,42 @@
       body.append(line);
     });
     inspect(peak || tiles[0][0]);
-    panel.append(legend, node('div', 'matrix-frame', grid), readout);
+    const frame = node('div', 'matrix-frame', grid);
+    function revealTile() {
+      selected.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    }
+    const expand = button('Expand', () => {
+      const wide = panel.classList.toggle('expanded');
+      expand.setAttribute('aria-expanded', String(wide));
+      expand.textContent = wide ? 'Collapse' : 'Expand';
+      revealTile();
+    }, 'expand-map');
+    expand.setAttribute('aria-expanded', 'false');
+    expand.title = 'Toggle a wide map with numbers in each cell';
+    const focusPeak = button('Peak', () => {
+      peak.focus({preventScroll: true});
+      revealTile();
+    }, 'peak');
+    focusPeak.title = 'Inspect the first cell at the largest absolute value';
+    const tools = node('div', 'map-tools', focusPeak, expand);
+    panel.replaceChildren(node('div', 'section-title', title, tools), legend, frame, readout,
+      hint('Cells round to three significant digits. Select a cell for its recorded value.'));
     return panel;
   }
 
   function inspector(events) {
     const event = events.at(-1);
     const detail = $('detail');
-    const heading = node('div', 'event-meta',
-      text('Step ' + event.step), status(capitalize(event.action), event.action === 'fail' ? 'failed' : 'action'),
+    const heading = node('div', 'event-meta', text('Step ' + event.step),
+      status(capitalize(event.action), event.action === 'fail' ? 'failed' : 'action'),
       text(time(event.at) + ' UTC', 'clock'));
     const intro = node('div', 'intro', heading, node('h2', '', event.title));
     if (event.note) intro.append(node('p', 'note', event.note));
-    if (event.pairs.length) {
-      const counts = tally(event.pairs);
-      const summary = button(text(number(counts.fixed) + ' fixed', 'gain'), () => {
-        const cases = detail.querySelector('.pairs');
-        cases.scrollIntoView({block: 'start'});
-        cases.querySelector('.filter[aria-pressed=true]').focus({preventScroll: true});
-      }, 'outcomes-jump');
-      summary.append(text(number(counts.lost) + ' lost', counts.lost ? 'danger' : ''),
-        text(number(counts.invalid) + ' invalid', counts.invalid ? 'danger' : ''));
-      summary.title = 'Jump to all paired outcomes';
-      intro.append(summary);
-    }
     const tags = Object.entries(event.tags);
     if (tags.length) {
       const tagList = node('dl', 'tags');
       for (const [key, value] of tags) tagList.append(node('dt', '', key), node('dd', '', value));
-      intro.append(node('details', 'tag-list', node('summary', '', counted(tags.length, 'tag')), tagList));
+      heading.append(node('details', 'tag-list', node('summary', '', counted(tags.length, 'tag')), tagList));
     }
     detail.replaceChildren(intro);
     const evidence = new Map();
@@ -741,13 +927,39 @@
       }
       const plots = kinds.includes('plots') ? source.plots.map(heatmap) : [];
       if (metrics) plots.push(metricsPanel(events));
-      if (kinds.includes('pairs') && plots.length === 1 && !metrics) plots.push(pairsPanel(source));
-      else if (kinds.includes('pairs')) container.append(pairsPanel(source));
-      if (plots.length) {
-        const visuals = node('div', 'visuals', ...plots);
-        container.insertBefore(visuals, container.querySelector('.pairs'));
+      const sections = [];
+      if (kinds.includes('pairs')) {
+        const panel = pairsPanel(source);
+        container.append(panel);
+        sections.push(['Cases', panel]);
       }
-      if (kinds.includes('changes')) container.append(changesPanel(source));
+      if (plots.length) {
+        container.append(node('div', 'visuals', ...plots));
+        if (kinds.includes('plots')) sections.push(['Maps', plots[0]]);
+        if (metrics) sections.push(['Metrics', plots.at(-1)]);
+      }
+      if (kinds.includes('changes')) {
+        const panel = changesPanel(source);
+        container.append(panel);
+        sections.push(['Tensors', panel]);
+      }
+      if (source === event && sections.length > 1) {
+        const links = node('nav', 'step-links');
+        links.setAttribute('aria-label', 'Evidence at this step');
+        for (const [label, destination] of sections) {
+          const link = button(label, () => {
+            clearLink();
+            follow = false;
+            stop();
+            const target = destination.querySelector('.tile.active') || destination.querySelector('button, summary') || destination;
+            if (target === destination) target.tabIndex = -1;
+            target.focus({preventScroll: true});
+            destination.scrollIntoView({block: 'start'});
+          }, label === 'Cases' ? 'outcomes-jump' : '');
+          links.append(link);
+        }
+        intro.append(links);
+      }
       detail.append(container);
     }
     const measured = Object.keys(event.metrics).length > 0;
@@ -845,6 +1057,14 @@
     stop();
     choose(runs.find(run => run.id === $('run').value));
     $('run').title = current.id;
+  });
+  $('activity-mode').addEventListener('click', () => {
+    const list = $('activity');
+    const expanded = list.classList.toggle('expanded');
+    $('activity-mode').setAttribute('aria-expanded', String(expanded));
+    $('activity-mode').textContent = expanded ? 'Hide titles' : 'Show titles';
+    const active = list.querySelector('[aria-current]');
+    if (active) revealActivity(list, active);
   });
   $('play').addEventListener('click', play);
   $('prev').addEventListener('click', () => jump(cursor - 1));

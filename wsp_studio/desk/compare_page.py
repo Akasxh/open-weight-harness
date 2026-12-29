@@ -163,19 +163,38 @@ _PAGE = """<!doctype html>
 </head>
 <body>
 <header><div class="wrap line">
-  <a class="brand" href="Start.html"><svg width="25" height="25" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
-    <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/>
-  </svg>Open Weight Harness</a>
-  <a href="Inspect-scores.html">Inspect two score files</a>
+  <a class="brand" href="Start.html">Open Weight Harness</a>
+  <nav aria-label="Score tools">
+    <h1 aria-current="page">Compare edits</h1>
+    <a href="Inspect-scores.html">Inspect scores</a>
+  </nav>
 </div></header>
 <main class="wrap">
   <noscript>Enable JavaScript to compare these local files offline.</noscript>
-  <div class="intro">
-    <h1>Which single edit meets both requirements?</h1>
-    <p>Gain enough correct targets and keep every protected hit. Each edit starts from the same before file.</p>
-  </div>
-  <section class="upload" aria-label="Local CSV files">
-    <div class="slots">
+  <section class="upload" aria-label="Comparison controls">
+    <div class="toolbar">
+      <div class="options" role="group" aria-label="Synthetic examples">
+        <button id="example">Split fixes example</button>
+        <button id="positive">Passing example</button>
+      </div>
+      <div class="minimum">
+        <label for="min-gain">Minimum net gain</label>
+        <div class="stepper">
+          <button id="less" aria-label="Decrease minimum net gain">−</button>
+          <input id="min-gain" type="text" inputmode="numeric" value="2" autocomplete="off" spellcheck="false"
+            aria-describedby="gain-help">
+          <button id="more" aria-label="Increase minimum net gain">+</button>
+        </div>
+      </div>
+      <div class="buttons actions">
+        <button id="clear">Clear</button>
+        <button id="change" class="primary" aria-expanded="false" aria-controls="uploads">Change files</button>
+      </div>
+    </div>
+    <div id="uploads" hidden>
+      <p>Use labels and a single original file for every edit. Choose the minimum net gain before comparing.
+        Files stay in your browser. Selecting a file replaces the example.</p>
+      <div class="slots">
       <label class="slot" id="labels-slot">
         <input id="labels" type="file" aria-label="Labels CSV" aria-describedby="labels-state"
           accept=".csv,text/csv,text/plain" autocomplete="off">
@@ -191,26 +210,11 @@ _PAGE = """<!doctype html>
           accept=".csv,text/csv,text/plain" autocomplete="off">
         <b>After CSVs</b><span id="after-state"></span>
       </label>
-      <label class="minimum">Minimum net gain
-        <input id="min-gain" type="text" inputmode="numeric" value="2" autocomplete="off" spellcheck="false"
-          aria-describedby="gain-help">
-      </label>
-      <button id="compare" class="primary" disabled>Compare files</button>
-    </div>
-    <div class="line actions">
-      <div class="buttons">
-        <button id="example">Split fixes example</button>
-        <button id="positive">Passing example</button>
-        <button id="clear">Clear</button>
-        <button id="names" aria-expanded="false" aria-controls="filenames" hidden>Show file names</button>
+        <button id="compare" class="primary" disabled>Compare files</button>
       </div>
-      <span class="hint">Scores stay in this browser. Save exports private JSON.</span>
-    </div>
-    <div id="filenames" hidden></div>
-    <p id="status" role="status" aria-atomic="true"></p>
-    <p id="error" role="alert" hidden></p>
-    <details id="format">
-      <summary>CSV format, input limits and the split fixes example</summary>
+      <div class="line">
+        <details id="format">
+          <summary>CSV format, input limits and the split fixes example</summary>
       <div class="paper instructions">
         <div>
           <p>Prepare one complete job. Use independent labels with exactly three columns,
@@ -231,20 +235,39 @@ _PAGE = """<!doctype html>
         </div>
         <div class="sample-files" id="samples"></div>
       </div>
-    </details>
+        </details>
+        <button id="names" aria-expanded="false" aria-controls="filenames" hidden>Show file names</button>
+      </div>
+      <div id="filenames" hidden></div>
+    </div>
+    <p id="status" role="status" aria-atomic="true"></p>
+    <p id="error" role="alert" hidden></p>
   </section>
 
   <section id="results" aria-label="Single edit comparison" hidden>
-    <div id="decision" role="status" aria-atomic="true">
-      <div class="line"><h2 id="verdict"></h2><span id="total"></span></div>
-      <p id="why"></p>
-      <p id="vacuous" hidden>No protected answer was a strict hit before editing.
-        The protection check has nothing to preserve. Passing gives no evidence of preserving a correct answer.</p>
+    <div class="overview">
+      <section class="reading">
+        <div id="decision" role="status" aria-atomic="true">
+          <p id="total"></p>
+          <h2 id="verdict"></h2>
+          <p id="why"></p>
+          <p id="vacuous" hidden>No protected answer was a strict hit before editing.
+            The protection check has nothing to preserve. Passing gives no evidence of preserving a correct answer.</p>
+        </div>
+        <button id="see-edit"></button>
+      </section>
+      <figure aria-label="Net gain and protected losses for each edit">
+        <div id="effect">
+          <svg id="grid" aria-hidden="true"></svg>
+          <div id="points" role="group" aria-label="Select an edit by outcome" aria-describedby="plot-help"></div>
+        </div>
+        <figcaption id="plot-help"></figcaption>
+      </figure>
     </div>
-    <div class="line heading"><h2>Each edit against the original</h2><p class="hint" id="counts"></p></div>
+    <div class="line heading"><h2>Edit outcomes</h2><p class="hint" id="counts"></p></div>
     <div id="edits"></div>
-    <p class="hint">Net gain is targets fixed minus target hits lost. A new protected hit cannot offset a lost one.
-      Select an edit to filter its cases below.</p>
+    <p class="hint">Net gain is target fixes minus lost target hits. Each edit must keep every protected hit.
+      Select an edit to inspect its cases.</p>
 
     <div class="columns">
       <section class="paper" aria-labelledby="case-title">
@@ -311,200 +334,248 @@ _PAGE = """<!doctype html>
 
 _CSS = """
 :root {
-  color-scheme:light;--page:#f3f7f4;--ink:#16352f;--sub:#4b645d;--line:#ccd9d2;--teal:#006550;
-  --mint:#d9f2e8;--blue:#28547f;--sky:#e4eef8;--rust:#95391f;--peach:#fbe6db;
-  font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
-  background:var(--page);color:var(--ink);overflow-wrap:anywhere
+  color-scheme:light;--ink:#0a0a0a;--text:#2a2a2a;--muted:#616161;--line:#dedede;--wash:#f5f5f5;
+  font:15px/1.48 Geist,Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  background:#fff;color:var(--ink);font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
-body,h1,h2,h3,p {margin:0}
-.wrap {width:min(94%,1180px);margin:auto}
-.line,.buttons,.brand,.slot,#filters {display:flex;align-items:center;gap:7px}
+body,h1,h2,p,figure {margin:0}
+.visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap {width:min(1240px,100% - 48px);margin:auto}
+.line,nav,.buttons,.minimum,.options,.stepper,#filters,.slot {display:flex;align-items:center;gap:8px}
 .line,.buttons,#filters {flex-wrap:wrap}
 .line {justify-content:space-between}
-header {background:white;border-bottom:1px solid var(--line)}
-header .line {min-height:46px;padding:7px 0}
-a,.brand,h1,h2,h3,b,strong,summary {font-weight:650}
-a,summary {color:var(--teal);font-size:14px;text-underline-offset:3px}
-.brand {font-size:18px;color:var(--ink);letter-spacing:-.03em;text-decoration:none}
-.brand svg {color:var(--teal)}
-h1,h2,h3 {letter-spacing:-.03em;line-height:1.16;text-wrap:balance}
-h1 {font-size:clamp(28px,3vw,39px);letter-spacing:-.045em}
-h2 {font-size:19px}
-p {color:var(--sub);margin-top:5px}
-label,.hint,#range,footer,small,#status,summary {font-size:13px;color:var(--sub)}
-summary {color:var(--teal)}
-.intro {margin:17px 0 13px}
-button,input {
-  background:white;border:1px solid #a8bdb3;border-radius:7px;color:var(--ink);
-  font:600 14px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:35px;padding:6px 10px;max-width:100%
-}
+header {border-bottom:1px solid var(--line)}
+header .line {min-height:64px;padding-block:12px}
+nav {gap:24px}
+a {color:var(--muted);text-decoration:none}
+a:hover,summary:hover {text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.brand {font-size:19px;color:var(--ink);letter-spacing:-.03em;font-weight:550}
+nav,h1 {font-size:14px;font-weight:500}
+h2 {font-size:24px;letter-spacing:-.025em;font-weight:500;line-height:1.2}
+p {color:var(--muted);margin-top:6px}
+.hint,small,#range,footer,figcaption,#status {font-size:13px;color:var(--muted)}
+button,input {font:inherit;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;
+  color:var(--ink);background:white;min-height:38px;max-width:100%;border:1px solid var(--line);padding:7px 15px}
 button,summary,.slot {cursor:pointer;touch-action:manipulation}
-button:hover:enabled {border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-button:disabled {background:#edf1ef;color:#60746c;cursor:default;border-color:#d0ddd5}
-.primary:enabled,button[aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
-.primary:enabled:hover,button[aria-pressed=true]:hover {background:var(--teal)}
-:focus-visible,.slot:focus-within {outline:3px solid var(--blue);outline-offset:3px}
-.slots,.columns,.instructions,.sample-files {display:grid;gap:11px}
-.slots {grid-template-columns:repeat(3,minmax(0,1fr)) auto auto}
-.slot {position:relative;flex-direction:column;justify-content:center;border:1px dashed #77998d;
-  background:white;border-radius:8px;padding:8px;text-align:center;gap:2px}
-.slot b {color:var(--ink);font-size:15px}
+button {border-radius:30px}
+input {border-radius:12px;min-width:0}
+button:disabled {color:var(--muted);opacity:.58;cursor:default}
+button:hover:enabled {background:var(--wash);border-color:var(--muted)}
+.primary:enabled,button[aria-pressed=true] {color:#fff;background:var(--ink);border-color:var(--ink)}
+.primary:enabled:hover,button[aria-pressed=true]:hover {color:white;background:var(--text)}
+:focus-visible,.slot:focus-within {outline:2px solid var(--ink);outline-offset:3px}
+.toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.options {gap:1px;padding:4px;background:var(--wash);border-radius:32px}
+.options button {min-height:35px;border:0;padding:6px 14px;background:transparent;color:var(--muted)}
+.options button[aria-pressed=true] {background:white;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.options button:hover:enabled {color:var(--ink);background:white}
+.minimum {margin-left:auto;gap:12px;font-size:14px}
+.stepper {border:1px solid var(--line);border-radius:16px;gap:0}
+.stepper button,#min-gain {border:0;padding:4px;text-align:center}
+.stepper :focus-visible {outline-offset:-2px}
+.stepper button {width:35px;min-height:36px;font-size:18px;line-height:1}
+#min-gain {width:49px;min-height:36px;font-size:16px;font-weight:550}
+#min-gain[aria-invalid=true] {box-shadow:inset 0 0 0 2px var(--ink)}
+.actions {gap:4px}
+#clear {color:var(--muted);border-color:transparent}
+#uploads {padding:18px 22px;border:1px solid var(--line);border-radius:18px;margin-bottom:18px}
+#uploads p {margin-top:0;font-size:14px}
+.slots,.instructions,.sample-files {display:grid;gap:12px}
+.slots {grid-template-columns:repeat(3,minmax(0,1fr)) auto;margin:16px 0;align-items:center}
+.slot {position:relative;flex-direction:column;justify-content:center;border:1px dashed var(--muted);
+  border-radius:12px;padding:12px;text-align:center;gap:0}
+.slot b {font-weight:550}
+.slot span {font-size:13px;color:var(--muted)}
 .slot input {position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
 .slot input::file-selector-button {cursor:pointer}
-.slot:hover,.slot.hover,.slot.ready {border-color:var(--teal);background:var(--mint)}
+.slot:hover,.slot.hover,.slot.ready {background:var(--wash);border-color:var(--ink)}
 .slot.ready {border-style:solid}
-.minimum {display:flex;flex-direction:column;justify-content:center;gap:3px;font-weight:550}
-#min-gain {width:100%;max-width:126px;font-size:16px}
-#min-gain[aria-invalid=true] {border-color:var(--rust)}
-.actions {margin-top:9px}
-.actions button,#filters button {font-size:13px;min-height:32px;padding:5px 8px}
-#status {margin-top:7px;color:var(--ink);font-weight:550}
-#filenames {border-left:3px solid var(--blue);padding:8px 11px;background:white;margin-top:7px}
-#filenames p {font-size:13px;margin:2px 0}
-#filenames bdi {font-weight:600;color:var(--ink)}
-#error {background:var(--peach);color:var(--rust);padding:9px 12px;border-radius:6px}
-details {margin-top:7px}
-.instructions {grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:13px;margin-top:7px}
-.sample-files {grid-template-columns:repeat(3,minmax(0,1fr))}
+#status:not(.visually-hidden),#error {margin:0 0 18px}
+#filenames {margin-top:12px}
+#filenames bdi {font-weight:550;color:var(--ink)}
+#error,#vacuous {padding:12px 16px;border-left:3px solid var(--ink);color:var(--ink);background:var(--wash)}
+summary {color:var(--text);font-size:14px;font-weight:500}
+.instructions {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.instructions p+p {padding-top:10px}
+.sample-files {grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
 .sample-files div:first-child {grid-column:span 2}
-pre {white-space:pre-wrap;font-size:12px;padding:8px;background:var(--page);border-radius:6px;user-select:all;margin:5px 0}
-#decision {border-left:4px solid var(--teal);background:var(--mint);border-radius:0 9px 9px 0;margin-top:15px;padding:13px 16px}
-#decision.blocked {background:var(--peach);border-color:var(--rust)}
-#decision h2 {font-size:21px}
-#decision p,#total {color:var(--ink);font-size:14px}
-#decision #vacuous {font-weight:650;color:#793416}
-#total {font-weight:600}
-.heading {margin-top:16px}
+pre {white-space:pre-wrap;font-size:13px;padding:12px;background:var(--wash);border-radius:12px;user-select:all;margin:5px 0}
+.overview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:5%;
+  border-block:1px solid var(--line);padding:32px 0}
+#total {color:var(--muted);font-size:14px;margin:0}
+#verdict {font-size:clamp(32px,4vw,50px);line-height:1.05;letter-spacing:-.024em;text-wrap:balance;margin:14px 0}
+#verdict.long {white-space:pre-line;font-size:18px;letter-spacing:-.015em;line-height:1.45}
+#verdict.long::first-line {font-size:clamp(32px,4vw,50px);letter-spacing:-.024em;line-height:1.3}
+#why {font-size:17px;color:var(--text);letter-spacing:-.012em;max-width:48ch}
+#vacuous {font-size:14px;margin-top:12px}
+#see-edit {margin-top:22px}
+figure {min-width:0}
+#effect {height:246px;position:relative;overflow:clip}
+#grid {display:block;width:100%;height:100%;overflow:visible}
+#grid text {font-size:13px;fill:var(--muted)}
+#grid .title,#grid .name,#grid .current {font-weight:500;fill:var(--text)}
+#grid .name,#grid .current {font-size:14px;paint-order:stroke;stroke:white;stroke-width:6px}
+#grid .current {font-weight:550;fill:var(--ink)}
+#grid .rule {stroke:var(--line)}
+#grid .boundary {stroke:var(--ink);stroke-dasharray:4 5}
+#grid .qualifying {stroke:var(--ink);stroke-width:4}
+button.point {position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);background:none;
+  border:0;width:40px;height:40px;padding:0;color:var(--ink);line-height:1}
+button.point span {display:block;border:2px solid var(--ink);background:white;border-radius:50%;width:15px;height:15px}
+button.point span:not(:empty) {height:26px;width:26px;font-size:13px;font-weight:550;line-height:22px}
+button.point:hover:enabled {background:none;color:var(--ink);z-index:2}
+button.point[aria-pressed=true] {z-index:1}
+button.point[aria-pressed=true] span {background:var(--ink);color:white;box-shadow:0 0 0 3px white,0 0 0 4px var(--ink)}
+button.point:hover span {outline:1px solid var(--ink);outline-offset:4px}
+figcaption {margin-top:10px}
+.heading {margin:27px 0 9px}
 .heading .hint {margin:0}
 table {width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:14px;text-align:right}
-th,td {padding:5px 4px;vertical-align:middle}
-th {font-weight:550}
+th,td {padding:7px 4px;vertical-align:middle}
+th,b,strong {font-weight:550}
 th:first-child {text-align:left;padding-left:0}
 th:last-child,td:last-child {padding-right:0}
-thead th {font-size:13px;color:var(--sub);font-weight:600}
+thead th {font-size:13px;color:var(--muted);font-weight:500}
 tbody tr {border-top:1px solid var(--line)}
-tbody small {display:block;font-weight:450;font-size:12px}
-.pick {border:1px solid transparent;background:transparent;color:var(--teal);text-decoration:underline;
-  text-underline-offset:3px;text-align:left;min-height:29px;padding:4px 6px;font-size:14px}
+tbody small {display:block;font-weight:400;font-size:12px}
+.pick {border:1px solid transparent;background:transparent;color:var(--ink);text-decoration:underline;
+  text-underline-offset:3px;text-align:left;min-height:31px;padding:4px 9px;font-size:14px}
 .pick[aria-pressed=true] {text-decoration:none}
-.active {background:#e7f1ec}
-#edits th:first-child {width:18%}
-#edits th:last-child {width:20%}
-#edits td:last-child {font-size:13px}
-#edits th small {display:inline;margin-left:5px}
-#edits td,#edits th {padding-block:4px}
-#edits td .pick {font-size:14px;color:var(--rust)}
-.entry {display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:3px 7px}
-.good {color:#005a46;background:var(--mint)}
-.bad {color:var(--rust);background:var(--peach)}
-.neutral {color:var(--blue);background:var(--sky)}
-.positive {color:var(--teal);font-weight:650}
-.negative {color:var(--rust);font-weight:650}
-.columns {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:start;margin-top:17px;gap:14px}
-.paper {background:white;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
-#search {width:128px;margin-left:5px;padding:5px 7px;font-weight:500}
-#filters {margin-top:9px;gap:5px}
-#filters button {font-size:12px;min-height:31px}
-#range {margin-top:7px}
-#matrix,.scroll {overflow:auto;max-height:425px;scrollbar-color:#91a7a0 transparent}
+.active {background:var(--wash)}
+#edits {margin-bottom:12px}
+#edits th:first-child {width:18%;padding-left:9px}
+#edits th:last-child {width:19%}
+#edits td:last-child,#edits th:last-child {padding-right:14px}
+#edits th small {display:inline;margin-left:7px}
+#edits th,.entry {font-weight:500}
+#edits td .pick {text-underline-offset:4px;padding-inline:7px;margin-right:-7px}
+#edits td:nth-child(4) {font-size:16px}
+.neutral {color:var(--muted)}
+#edits .bad,#edits .good {font-weight:550}
+.columns {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;
+  border-top:1px solid var(--line);padding-top:24px;margin-top:27px}
+.paper {min-width:0}
+#search {width:133px;margin-left:6px;padding:6px 9px;font-weight:400}
+#filters {flex-wrap:wrap;margin-top:13px;gap:5px}
+#filters button {font-size:13px;min-height:33px;padding:5px 10px}
+#range {margin-top:10px}
+#matrix,.scroll {overflow:auto;max-height:425px;scrollbar-color:var(--muted) transparent}
 #cases {table-layout:auto;width:100%;border-collapse:separate;border-spacing:3px;text-align:center}
 #cases th {min-width:80px;padding:3px 2px}
 #cases th:first-child {min-width:101px;max-width:176px;position:sticky;left:0;background:white;z-index:1}
 #cases thead th {position:sticky;top:0;background:white;z-index:2}
 #cases thead th:first-child {z-index:3}
-#cases tbody th,#cases td {border-top:1px solid #e2ebe6}
-#cases td {border-radius:5px;padding:5px;font-size:13px;min-width:76px;font-weight:600}
-#cases .hit {background:#e9f3ee}
-#cases .miss {color:#4b645d;background:#f0f3f1}
-#cases .tie {display:block;font-size:11px;font-weight:600;color:inherit}
+#cases tbody th,#cases td {border-top:1px solid var(--line)}
+#cases td {border-radius:9px;padding:5px;font-size:13px;min-width:76px;font-weight:500}
+#cases .hit {background:var(--wash)}
+#cases .miss {color:var(--muted)}
+#cases .good {background:var(--line)}
+#cases .bad,#detail .bad {color:white;background:var(--ink)}
+#cases .tie {display:block;font-size:12px;font-weight:500;color:inherit}
 #cases .focus {box-shadow:inset 0 0 0 2px var(--ink)}
-#cases tr.current th {background:var(--mint)}
-#cases th small {padding-left:6px}
+#cases tr.current th {background:var(--wash)}
+#cases th small {padding-left:8px}
 #cases .pick {font-size:13px}
 #pages {margin-top:9px}
 #inspect {scroll-margin-top:10px}
 #truth {font-size:14px}
-#prev,#next {font-size:21px;line-height:1;min-width:35px;padding:3px 7px 6px}
-#detail td,#scores td {font-size:13px}
+#prev,#next {font-size:21px;line-height:1;min-width:38px;padding:3px 7px 6px}
+#detail td,#scores td {font-size:14px}
 #detail th:first-child {width:23%}
-#detail tr:first-child th {padding-left:7px;color:var(--blue)}
-#detail .entry {font-size:12px;padding-inline:5px}
-#detail small {color:var(--rust)}
-#detail tr:first-child {background:var(--sky)}
+#detail tr:first-child th {padding-left:9px}
+#detail .entry {font-size:13px;padding:4px 8px}
+#detail small {color:var(--text)}
 #scores thead th {position:sticky;top:0;background:white}
-#scores .label {font-weight:650;background:var(--mint)}
-.save,footer {border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+#scores .label {font-weight:550;background:var(--wash)}
+#full {margin-top:14px}
+.save,footer {border-top:1px solid var(--line);margin-top:28px;padding-top:22px}
 .save div {flex:1;min-width:min(100%,340px)}
 .save p {max-width:94ch;font-size:13px}
-footer {padding-bottom:24px}
+footer {padding-bottom:34px;margin-top:20px}
 @media(max-width:960px) {
-  .wrap {width:96%}
-  .slots {gap:7px}
-  .columns {grid-template-columns:minmax(0,1fr)}
-  .instructions {grid-template-columns:minmax(0,1fr)}
-  #edits th small {display:block;margin:0}
-  .slot {padding:6px 4px}
+  .toolbar {flex-wrap:wrap;gap:10px}
+  .options button {font-size:13px;padding-inline:9px}
+  .minimum {gap:7px;font-size:13px}
+  .actions button {font-size:13px;padding-inline:11px}
+  .columns,.instructions {grid-template-columns:minmax(0,1fr)}
+  .slot {padding:10px 6px}
   .slot span {font-size:12px}
+  .overview {gap:3%}
+  #why {font-size:16px}
+  #edits td,#edits th {font-size:13px}
+  #edits th small {display:block;margin:2px 0 0 9px}
 }
-@media(max-width:760px) {
-  .wrap {width:94%}
-  .slots {grid-template-columns:repeat(6,minmax(0,1fr))}
-  .slot {grid-column:span 2}
-  .minimum,#compare {grid-column:span 3}
-  .minimum {flex-direction:row;align-items:center;justify-content:flex-start;font-size:12px}
-  #min-gain {max-width:65px}
-  .slot b {font-size:14px}
-  #edits th:first-child {width:16%}
-  #edits th:last-child {width:21%}
-  #edits thead th,#edits .entry {font-size:12px}
-  .paper {padding:12px}
+@media(max-width:790px) {
+  .overview {grid-template-columns:minmax(0,1fr);gap:22px;padding-block:25px}
+  .toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .options {justify-self:start}
+  .minimum {grid-column:1/-1;grid-row:2;margin-left:0}
+  .slots {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #compare {grid-column:1/-1}
+  #edits thead th {font-size:12px}
+  #effect {height:220px}
+  #why {max-width:none}
+  #see-edit {margin-top:12px}
 }
-@media(max-width:550px) {
-  .brand {font-size:15px}
-  .brand svg {width:20px}
-  a {font-size:12px}
-  h1 {font-size:26px}
-  h2,#decision h2 {font-size:18px}
-  .intro p,#decision p,#total {font-size:14px}
-  .intro {margin:13px 0}
-  .hint,#status,#range {font-size:12px}
-  .actions .buttons {gap:5px}
-  .actions button,#filters button {font-size:12px;padding-inline:6px}
-  .slot b {font-size:13px}
+@media(max-width:630px) {
+  .brand {font-size:17px}
+  .wrap {width:calc(100% - 32px)}
+  header .line {min-height:58px;gap:12px}
+  nav {gap:14px}
+  nav,h1 {font-size:13px}
+  .toolbar {padding:15px 0;gap:10px;grid-template-columns:1fr auto;align-items:end}
+  .options {grid-column:1/-1;justify-self:stretch}
+  .options button {flex:1}
+  .minimum {grid-column:1;align-items:flex-start;flex-direction:column;gap:4px}
+  .actions {grid-column:2;grid-row:2;justify-content:flex-end}
+  #uploads {padding:14px}
+  #uploads p,summary {font-size:13px}
+  .slot {padding:6px 3px;font-size:13px}
   .slot span {font-size:11px}
   .sample-files {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #decision {padding:11px}
+  .heading {margin:21px 0 6px}
   #edits thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #edits tbody {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  #edits tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);
-    border-radius:8px;padding:6px 8px;background:white;align-content:start}
-  #edits tbody tr.active {border-color:var(--teal);background:#e7f1ec}
-  #edits th:first-child {width:auto;grid-column:1/-1}
-  #edits th small {display:inline;margin-left:4px;font-size:10px}
-  #edits td,#edits th {padding:2px 0;text-align:left;font-size:13px}
-  #edits td::before {content:attr(data-caption);display:block;font-size:11px;color:var(--sub);font-weight:500}
-  #edits td:last-child {grid-column:1/-1;padding-top:4px}
+  #edits tbody {display:block}
+  #edits tbody tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+    padding:10px 4px;row-gap:6px}
+  #edits th:first-child {width:auto;grid-column:1;grid-row:1;padding:0}
+  #edits th small {display:none}
+  #edits td {padding:0;text-align:left}
+  #edits td::before {content:attr(data-caption);display:block;font-size:12px;color:var(--muted)}
+  #edits td:nth-child(4) {font-size:13px}
+  #edits td:nth-child(5) .pick {min-height:0;padding:0}
+  #edits td:last-child {grid-column:2/-1;grid-row:1;padding:0;text-align:right}
   #edits td:last-child::before {display:none}
-  #edits .entry {padding:3px 5px}
-  #edits td .pick {min-height:22px;padding:1px 4px;font-size:13px}
-  .paper {padding:11px 9px}
-  #detail .entry,#detail .pick,#detail td,#detail th,#scores td,#scores th {font-size:12px}
-  #detail .pick {padding-inline:2px}
+  #detail .entry,#detail .pick,#detail td,#detail th,#scores td,#scores th {font-size:13px}
+  #detail .pick {padding-inline:3px}
   #cases th,#cases td {min-width:66px}
   #cases th:first-child {min-width:90px;max-width:112px}
   #search {width:109px}
 }
-@media(max-width:365px) {
-  .brand svg {display:none}
-  .actions .buttons button {padding-inline:4px;font-size:11px}
-  #edits .pick {font-size:12px}
-  #edits td::before {font-size:10px}
-  #min-gain {max-width:54px}
+@media(max-width:480px) {
+  header .line {align-items:flex-start;flex-direction:column;gap:8px}
+  nav {gap:22px}
+  .toolbar {padding-block:12px}
+  .overview {padding-block:20px}
+  #grid text,#grid .title {font-size:12px}
+  #grid .name,#grid .current {font-size:13px}
+  #total {font-size:13px}
+  #verdict {margin-block:10px}
+  #why {font-size:15px}
+  h2 {font-size:22px}
+}
+@media(max-width:355px) {
+  .stepper button {width:30px}
+  .actions button {padding-inline:8px}
+  .options button {padding-inline:5px}
+  .minimum label {font-size:12px}
 }
 @media(forced-colors:active) {
   button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-4px}
+  #grid text {fill:CanvasText}
+  #grid line {stroke:CanvasText}
 }
 """
 
@@ -566,14 +637,14 @@ function forgetDisplay() {
   $('search').value='';
   $('full').open=false;
   for(const id of ['verdict','why','total','counts','edits','filters','scope','range','selected','truth',
-                   'detail','scores','explain','save-status']) $(id).replaceChildren();
+                   'detail','scores','explain','save-status','see-edit','grid','points','plot-help']) $(id).replaceChildren();
   $('cases').tHead.replaceChildren();
   $('cases').tBodies[0].replaceChildren();
   shown=[];selected=-1;filter='all';page=0;edit=0;
 }
 function forgetJob() {
   ++epoch;busy=false;job=null;example=null;
-  forgetDisplay();problem();
+  forgetDisplay();problem();sourceButtons();
 }
 function ready() {return slots.every(k=>files[k].length>0);}
 function showNames(show) {
@@ -595,6 +666,8 @@ function showNames(show) {
   if(repeated) area.append(el('p','Repeated file names. Check the order of these copies.','negative'));
 }
 function buttons() {
+  $('less').disabled=minimum===1;
+  $('more').disabled=minimum===MAX_ROWS;
   $('compare').disabled=busy||!ready()||minimum===null;
   $('save').disabled=!job||minimum===null;
 }
@@ -609,6 +682,17 @@ function refreshSlots() {
   }
   buttons();
 }
+function fileTray(open) {
+  $('uploads').hidden=!open;
+  $('change').setAttribute('aria-expanded',open);
+  $('change').textContent=open?'Hide files':'Change files';
+  if(!open) showNames(false);
+}
+function sourceButtons() {
+  pressed($('example'),example===demos[0]);
+  pressed($('positive'),example===demos[1]);
+  $('status').classList.toggle('visually-hidden',!!example);
+}
 function clearAll() {
   forgetJob();
   for(const side of slots) {
@@ -619,11 +703,13 @@ function clearAll() {
   downloads.clear();
   $('min-gain').value='2';minimum=2;
   $('min-gain').removeAttribute('aria-invalid');
+  fileTray(true);
   $('status').textContent='Choose all three inputs or load an example.';
   refreshSlots();
 }
 function stage(side,list) {
   const chosen=Array.from(list);
+  fileTray(true);
   forgetJob();
   $(side).value='';files[side]=[];
   if(!chosen.length || chosen.length>(side==='after'?MAX_EDITS:1)) {
@@ -679,6 +765,8 @@ function loadDemo(i) {
 }
 function activate(checked,demo) {
   job=checked;example=demo;
+  sourceButtons();
+  if(demo) fileTray(false);
   $('status').textContent=demo?'Synthetic example · '+(demo===demos[0]?'Split fixes':'Target and protection tradeoffs')+
     '. Selecting a file clears it.':'Your files · Matched every ID and class. Edit numbers follow after-file order.';
   display();
@@ -709,11 +797,13 @@ function display() {
   const passNames=eligible.map(e=>nameOf(job.edits.indexOf(e)));
   $('decision').className=eligible.length?'':'blocked';
   $('verdict').textContent=!eligible.length?'No single edit qualifies':
-    eligible.length===1?passNames[0]+' qualifies':'Each qualifies separately · '+passNames.join(', ');
+    eligible.length===1?passNames[0]+' qualifies':eligible.length===2?passNames.join(' and ')+' qualify':
+    eligible.length+' edits qualify\n'+passNames.join(', ');
+  $('verdict').classList.toggle('long',eligible.length>2);
   $('total').textContent=eligible.length+' of '+job.edits.length+(eligible.length===1?' qualifies':' qualify')+' · Minimum +'+minimum;
   let why;
   if(eligible.length) {
-    why='Each passing edit gains at least '+minimum+' net on targets without losing a protected hit.';
+    why='Each passing edit meets the target and keeps every protected hit.';
     if(example===demos[1] && minimum===2) why+=' Trade fixes two targets but loses t3. Offset gains q but loses p.';
   } else if(minimum>capacity) {
     why='The original misses '+capacity+' target'+(capacity===1?'':'s')+'. This threshold exceeds that limit.';
@@ -755,7 +845,103 @@ function menu() {
     row.dataset.index=i;
   });
 }
+// Aggregate only exact coordinate matches. The original edit indices still select
+// complete candidates in the outcome table and the case inspector.
+function effectGroups(edits,minimumGain) {
+  const points=new Map();
+  for(const [index,option] of edits.entries()) {
+    const {net,broken}=option, key=net+','+broken;
+    if(!points.has(key)) points.set(key,{net,broken,indices:[],qualifies:passes(option,minimumGain)});
+    points.get(key).indices.push(index);
+  }
+  return Array.from(points.values());
+}
+function nextMember(indices,current) {
+  return indices[(indices.indexOf(current)+1)%indices.length];
+}
+function effectPlot() {
+  if(!job || minimum===null || $('results').hidden) return;
+  const groups=effectGroups(job.edits,minimum);
+  const root=$('effect'), grid=$('grid'), buttons=$('points');
+  const width=root.clientWidth, height=root.clientHeight;
+  const keepFocus=buttons.contains(document.activeElement);
+  grid.replaceChildren();buttons.replaceChildren();
+  const possible=minimum<=job.targets-job.targetHits;
+  const low=Math.min(0,...groups.map(p=>p.net)), high=Math.max(possible?minimum:1,...groups.map(p=>p.net));
+  const losses=Math.max(1,...groups.map(p=>p.broken));
+  const left=losses>99?52:32, right=width-12, top=54, bottom=height-56;
+  // Keep space for the label on the qualifying ray, even at the largest observed gain.
+  const x=n=>left+(right-left-(width<410?72:98))*(n-low)/(high-low);
+  const y=n=>bottom-n*(bottom-top)/losses;
+  function draw(kind,attrs,text='') {
+    const node=document.createElementNS(grid.namespaceURI,kind);
+    for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    node.textContent=text;
+    grid.append(node);
+  }
+  const line=(x1,y1,x2,y2,cls)=>draw('line',{x1,y1,x2,y2,class:cls});
+  const label=(text,x,y,anchor='middle',cls='')=>draw('text',{x,y,'text-anchor':anchor,class:cls},text);
+  const tickCount=Math.min(3,losses);
+  for(let i=0;i<=tickCount;i++){
+    const n=Math.round(i*losses/tickCount);
+    line(left,y(n),right,y(n),'rule');
+    label(n,left-17,y(n)+4,'end');
+  }
+  label('Protected losses',0,15,'start','title');
+  label('Net target gain',right,height-4,'end','title');
+  if(possible) {
+    const boundary=x(minimum), middle=Math.max(181,boundary);
+    line(boundary,top-26,boundary,bottom,'boundary');
+    if(middle>boundary) line(boundary,top-26,middle,top-26,'boundary');
+    label('Minimum +'+minimum,middle,15,'middle','title');
+    line(boundary,bottom,right,bottom,'qualifying');
+    label('Qualifies',right,bottom-12,'end','title');
+  } else {
+    label('Minimum +'+minimum+' off scale',right,15,'end','title');
+  }
+  const ticks=new Set([possible?minimum:high,0,low,high]);
+  for(let i=1;i<=5;i++) ticks.add(Math.round(low+i*(high-low)/6));
+  const placed=[];
+  for(const n of ticks) {
+    if(placed.some(other=>Math.abs(x(other)-x(n))<(width<410?39:48))) continue;
+    placed.push(n);
+    label(signed(n),x(n),bottom+27);
+  }
+  const shared=groups.some(g=>g.indices.length>1);
+  const chosen=job.edits[edit];
+  const crowded=groups.length>3 || groups.some((p,i)=>groups.slice(i+1).some(q=>
+    Math.abs(x(p.net)-x(q.net))<75 && Math.abs(y(p.broken)-y(q.broken))<54));
+  const detail=nameOf(edit)+' · '+signed(chosen.net)+' net gain · '+chosen.broken+' protected '+
+    (chosen.broken===1?'loss':'losses')+'. ';
+  $('plot-help').textContent=(crowded?detail:'')+(shared?'A numbered point groups edits with the same result. Select it again to switch.':
+    'Select a point or use the table to inspect each edit.');
+  $('see-edit').textContent=chosen.broken?'Inspect '+nameOf(edit)+' · '+chosen.broken+' protected '+(chosen.broken===1?'loss':'losses'):
+    'Inspect cases for '+nameOf(edit);
+  for(const {net,broken,indices,qualifies} of groups) {
+    const active=indices.includes(edit), next=nextMember(indices,edit);
+    const px=x(net), py=y(broken), names=indices.map(nameOf).join(', ');
+    const title=names+' · '+signed(net)+' net gain · '+broken+' protected '+(broken===1?'loss':'losses')+
+      (qualifies?' · Qualifies':' · Does not qualify');
+    const b=el('button','','point');
+    b.style.left=px+'px';b.style.top=py+'px';
+    b.title=title;
+    b.setAttribute('aria-label',title+'. Select '+nameOf(next)+'.');
+    pressed(b,active);
+    b.append(el('span',indices.length===1?'':indices.length));
+    b.onclick=()=>chooseEdit(next);
+    buttons.append(b);
+    if(!crowded) {
+      const text=names.length<=17?names:nameOf(active?edit:indices[0])+' +'+(indices.length-1);
+      const side=broken>0 && px+text.length*8+23<=right;
+      const center=Math.max(12+text.length*3.5,Math.min(px,right-text.length*3.5));
+      label(text,side?px+23:center,side?py+5:py-33,side?'start':'middle',active?'current':'name');
+    }
+  }
+  if(keepFocus) buttons.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+}
+
 function focusEdit() {
+  effectPlot();
   for(const tr of $('edits').querySelectorAll('tbody tr')) {
     const on=+tr.dataset.index===edit;
     pressed(tr.querySelector('[data-edit]'),on);tr.classList.toggle('active',on);
@@ -928,6 +1114,17 @@ function init() {
     box.append(el('b',['Labels','Before',...sample.names][i]),el('pre',csv));
     $('samples').append(box);
   });
+  $('change').onclick=()=>fileTray($('uploads').hidden);
+  $('see-edit').onclick=()=>{
+    chooseEdit(edit,job.edits[edit].broken?'broken':'all');
+    $('inspect').focus();
+  };
+  for(const [id,step] of [['less',-1],['more',1]]) {
+    $(id).onclick=()=>{
+      $('min-gain').value=String(Math.min(MAX_ROWS,Math.max(1,(minimum??1)+step)));
+      changeThreshold();
+    };
+  }
   $('min-gain').oninput=changeThreshold;
   $('compare').onclick=compare;
   $('clear').onclick=clearAll;
@@ -943,6 +1140,8 @@ function init() {
     $(id).onclick=()=>{selectCase(shown[(page+step)*PAGE]);$('case-title').scrollIntoView({block:'nearest'});};
   }
   window.addEventListener('resize',scrollHint);
+  if('ResizeObserver' in window) new ResizeObserver(effectPlot).observe($('effect'));
+  else window.addEventListener('resize',effectPlot);
   window.addEventListener('pagehide',clearAll);
   window.addEventListener('pageshow',e=>{if(e.persisted) clearAll();});
   loadDemo(0);

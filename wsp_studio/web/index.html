@@ -11,15 +11,7 @@
   <a class="skip" href="#detail">Skip to selected step</a>
   <header class="mast">
     <div class="wrap mast-content">
-      <div class="brand">
-        <svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true">
-          <g fill="currentColor">
-            <path d="M1 7h7v16H1zM11 1h7v14h-7zM21 7h7v16h-7z"/>
-            <path opacity=".42" d="M11 18h7v11h-7z"/>
-          </g>
-        </svg>
-        Open Weight Harness
-      </div>
+      <div class="brand">Open Weight Harness</div>
       <div id="source" role="status">Loading</div>
       <button class="icon-button" id="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -39,8 +31,9 @@
     <div id="workspace" hidden>
       <section class="overview" aria-label="Run overview">
         <div class="run-choice">
-          <label for="run">Run</label>
+          <label for="run">Switch run</label>
           <select id="run"></select>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8l5 5 5-5"/></svg>
         </div>
         <div id="run-heading"></div>
         <div id="run-facts"></div>
@@ -81,7 +74,10 @@
         <aside aria-label="Run history">
           <div class="rail">
             <nav aria-labelledby="activity-title">
-              <h2 id="activity-title">Activity</h2>
+              <div class="activity-head">
+                <h2 id="activity-title">Activity</h2>
+                <button type="button" id="activity-mode" aria-controls="activity" aria-expanded="false">Show titles</button>
+              </div>
               <ol id="activity"></ol>
             </nav>
             <section id="cost" aria-label="Recorded costs"></section>
